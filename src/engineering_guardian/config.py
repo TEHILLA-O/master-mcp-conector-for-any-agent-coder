@@ -2,6 +2,7 @@
 
 import os
 from collections.abc import Mapping
+from urllib.parse import urlparse
 
 from pydantic import AnyHttpUrl, BaseModel, ConfigDict, Field, ValidationError
 
@@ -46,23 +47,17 @@ class Settings(BaseModel):
 
 def load_settings(environ: Mapping[str, str] | None = None) -> Settings:
     env = environ if environ is not None else os.environ
-    environment = _choice(env, "GUARDIAN_ENVIRONMENT", "local", {"local", "production"})
+    on_railway = _on_railway(env)
+    if on_railway:
+        environment = "production"
+    else:
+        environment = _choice(env, "GUARDIAN_ENVIRONMENT", "local", {"local", "production"})
     port = _int(env, "PORT", _int(env, "GUARDIAN_PORT", 8000))
-    host = (
-        env.get("HOST")
-        or env.get("GUARDIAN_HOST")
-        or ("0.0.0.0" if environment == "production" else "127.0.0.1")
-    )
-    public = env.get("GUARDIAN_PUBLIC_BASE_URL", "").strip()
-    if not public:
-        if environment == "production":
-            raise ConfigurationError("GUARDIAN_PUBLIC_BASE_URL is required in production.")
-        public = f"http://127.0.0.1:{port}"
+    host = _bind_host(env, environment, on_railway)
+    public = _public_url(env, port, environment, on_railway)
     issuer = env.get("GUARDIAN_ISSUER_URL", "").strip() or public
-    hosts = _csv(env.get("GUARDIAN_ALLOWED_HOSTS", ""))
+    hosts = _allowed_hosts(env, public, environment, on_railway)
     origins = _csv(env.get("GUARDIAN_ALLOWED_ORIGINS", ""))
-    if not hosts and environment == "local":
-        hosts = ["127.0.0.1:*", "localhost:*", "[::1]:*"]
     if not origins and environment == "local":
         origins = ["http://127.0.0.1:*", "http://localhost:*", "http://[::1]:*"]
     token = env.get("GUARDIAN_AUTH_TOKEN", "")
@@ -101,10 +96,91 @@ def load_settings(environ: Mapping[str, str] | None = None) -> Settings:
             rate_limit_requests=_int(env, "GUARDIAN_RATE_LIMIT_REQUESTS", 120),
             rate_limit_window_seconds=float(env.get("GUARDIAN_RATE_LIMIT_WINDOW_SECONDS", "60")),
             tool_timeout_seconds=float(env.get("GUARDIAN_TOOL_TIMEOUT_SECONDS", "5")),
-            trust_proxy=_bool(env.get("GUARDIAN_TRUST_PROXY", "false")),
+            trust_proxy=_trust_proxy(env, on_railway),
         )
     except (ValidationError, ValueError) as exc:
         raise ConfigurationError(f"Invalid configuration: {exc}") from exc
+
+
+def _on_railway(env: Mapping[str, str]) -> bool:
+    return bool(
+        env.get("RAILWAY_PROJECT_ID", "").strip() or env.get("RAILWAY_ENVIRONMENT_ID", "").strip()
+    )
+
+
+def _bind_host(env: Mapping[str, str], environment: str, on_railway: bool) -> str:
+    requested = (env.get("HOST") or env.get("GUARDIAN_HOST") or "").strip()
+    if on_railway:
+        # Railway's proxy cannot reach a loopback bind. "::" is the IPv6 opt-in.
+        return "::" if requested == "::" else "0.0.0.0"
+    if requested:
+        return requested
+    return "0.0.0.0" if environment == "production" else "127.0.0.1"
+
+
+def _public_url(env: Mapping[str, str], port: int, environment: str, on_railway: bool) -> str:
+    public = env.get("GUARDIAN_PUBLIC_BASE_URL", "").strip()
+    if public:
+        return public.rstrip("/")
+    domain = _hostname(env.get("RAILWAY_PUBLIC_DOMAIN", ""))
+    if domain:
+        return f"https://{domain}"
+    if environment == "production":
+        if on_railway:
+            raise ConfigurationError(
+                "Generate a public domain for this Railway service, then redeploy. "
+                "RAILWAY_PUBLIC_DOMAIN was empty. You can set GUARDIAN_PUBLIC_BASE_URL instead."
+            )
+        raise ConfigurationError("GUARDIAN_PUBLIC_BASE_URL is required in production.")
+    return f"http://127.0.0.1:{port}"
+
+
+def _allowed_hosts(
+    env: Mapping[str, str], public: str, environment: str, on_railway: bool
+) -> list[str]:
+    hosts = _csv(env.get("GUARDIAN_ALLOWED_HOSTS", ""))
+    if not hosts and environment == "local":
+        hosts = ["127.0.0.1:*", "localhost:*", "[::1]:*"]
+    hosts.extend(_host_patterns(urlparse(public).netloc))
+    if on_railway:
+        hosts.extend(_host_patterns("healthcheck.railway.app"))
+        hosts.extend(_host_patterns(env.get("RAILWAY_PUBLIC_DOMAIN", "")))
+        hosts.extend(_host_patterns(env.get("RAILWAY_PRIVATE_DOMAIN", "")))
+    return _dedupe(hosts)
+
+
+def _host_patterns(value: str) -> list[str]:
+    host = _hostname(value)
+    if not host:
+        return []
+    patterns = [host]
+    if ":" not in host:
+        patterns.append(f"{host}:*")
+    return patterns
+
+
+def _hostname(value: str) -> str:
+    raw = value.strip()
+    if not raw:
+        return ""
+    if "://" in raw:
+        raw = urlparse(raw).netloc
+    return raw.strip().strip("/")
+
+
+def _dedupe(items: list[str]) -> list[str]:
+    unique: list[str] = []
+    for item in items:
+        if item and item not in unique:
+            unique.append(item)
+    return unique
+
+
+def _trust_proxy(env: Mapping[str, str], on_railway: bool) -> bool:
+    raw = env.get("GUARDIAN_TRUST_PROXY")
+    if raw is None or raw.strip() == "":
+        return on_railway
+    return _bool(raw)
 
 
 def _require_production(public: str, host: str, hosts: list[str]) -> None:

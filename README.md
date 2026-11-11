@@ -59,9 +59,7 @@ The official Python MCP client was used against this server's Streamable HTTP en
 
 ## Deploy on Railway
 
-`Dockerfile` and `railway.json` are in the repo. A live Railway deploy was not run from here. Steps and the required variables are in [docs/deployment.md](docs/deployment.md).
-
-Production must set `GUARDIAN_ENVIRONMENT=production`, an `https` public URL, and the public host allowlist. The process binds `0.0.0.0` and reads `PORT`.
+`Dockerfile` and `railway.json` are in the repo. On Railway, set `GUARDIAN_AUTH_TOKEN` and generate a public domain. The server reads `PORT` and `RAILWAY_PUBLIC_DOMAIN`, and it allows Railway's health-check host. Steps are in [docs/deployment.md](docs/deployment.md). A live deploy was not run from here.
 
 ## Design
 

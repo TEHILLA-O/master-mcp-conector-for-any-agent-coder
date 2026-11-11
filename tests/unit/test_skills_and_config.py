@@ -97,6 +97,32 @@ def test_configuration_rejects_placeholders_and_insecure_production() -> None:
         )
 
 
+def test_railway_starts_from_the_platform_domain_and_a_token() -> None:
+    settings = load_settings(
+        {
+            "GUARDIAN_AUTH_TOKEN": TOKEN,
+            "GUARDIAN_ENVIRONMENT": "local",
+            "HOST": "127.0.0.1",
+            "PORT": "8080",
+            "RAILWAY_PROJECT_ID": "project",
+            "RAILWAY_PUBLIC_DOMAIN": "guardian.up.railway.app",
+            "RAILWAY_PRIVATE_DOMAIN": "guardian.railway.internal",
+        }
+    )
+    assert settings.environment == "production"
+    assert settings.host == "0.0.0.0"
+    assert settings.port == 8080
+    assert settings.public_base_url == "https://guardian.up.railway.app"
+    assert settings.resource_url == "https://guardian.up.railway.app/mcp"
+    assert settings.trust_proxy is True
+    assert "healthcheck.railway.app" in settings.allowed_hosts
+    assert "guardian.up.railway.app" in settings.allowed_hosts
+    assert "guardian.up.railway.app:*" in settings.allowed_hosts
+    assert "guardian.railway.internal" in settings.allowed_hosts
+    with pytest.raises(ConfigurationError, match="public domain"):
+        load_settings({"GUARDIAN_AUTH_TOKEN": TOKEN, "RAILWAY_PROJECT_ID": "project"})
+
+
 def test_local_configuration_defaults_to_localhost() -> None:
     settings = load_settings({"GUARDIAN_AUTH_TOKEN": TOKEN})
     assert settings.host == "127.0.0.1"

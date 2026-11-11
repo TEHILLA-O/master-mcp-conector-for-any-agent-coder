@@ -20,21 +20,18 @@ uv run bandit -c pyproject.toml -r src -q
 
 ## Railway
 
-This repository includes a Dockerfile and `railway.json`. A deployment was not executed from this workspace.
+`Dockerfile` and `railway.json` are the deploy config. The health check path is `/health`. A live deploy was not run from this workspace.
 
-1. Create a Railway service from this repo. Railway detects `Dockerfile`.
-2. Set variables:
-   - `GUARDIAN_ENVIRONMENT=production`
-   - `GUARDIAN_AUTH_TOKEN` to a random token of at least 32 characters
-   - `GUARDIAN_PUBLIC_BASE_URL=https://<your-domain>`
-   - `GUARDIAN_ALLOWED_HOSTS=<your-domain>,<your-domain>:*`
-   - `GUARDIAN_ALLOWED_ORIGINS` to the browser origins you intend to allow, if any
-   - `GUARDIAN_TRUST_PROXY=true`
-3. Generate a public domain. The health check path is `/health`.
-4. Confirm `GET /health` returns `status: ok` and does not contain the token.
-5. Confirm `POST /mcp` without a token returns 401.
+1. Create a Railway project from this GitHub repo. The service uses the Dockerfile.
+2. In the service variables, set `GUARDIAN_AUTH_TOKEN` to a random token of at least 32 characters. Do not paste a placeholder.
+3. Open Networking and generate a public domain. Railway then sets `RAILWAY_PUBLIC_DOMAIN`. Redeploy if the domain was added after the first boot.
+4. Wait until the deployment is healthy. `GET https://<domain>/health` returns `status: ok` and does not contain the token. `POST https://<domain>/mcp` without a bearer token returns 401.
 
-The container listens on `0.0.0.0` and Python reads Railway's `PORT`. The image runs as uid 10001. Production startup rejects an `http://` public URL and a localhost-only host allowlist.
+When `RAILWAY_PROJECT_ID` is present the process runs in production mode. It listens on `0.0.0.0` and Railway's `PORT`, builds `https://$RAILWAY_PUBLIC_DOMAIN` as the MCP resource, and allows that host, the private domain, and `healthcheck.railway.app`. Railway sends the health check with that host name. A loopback bind or a missing public domain stops the process before it can pass the check.
+
+Set `GUARDIAN_PUBLIC_BASE_URL` and add the name to `GUARDIAN_ALLOWED_HOSTS` when clients use a custom domain instead of the generated one. Set `GUARDIAN_ALLOWED_ORIGINS` only for browser callers. Cursor's HTTP client does not send an Origin.
+
+The image runs as uid 10001. Dependencies come from `uv.lock`. The rate limit and `/health` counters are per process.
 
 The rate limit and the metrics on `/health` are per process. They reset on restart and are not shared by multiple replicas.
 
