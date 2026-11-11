@@ -1,0 +1,34 @@
+{
+  "files": [
+    {
+      "path": "src/app.py",
+      "content": "\n@app.get(\"/users\")\ndef list_users(q: str):\n    sql = f\"SELECT * FROM users WHERE name = '{q}'\"\n    rows = []\n    for table in [\"users\", \"orders\", \"sessions\"]:\n        rows.append(db.execute(sql))\n    return rows\n"
+    }
+  ],
+  "diff": "",
+  "project": {
+    "name": "orders-api",
+    "languages": [
+      "python"
+    ],
+    "frameworks": [
+      "fastapi",
+      "postgresql"
+    ],
+    "application_type": "api",
+    "data_sensitivity": "internal",
+    "deployment_environment": "docker",
+    "repository_summary": "src/app.py contains the route. tests/ is empty.",
+    "conventions": [],
+    "constraints": []
+  },
+  "test_evidence": [],
+  "architecture_notes": "",
+  "measurements": [],
+  "budgets": [],
+  "screenshots": [],
+  "accessibility_results": [],
+  "browser_results": [],
+  "risk_level": "HIGH",
+  "task_category": ""
+}

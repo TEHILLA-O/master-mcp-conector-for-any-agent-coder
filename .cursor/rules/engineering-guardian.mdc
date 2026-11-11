@@ -1,0 +1,15 @@
+---
+description: When to call Engineering Guardian during a coding task
+alwaysApply: true
+---
+
+Engineering Guardian is a remote MCP server. It does not edit the repository. Use it for direction and evidence, then do the work locally.
+
+- Call `guardian_start_task` before a non-trivial change. Pass the task, stack, constraints, and risk level.
+- Call `guardian_plan_implementation` before editing. Follow the selected policies that match this repository.
+- After editing, call `guardian_review_changes` with the diff you actually produced. For security, performance, or UI work, also call the matching review tool.
+- Run the checks from `guardian_plan_verification` yourself. Submit real output to `guardian_evaluate_evidence`.
+- Call `guardian_complete_task` with that evidence. A summary that says the work passed is not evidence.
+- If Guardian returns a skill proposal, review it before writing it into `.cursor/skills`. Do not install a proposal whose `install_allowed` is false.
+- Do not tell Guardian to open files, run commands, or fetch URLs. Put the relevant text in the tool arguments.
+- Stop after three unsuccessful fix cycles and report the blocker.

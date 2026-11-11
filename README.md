@@ -1,0 +1,84 @@
+# Engineering Guardian OS
+
+Engineering Guardian is an MCP server for engineering quality. A coding agent such as Cursor edits the repository and runs local tools. Guardian chooses the policies that fit the project, returns a plan and review findings, and decides readiness from evidence the agent submits.
+
+It does not call a language model, edit files, run shell commands, or fetch URLs.
+
+## What you can ask it
+
+| Tool | When |
+| --- | --- |
+| `guardian_start_task` | Before a non-trivial change |
+| `guardian_get_standards` | When you need the matching rules, not the whole catalog |
+| `guardian_plan_implementation` | Before editing |
+| `guardian_review_changes` | After you have a diff |
+| `guardian_review_security` | Auth, data, injection, MCP, or deployment changes |
+| `guardian_review_performance` | When you have measurements, or need to know which ones to collect |
+| `guardian_review_ui` | UI work. Without screenshots it returns a verification plan |
+| `guardian_plan_verification` | Before claiming tests ran |
+| `guardian_evaluate_evidence` | When real check output exists |
+| `guardian_generate_skill` | When a workflow is repeated and stable |
+| `guardian_complete_task` | At the end, with the evidence |
+
+Readiness is `VERIFIED`, `BLOCKED`, `PARTIALLY_VERIFIED`, or `UNVERIFIED`. A written summary cannot mark a task verified.
+
+## Run locally
+
+Requires Python 3.11+ and [uv](https://docs.astral.sh/uv/).
+
+```bash
+uv sync --extra dev
+python -c "import secrets; print(secrets.token_urlsafe(32))"
+```
+
+Put that token in `.env` as `GUARDIAN_AUTH_TOKEN`. The placeholder in `.env.example` is rejected. Then:
+
+```bash
+uv run python -m engineering_guardian
+```
+
+- `GET http://127.0.0.1:8000/health` is public and contains no secrets.
+- `POST http://127.0.0.1:8000/mcp` requires `Authorization: Bearer <token>`.
+
+```bash
+uv run ruff check src tests
+uv run mypy src
+uv run pytest
+uv run bandit -c pyproject.toml -r src -q
+```
+
+## Connect from Cursor
+
+Local server: `examples/cursor/mcp.local.json`.
+
+Hosted server: `examples/cursor/mcp.json`. Set `GUARDIAN_AUTH_TOKEN` in the environment Cursor reads, and replace the URL.
+
+Copy `examples/cursor/engineering-guardian.mdc` into the consumer project's `.cursor/rules/` so the agent calls Guardian at the start, review, and end of a task.
+
+The official Python MCP client was used against this server's Streamable HTTP endpoint (`initialize`, `tools/list`, `tools/call`). Cursor's own UI was not driven in this workspace.
+
+## Deploy on Railway
+
+`Dockerfile` and `railway.json` are in the repo. A live Railway deploy was not run from here. Steps and the required variables are in [docs/deployment.md](docs/deployment.md).
+
+Production must set `GUARDIAN_ENVIRONMENT=production`, an `https` public URL, and the public host allowlist. The process binds `0.0.0.0` and reads `PORT`.
+
+## Design
+
+- MCP Python SDK 2.3, Streamable HTTP, stateless JSON responses.
+- Bearer auth is the SDK middleware on `/mcp`, not a check inside each tool. The verifier can be replaced with OAuth later.
+- Policies are versioned records (`2026.11.1`) selected by stack, sensitivity, and risk.
+- Reviews are pattern checks on text you send. Performance numbers and screenshots are never invented.
+- No database. Submitted source is not stored.
+
+More detail: [architecture](docs/architecture.md), [security](docs/security.md), [policies](docs/policies.md), [assurance](docs/assurance.md), [tools](docs/tool_contracts.md), [workflows](examples/workflows.md).
+
+## Limits
+
+- Static bearer tokens have no expiry and no per-user identity. See [docs/security.md](docs/security.md).
+- The rate limit and `/health` counters are per process.
+- A finding is not a complete security audit. Missing findings do not mean the code is safe.
+- UI review does not see pixels. `visual_inspection_performed` and `guardian_inspected_pixels` stay false.
+- A sentence that tests passed, or a hash of a log, is not a passing gate. See [assurance](docs/assurance.md).
+- Skill proposals are not installed by the server. Review them first.
+- OAuth metadata is advertised for a future issuer. This release does not issue tokens.

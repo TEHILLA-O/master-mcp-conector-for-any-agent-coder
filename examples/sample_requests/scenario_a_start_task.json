@@ -1,0 +1,22 @@
+{
+  "description": "FastAPI endpoints interpolate SQL and load related rows inside a loop. Tests are missing.",
+  "project": {
+    "name": "orders-api",
+    "languages": [
+      "python"
+    ],
+    "frameworks": [
+      "fastapi",
+      "postgresql"
+    ],
+    "application_type": "api",
+    "data_sensitivity": "internal",
+    "deployment_environment": "docker",
+    "repository_summary": "src/app.py contains the route. tests/ is empty.",
+    "conventions": [],
+    "constraints": []
+  },
+  "risk_level": "HIGH",
+  "constraints": [],
+  "conventions": []
+}

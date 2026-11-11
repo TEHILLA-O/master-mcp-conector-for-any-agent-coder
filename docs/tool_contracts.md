@@ -1,0 +1,41 @@
+# Tool contracts
+
+All tools accept one object argument and return a model with `contract_version`, `policy_version`, and `server_version`. Invalid objects are rejected by the schema. Extra fields are rejected.
+
+| Tool | Call it when | Argument | Result |
+| --- | --- | --- | --- |
+| `guardian_start_task` | A task is about to start | `TaskContext` | Category, policies, phases, gates, next action |
+| `guardian_get_standards` | You need the matching rules | `StandardsQuery` | A subset of the catalog |
+| `guardian_plan_implementation` | Before editing | `TaskContext` | Approach, alternatives, constraints, definition of done |
+| `guardian_review_changes` | A diff exists | `ReviewInput` | Findings from the submitted text |
+| `guardian_review_security` | The change touches security | `ReviewInput` | Security findings and unconfirmed policies |
+| `guardian_review_performance` | Speed or load is in scope | `ReviewInput` with measurements | Assessments of supplied numbers only |
+| `guardian_review_ui` | The change has a UI | `ReviewInput` | Static findings plus a visual plan |
+| `guardian_plan_verification` | Before claiming tests ran | `VerificationQuery` | Commands for the coding agent |
+| `guardian_evaluate_evidence` | Check output exists | `EvidenceQuery` | Gate statuses and readiness |
+| `guardian_generate_skill` | A workflow is repeated | `SkillRequest` | Files to review, not an install |
+| `guardian_complete_task` | The task is ready to close | `CompletionInput` | Readiness from the evidence |
+| `guardian_ingest_tool_output` | A tool already ran | `ToolIngestRequest` | A check record and SARIF findings, or an inconclusive claim |
+| `guardian_compare_regression` | Two revisions have check results | `RegressionRequest` | INTRODUCED, PRE_EXISTING, RESOLVED, REGRESSED, or UNDETERMINED |
+| `guardian_check_architecture` | Import edges are known | `ArchitectureRequest` | Rules the stack justifies, and violations |
+| `guardian_review_compatibility` | An API or migration changed | `CompatibilityRequest` | Breaking changes and destructive SQL |
+| `guardian_review_reliability` | Failure behavior is in scope | `ReliabilityRequest` | Guidance for the declared system only |
+| `guardian_review_design` | A UI has product context or browser evidence | `DesignRequest` | Checklist rows. Pixels are not inspected |
+| `guardian_generate_ci` | A workflow file is wanted | `CiRequest` | YAML text, not a commit |
+| `guardian_compare_benchmark` | Baseline and Guardian scores exist | `BenchmarkRequest` | Direction and sample-size uncertainty |
+| `guardian_review_policies` | Constraints may disagree | `ConflictRequest` | Conflicts. The catalog is unchanged |
+| `guardian_propose_policy_change` | A policy edit is proposed | `PolicyProposalRequest` | A proposal with `applied: false` |
+| `guardian_disclose_payload` | Before sending code to the remote server | `DisclosureRequest` | Field names and sizes, not file bodies |
+
+`ReviewInput.files` and `diff` are the only code Guardian sees. `screenshots` are references. `measurements` are the caller's numbers.
+
+Readiness:
+
+- `VERIFIED`: every required applicable gate is `PASS`.
+- `BLOCKED`: a required gate is `FAIL`.
+- `PARTIALLY_VERIFIED`: at least one required gate passed, and another is missing or inconclusive.
+- `UNVERIFIED`: no required gate passed, and none failed.
+
+Check status is `PASS`, `FAIL`, `NOT_RUN`, `INCONCLUSIVE`, or `NOT_APPLICABLE`. Two records for the same gate that disagree (`PASS` and `FAIL`) become `INCONCLUSIVE` and are listed under conflicts.
+
+Skill files are returned in the response. `install_allowed` is false when the content has a dangerous command, a secret, a URL, or a hidden instruction. The path is always under `.cursor/skills/<slug>/` or `.claude/skills/<slug>/`.
