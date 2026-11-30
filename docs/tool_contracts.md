@@ -26,6 +26,7 @@ All tools accept one object argument and return a model with `contract_version`,
 | `guardian_review_policies` | Constraints may disagree | `ConflictRequest` | Conflicts. The catalog is unchanged |
 | `guardian_propose_policy_change` | A policy edit is proposed | `PolicyProposalRequest` | A proposal with `applied: false` |
 | `guardian_disclose_payload` | Before sending code to the remote server | `DisclosureRequest` | Field names and sizes, not file bodies |
+| `guardian_suggest_models` | Before selecting a model | `SuggestModelsRequest` | Tiers, a non-premium default, `requires_authorization` on premium rows, and policy `general.model-cost-authorization`. No provider call. The caller chooses |
 
 `ReviewInput.files` and `diff` are the only code Guardian sees. `screenshots` are references. `measurements` are the caller's numbers.
 

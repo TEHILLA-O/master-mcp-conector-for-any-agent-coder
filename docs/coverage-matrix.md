@@ -1,0 +1,162 @@
+# Coverage matrix
+
+Catalog `2026.11.3`. This maps each named framework item to the policy ids that carry the check. A policy is a record the coding agent applies. It is not a certification, a scan, or a legal conclusion.
+
+## OWASP Top 10 2021
+
+| Item | Policy ids |
+| --- | --- |
+| A01 Broken Access Control | `security.backend`, `security.function-level-authorization`, `security.mass-assignment` |
+| A02 Cryptographic Failures | `security.data`, `security.sensitive-data`, `security.password-hashing`, `security.identity` |
+| A03 Injection | `security.backend`, `security.data`, `security.application`, `security.path-traversal`, `security.xxe`, `backend.python`, `backend.javascript`, `security.model-output-handling` |
+| A04 Insecure Design | `security.sensitive-business-flow`, `general.quality`, `architecture.boundaries` |
+| A05 Security Misconfiguration | `security.infrastructure`, `infrastructure.docker`, `infrastructure.kubernetes`, `security.application`, `security.clickjacking` |
+| A06 Vulnerable and Outdated Components | `security.supply-chain`, `security.dependency-confusion` |
+| A07 Identification and Authentication Failures | `security.identity`, `security.account-enumeration`, `security.credential-stuffing`, `security.multi-factor-authentication` |
+| A08 Software and Data Integrity Failures | `security.supply-chain`, `security.untrusted-deserialization`, `security.cicd-integrity`, `security.dependency-confusion`, `backend.python` |
+| A09 Security Logging and Monitoring Failures | `security.audit-logging`, `security.data`, `security.sensitive-data` |
+| A10 Server-Side Request Forgery | `security.backend` |
+
+## OWASP API Security Top 10 2023
+
+| Item | Policy ids |
+| --- | --- |
+| API1 Broken Object Level Authorization | `security.backend` |
+| API2 Broken Authentication | `security.identity`, `security.webhook-signatures`, `security.multi-factor-authentication` |
+| API3 Broken Object Property Level Authorization and mass assignment | `security.mass-assignment` |
+| API4 Unrestricted Resource Consumption | `security.backend`, `general.api`, `performance.api`, `security.greeting-flood-protection`, `security.image-upload-abuse-protection`, `security.voice-session-abuse-protection`, `security.agent-call-loop-protection`, `security.graphql-query-limits`, `security.archive-bomb-protection`, `security.notification-fanout-limit`, `performance.homepage-post-pagination`, `backend.queue-backpressure`, `backend.export-generation-limit` |
+| API5 Broken Function Level Authorization | `security.function-level-authorization` |
+| API6 Unrestricted Access to Sensitive Business Flows | `security.sensitive-business-flow` |
+| API7 Server-Side Request Forgery | `security.backend` |
+| API8 Security Misconfiguration | `security.infrastructure`, `infrastructure.docker`, `infrastructure.kubernetes`, `security.application` |
+| API9 Improper Inventory Management | `security.api-inventory` |
+| API10 Unsafe Consumption of APIs | `security.third-party-response-validation`, `general.api`, `security.backend` |
+
+## OWASP LLM Top 10 2025
+
+| Item | Policy ids |
+| --- | --- |
+| Prompt injection, direct and indirect | `security.prompt-injection`, `security.mcp` |
+| Sensitive information disclosure | `security.sensitive-data`, `privacy.transmission`, `security.application`, `security.model-output-handling` |
+| Supply chain | `security.supply-chain` |
+| Data and model poisoning | `security.model-data-poisoning` |
+| Improper output handling | `security.model-output-handling`, `security.application` |
+| Excessive agency | `security.excessive-agency`, `security.mcp` |
+| System prompt leakage | `security.system-prompt-confidentiality` |
+| Vector and embedding weaknesses | `security.vector-store-isolation` |
+| Misinformation | `reliability.model-grounding` |
+| Unbounded consumption | `general.model-cost-authorization`, `security.greeting-flood-protection`, `security.voice-session-abuse-protection`, `security.agent-call-loop-protection`, `security.image-upload-abuse-protection` |
+
+## CWE Top 25 (2024)
+
+| Rank | CWE | Policy ids |
+| --- | --- | --- |
+| 1 | CWE-79 Cross-site scripting | `security.application` |
+| 2 | CWE-787 Out-of-bounds write | `backend.native-memory-safety` |
+| 3 | CWE-89 SQL injection | `security.backend`, `security.data` |
+| 4 | CWE-352 CSRF | `security.csrf` |
+| 5 | CWE-22 Path traversal | `security.path-traversal` |
+| 6 | CWE-125 Out-of-bounds read | `backend.native-memory-safety` |
+| 7 | CWE-78 OS command injection | `security.backend` |
+| 8 | CWE-416 Use after free | `backend.native-memory-safety` |
+| 9 | CWE-862 Missing authorization | `security.backend` |
+| 10 | CWE-434 Unrestricted upload of a dangerous type | `security.dangerous-upload-types`, `security.image-upload-abuse-protection` |
+| 11 | CWE-94 Code injection | `backend.python`, `backend.javascript`, `security.prompt-injection` |
+| 12 | CWE-20 Improper input validation | `general.api`, `security.backend` |
+| 13 | CWE-77 Command injection | `security.backend` |
+| 14 | CWE-287 Improper authentication | `security.identity` |
+| 15 | CWE-269 Improper privilege management | `security.function-level-authorization`, `security.identity`, `infrastructure.iam-least-privilege` |
+| 16 | CWE-502 Deserialization of untrusted data | `security.untrusted-deserialization`, `backend.python` |
+| 17 | CWE-200 Exposure of sensitive information | `security.sensitive-data`, `security.application`, `privacy.transmission`, `security.data` |
+| 18 | CWE-863 Incorrect authorization | `security.backend` |
+| 19 | CWE-918 Server-side request forgery | `security.backend` |
+| 20 | CWE-119 Buffer bounds | `backend.native-memory-safety` |
+| 21 | CWE-476 NULL pointer dereference | `backend.native-memory-safety`, `general.quality` |
+| 22 | CWE-798 Hard-coded credentials | `security.identity`, `security.infrastructure`, `security.supply-chain` |
+| 23 | CWE-190 Integer overflow | `backend.native-memory-safety` |
+| 24 | CWE-400 Uncontrolled resource consumption | `security.backend`, `performance.api`, `security.greeting-flood-protection`, `security.voice-session-abuse-protection`, `backend.queue-backpressure`, `infrastructure.autoscaling-cost-cap` |
+| 25 | CWE-306 Missing authentication for a critical function | `security.identity`, `security.backend` |
+
+Related weakness ids used by the loop batch, outside the Top 25 ranking: CWE-770 (`security.image-upload-abuse-protection`, `performance.homepage-post-pagination`, `backend.export-generation-limit`), CWE-674 and CWE-835 (`security.agent-call-loop-protection`, `backend.infinite-resize-loop-protection`, `backend.circular-trigger-protection`, `backend.crawl-loop-protection`), CWE-834 is the same iteration cap as CWE-674 for those records, CWE-401 (`backend.unbounded-state-growth`), CWE-1333 (`security.regex-exhaustion`), CWE-799 (`security.greeting-flood-protection`, `security.notification-fanout-limit`, `security.credential-stuffing`).
+
+## Cloud and application patterns
+
+| Pattern | Policy ids |
+| --- | --- |
+| Secrets in the repository or a baked image | `security.identity`, `security.infrastructure`, `security.supply-chain`, `backend.python`, `infrastructure.docker` |
+| IAM over-privilege | `infrastructure.iam-least-privilege`, `security.data`, `infrastructure.kubernetes` |
+| Public object storage | `infrastructure.public-object-storage` |
+| IMDS and link-local SSRF | `security.backend` |
+| Dependency confusion and typosquatting | `security.dependency-confusion`, `security.supply-chain` |
+| CI/CD poisoning | `security.cicd-integrity` |
+| OAuth redirect and token leakage | `security.redirect-allowlist`, `security.application`, `security.identity` |
+| CSRF | `security.csrf` |
+| Clickjacking | `security.clickjacking` |
+| Open redirect | `security.redirect-allowlist` |
+| Insecure deserialization | `security.untrusted-deserialization`, `backend.python` |
+| Path traversal | `security.path-traversal` |
+| XXE | `security.xxe` |
+| Race conditions and TOCTOU | `backend.race-and-toctou` |
+| Account enumeration | `security.account-enumeration` |
+| Credential stuffing | `security.credential-stuffing`, `security.backend` |
+| MFA bypass | `security.multi-factor-authentication` |
+| Webhook signature verification | `security.webhook-signatures` |
+| MCP tool poisoning and confused deputy | `security.mcp` |
+| MCP rug pull, token passthrough, and cross-server shadowing | `security.mcp-tool-integrity` |
+
+## Resource loops considered
+
+| Pattern | Policy ids |
+| --- | --- |
+| Recursive agent and tool calls | `security.agent-call-loop-protection` |
+| Unbounded queues | `backend.queue-backpressure` |
+| Circular event triggers other than image derivatives | `backend.circular-trigger-protection` |
+| Image resize re-entry | `backend.infinite-resize-loop-protection` |
+| Accumulating memory | `backend.unbounded-state-growth` |
+| Pagination and crawl loops | `backend.crawl-loop-protection`, `performance.homepage-post-pagination` |
+| Overlapping scheduled jobs | `backend.scheduled-job-overlap` |
+| ReDoS | `security.regex-exhaustion` |
+| GraphQL depth and complexity | `security.graphql-query-limits` |
+| Archive decompression bombs | `security.archive-bomb-protection` |
+| Image decompression bombs | `security.image-upload-abuse-protection` |
+| Notification fan-out | `security.notification-fanout-limit` |
+| Runaway autoscaling | `infrastructure.autoscaling-cost-cap` |
+| Log flooding | `backend.log-flood-protection` |
+| RAG reindex loops | `backend.rag-reindex-loop-protection` |
+| Unbounded export files | `backend.export-generation-limit` |
+| Greeting quota drain | `security.greeting-flood-protection` |
+| Long voice sessions | `security.voice-session-abuse-protection` |
+| Homepage full history | `performance.homepage-post-pagination` |
+| Premium model by default | `general.model-cost-authorization` |
+
+Webhook retry storms and cross-layer retry amplification are not separate records. `general.api`, `performance.api`, and `reliability.operations` already require timeouts, backoff, and no blind retry of a non-idempotent call. Inbound webhook authenticity and idempotency are `security.webhook-signatures`.
+
+## Compliance and consumer protection
+
+These are engineering checks for an app the agent builds or reviews. They do not state a fine or a legal conclusion.
+
+| Issue | Policy ids |
+| --- | --- |
+| App ships without a privacy policy | `compliance.privacy-policy-present` |
+| Privacy policy does not disclose personal data collection | `compliance.privacy-collection-disclosure` |
+| Privacy policy does not disclose AI or LLM processing | `compliance.ai-processing-disclosure` |
+| Privacy policy does not name processors | `compliance.subprocessor-disclosure` |
+| Promised deletion is not applied to storage and backups | `compliance.promised-deletion` |
+| Storage bucket set to public | `infrastructure.public-object-storage` |
+| Fabricated testimonials or reviews | `compliance.authentic-testimonials` |
+| Cancellation takes more steps than signup | `compliance.cancel-parity` |
+| Free trial charges without a reminder or a renewal disclosure | `compliance.trial-renewal-notice` |
+| Chatbot has no crisis response | `compliance.crisis-signposting` |
+| Cookie consent before non-essential trackers | `compliance.cookie-consent` |
+| Access, export, and erasure requests | `compliance.data-subject-requests` |
+| Age gating and children's data | `compliance.childrens-data` |
+| Disclosure that a person is interacting with AI, and labeling of generated media | `compliance.ai-interaction-disclosure` |
+| WCAG 2.2 AA baseline | `frontend.ui` |
+| Terms of service and refund policy at checkout | `compliance.checkout-terms` |
+| Pre-ticked consent and confirmshaming | `compliance.unticked-consent` |
+| Marketing email consent and unsubscribe | `compliance.marketing-unsubscribe` |
+| Personal data in logs and analytics | `security.data`, `security.sensitive-data`, `security.application`, `privacy.transmission` |
+| Mandatory fees hidden until the last checkout step | `compliance.price-transparency` |
+| International transfer or residency disclosure | `compliance.transfer-disclosure` |
+
+`security.application` recommends a CSRF token and a framing policy. Those recommendations were not treated as enough, so `security.csrf` and `security.clickjacking` make the checks mandatory. `security.sensitive-data` requires a retention note for confidential data and does not replace `compliance.promised-deletion`.

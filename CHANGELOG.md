@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.3.0
+
+Policy catalog `2026.11.3`. Contract `1.0` is unchanged. The new tool and its models are additive. Existing policy text is unchanged.
+
+- `general.model-cost-authorization` tells an agent to classify a task, prefer the cheapest adequate model tier, and get explicit authorization before a premium tier.
+- `guardian_suggest_models` returns a local, relative catalog grouped by economy, standard, and premium. It does not call a provider. The recommended default is never premium. Premium rows set `requires_authorization`. The caller chooses. Prices and tier placement need periodic review.
+- Resource and abuse policies cover greeting floods, image uploads, voice sessions, resize loops, and the other loop and exhaustion cases that were not already required by `general.api`, `performance.api`, or `reliability.operations`.
+- Gap policies cover the controls the previous catalog left weak or absent, including path traversal, CSRF, prompt injection, and the rest of the map in [docs/coverage-matrix.md](docs/coverage-matrix.md).
+- Compliance policies in `policies/compliance/consumer.py` are engineering checks for privacy disclosures, deletion, billing parity, consent, and crisis signposting. They do not state fines.
+- Rollback target for the catalog is `2026.11.2`.
+
 ## 1.2.0
 
 Policy catalog `2026.11.2`. Contract `1.0` is unchanged: the new response fields are additive.

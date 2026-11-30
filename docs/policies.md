@@ -1,6 +1,6 @@
 # Policies
 
-Catalog version: `2026.11.2`. Contract version: `1.0`. The previous catalog is `2026.11.1`.
+Catalog version: `2026.11.3`. Contract version: `1.0`. The previous catalog is `2026.11.2`.
 
 `guardian_get_standards` returns the records whose selectors match the request. Empty selector lists mean "no constraint". `selector_mode` is `all` unless a record says `any`.
 
@@ -10,17 +10,18 @@ Summary detail returns id, summary, when it applies, and up to six mandatory rul
 
 | Family | Ids |
 | --- | --- |
-| General | `general.quality`, `general.testing`, `general.api` |
-| Security | `security.supply-chain`, `security.application`, `security.backend`, `security.identity`, `security.data`, `security.sensitive-data`, `security.infrastructure`, `security.mcp` |
-| Backend | `backend.python`, `backend.fastapi`, `backend.typescript`, `backend.javascript` |
+| General | `general.quality`, `general.testing`, `general.api`, `general.model-cost-authorization` |
+| Security | `security.supply-chain`, `security.application`, `security.backend`, `security.identity`, `security.data`, `security.sensitive-data`, `security.infrastructure`, `security.mcp`, plus the resource, abuse, and gap records in `policies/security/controls.py` |
+| Backend | `backend.python`, `backend.fastapi`, `backend.typescript`, `backend.javascript`, plus the loop and exhaustion records in `policies/backend/stacks.py` |
 | Frontend | `frontend.react`, `frontend.ui`, `frontend.design-engineering` |
-| Performance | `performance.backend`, `performance.api`, `performance.frontend` |
-| Infrastructure | `infrastructure.docker`, `infrastructure.kubernetes`, `infrastructure.postgresql` |
-| Reliability | `reliability.operations` |
+| Performance | `performance.backend`, `performance.api`, `performance.frontend`, `performance.homepage-post-pagination` |
+| Infrastructure | `infrastructure.docker`, `infrastructure.kubernetes`, `infrastructure.postgresql`, `infrastructure.autoscaling-cost-cap`, `infrastructure.public-object-storage`, `infrastructure.iam-least-privilege` |
+| Reliability | `reliability.operations`, `reliability.model-grounding` |
 | Evolution | `evolution.api`, `evolution.data` |
 | Architecture | `architecture.boundaries` |
 | Design | `frontend.design` |
 | Privacy | `privacy.transmission` |
+| Compliance | The consumer-protection records in `policies/compliance/consumer.py` |
 
 Unknown languages or frameworks produce a note and the general records. They do not silently inherit a stack policy.
 
@@ -35,3 +36,7 @@ Catalog `2026.11.2` adds `frontend.design-engineering`. Those rules adapt Emil K
 From catalog `2026.11.1`, HIGH and CRITICAL work also requires `evidence_integrity`. Security and MCP work at HIGH, and every CRITICAL task, also requires `no_new_critical_vulnerabilities`. The other new gates apply only when the task declares that concern: regressions for a bugfix, architecture when a constraint starts with `architecture:`, API and migration compatibility for those categories, reliability for CRITICAL or Kubernetes, privacy for confidential data, visual verification for UI, and policy consistency when the project sent constraints.
 
 A passing sentence, a file hash, or a self-named `evidence_integrity` record does not satisfy `evidence_integrity`. CRITICAL passing records need an attestation that starts with `ci:`. Limitations are in [assurance](assurance.md).
+
+Catalog `2026.11.3` adds seventy policies and does not change the text of the thirty that were already there. The new records cover model-tier authorization (`general.model-cost-authorization`), resource and abuse caps, the gaps in [coverage](coverage-matrix.md), and consumer-protection checks in `policies/compliance/consumer.py`. `guardian_suggest_models` reads a local relative catalog and recommends the cheapest adequate tier. It does not call a provider. A premium tier in that result sets `requires_authorization`. The caller chooses.
+
+Ids and the framework map are in [coverage](coverage-matrix.md). Rollback target for the catalog is `2026.11.2`.

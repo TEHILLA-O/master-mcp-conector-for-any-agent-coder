@@ -4,6 +4,7 @@ from collections.abc import Iterator
 
 from engineering_guardian.policies.assurance import POLICIES as ASSURANCE
 from engineering_guardian.policies.backend.stacks import POLICIES as BACKEND
+from engineering_guardian.policies.compliance.consumer import POLICIES as COMPLIANCE
 from engineering_guardian.policies.frontend.ui import POLICIES as FRONTEND
 from engineering_guardian.policies.general.engineering import POLICIES as GENERAL
 from engineering_guardian.policies.infrastructure.platforms import POLICIES as INFRASTRUCTURE
@@ -23,7 +24,14 @@ class PolicyRegistry:
     @classmethod
     def load(cls) -> "PolicyRegistry":
         return cls(
-            GENERAL + SECURITY + BACKEND + FRONTEND + PERFORMANCE + INFRASTRUCTURE + ASSURANCE
+            GENERAL
+            + SECURITY
+            + BACKEND
+            + FRONTEND
+            + PERFORMANCE
+            + INFRASTRUCTURE
+            + ASSURANCE
+            + COMPLIANCE
         )
 
     def __len__(self) -> int:

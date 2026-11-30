@@ -19,6 +19,7 @@ It does not call a language model, edit files, run shell commands, or fetch URLs
 | `guardian_evaluate_evidence` | When real check output exists |
 | `guardian_generate_skill` | When a workflow is repeated and stable |
 | `guardian_complete_task` | At the end, with the evidence |
+| `guardian_suggest_models` | Before choosing a model. Cheapest adequate tier, no provider call |
 
 Readiness is `VERIFIED`, `BLOCKED`, `PARTIALLY_VERIFIED`, or `UNVERIFIED`. A written summary cannot mark a task verified.
 
@@ -65,11 +66,11 @@ The official Python MCP client was used against this server's Streamable HTTP en
 
 - MCP Python SDK 2.3, Streamable HTTP, stateless JSON responses.
 - Bearer auth is the SDK middleware on `/mcp`, not a check inside each tool. The verifier can be replaced with OAuth later.
-- Policies are versioned records (`2026.11.2`) selected by stack, sensitivity, and risk.
+- Policies are versioned records (`2026.11.3`) selected by stack, sensitivity, and risk.
 - Reviews are pattern checks on text you send. Performance numbers and screenshots are never invented.
 - No database. Submitted source is not stored.
 
-More detail: [architecture](docs/architecture.md), [security](docs/security.md), [policies](docs/policies.md), [assurance](docs/assurance.md), [tools](docs/tool_contracts.md), [workflows](examples/workflows.md).
+More detail: [architecture](docs/architecture.md), [security](docs/security.md), [policies](docs/policies.md), [coverage](docs/coverage-matrix.md), [assurance](docs/assurance.md), [tools](docs/tool_contracts.md), [workflows](examples/workflows.md).
 
 ## Limits
 

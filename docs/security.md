@@ -46,7 +46,7 @@ Security policies are selected, not all applied:
 | `security.infrastructure` | Docker, Kubernetes, Railway, cloud, or an infrastructure task |
 | `security.mcp` | MCP application or framework |
 
-References in those records point at OWASP ASVS chapters, OWASP cheat sheets, and the MCP transport security warning. A control that does not match the profile is omitted on purpose.
+Catalog `2026.11.3` adds more security records in `policies/security/controls.py`. The ids and the framework map are in [policies](policies.md) and [coverage](coverage-matrix.md). The eight rows above are the original selectors. References in those original records point at OWASP ASVS chapters, OWASP cheat sheets, and the MCP transport security warning. A control that does not match the profile is omitted on purpose.
 
 ## Review limits
 

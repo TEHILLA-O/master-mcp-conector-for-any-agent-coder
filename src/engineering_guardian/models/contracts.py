@@ -9,10 +9,12 @@ from engineering_guardian.models.enums import (
     ApplicationType,
     CheckStatus,
     Confidence,
+    CostTier,
     DataSensitivity,
     DetailLevel,
     EvidenceTrust,
     FindingOrigin,
+    LatencyPreference,
     ReadinessStatus,
     RiskLevel,
     Severity,
@@ -382,3 +384,37 @@ class SkillProposal(ResponseMeta):
     install_allowed: bool
     review_required: bool
     activation: str
+
+
+class SuggestModelsRequest(APIModel):
+    """Ask which models fit a task. The server does not call a provider."""
+
+    task_description: str = Field(min_length=1, max_length=_TEXT)
+    max_cost_tier: CostTier | None = None
+    needs_vision: bool = False
+    needs_long_context: bool = False
+    latency_preference: LatencyPreference = LatencyPreference.BALANCED
+
+
+class SuggestedModel(APIModel):
+    provider: str
+    model_id: str
+    cost_tier: CostTier
+    strengths: list[str]
+    reason: str
+    requires_authorization: bool
+
+
+class ModelTierGroup(APIModel):
+    tier: CostTier
+    models: list[SuggestedModel]
+
+
+class SuggestModelsResult(ResponseMeta):
+    task_class: str
+    groups: list[ModelTierGroup]
+    recommended: SuggestedModel
+    requires_authorization: bool
+    caller_note: str
+    policy: PolicyReference
+    limitations: list[str]

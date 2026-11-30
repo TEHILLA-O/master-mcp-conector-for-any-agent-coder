@@ -12,6 +12,7 @@ from engineering_guardian.analyzers.ui import design_rubric, interaction_review,
 from engineering_guardian.benchmarks.compare import compare_benchmark as compare_scores
 from engineering_guardian.ci.workflow import generate_workflow
 from engineering_guardian.feedback.proposals import propose_policy_change as draft_policy_change
+from engineering_guardian.model_suggestions.suggest import suggest_models as suggest_model_tier
 from engineering_guardian.models.assurance import (
     ArchitectureRequest,
     ArchitectureResult,
@@ -56,6 +57,8 @@ from engineering_guardian.models.contracts import (
     StandardsResult,
     StartTaskResult,
     SuggestedAction,
+    SuggestModelsRequest,
+    SuggestModelsResult,
     TaskContext,
     UiReviewResult,
     VerificationPlan,
@@ -659,6 +662,9 @@ class GuardianService:
             "Summary detail omits recommended practices and references. Ask again with detail=full for those."
         )
         return notes
+
+    def suggest_models(self, request: SuggestModelsRequest) -> SuggestModelsResult:
+        return suggest_model_tier(request)
 
     def _detail(self, policy: Policy, detail: DetailLevel) -> PolicyDetail:
         mandatory = policy.mandatory if detail is DetailLevel.FULL else policy.mandatory[:6]

@@ -91,4 +91,37 @@ POLICIES: tuple[Policy, ...] = (
             "OWASP ASVS V13 API and Web Service",
         ],
     ),
+    Policy(
+        id="general.model-cost-authorization",
+        family="general",
+        summary="Choose the cheapest model tier that meets the bar, and authorize premium use explicitly.",
+        applies_when="Before selecting a model for any task.",
+        mandatory=[
+            "Do not default to the most expensive or premium model.",
+            "Classify the task before choosing a model.",
+            "Propose the cheapest tier that can meet the quality bar, and present cheaper alternatives alongside any premium option.",
+            "Ask the human or the calling system for explicit authorization before using a premium or high-cost tier.",
+            "Record the chosen tier and the reason as evidence.",
+        ],
+        recommended=[
+            "Re-check the tier when the task shrinks to extraction, classification, or a short edit.",
+            "Keep a reviewed catalog of relative tiers. Prices change, and the catalog is not a live invoice.",
+        ],
+        anti_patterns=[
+            "Sending every task to a premium model because it is the default in the client.",
+            "Hiding cheaper models when a premium model is listed.",
+            "Treating a tool suggestion as authorization to spend the premium tier.",
+        ],
+        verification=[
+            "A suggestion or decision record that names the task class, the chosen tier, and the reason.",
+            "Premium use has an authorization record from the human or the calling system.",
+        ],
+        evidence=[
+            "The chosen tier, the reason, and the authorization record when the tier is premium."
+        ],
+        references=[
+            "OWASP LLM Top 10 LLM10 Unbounded Consumption",
+            "guardian_suggest_models relative catalog, which needs periodic review",
+        ],
+    ),
 )
