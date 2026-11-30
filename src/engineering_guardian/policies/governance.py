@@ -7,7 +7,6 @@ import re
 from dataclasses import dataclass
 
 from engineering_guardian.models.assurance import PolicyConflictModel
-from engineering_guardian.policies.version import POLICY_VERSION, PREVIOUS_POLICY_VERSION
 
 _PYTHON = re.compile(r"python\s*(==|>=|<=|>|<)\s*(\d+)\.(\d+)")
 
@@ -47,8 +46,8 @@ def describe(policy_id: str) -> PolicyRecord:
         references=(),
         compatibility="",
         history=(
-            f"{PREVIOUS_POLICY_VERSION} initial catalog",
-            f"{POLICY_VERSION} assurance gates added around the existing record",
+            "2026.11.0 initial catalog",
+            "2026.11.1 assurance gates added around the existing record",
         ),
     )
 
@@ -87,6 +86,23 @@ def detect_conflicts(
                 blocking=False,
                 precedence="The project design system wins where it already specifies a token or component.",
                 resolution="Use generic UI guidance only for a decision the design system does not cover.",
+            )
+        )
+    if any(item.startswith("design-system:") for item in constraints) and (
+        "frontend.design-engineering" in ids
+    ):
+        conflicts.append(
+            PolicyConflictModel(
+                left="project design system",
+                right="frontend.design-engineering",
+                blocking=False,
+                precedence=(
+                    "The project design system wins where it already specifies motion, components, or tokens."
+                ),
+                resolution=(
+                    "Use design-engineering guidance for a decision the design system does not cover. "
+                    "A primitive from that system wins where it fits."
+                ),
             )
         )
     if "compat:legacy-api" in constraints and "general.api" in ids:
@@ -144,8 +160,23 @@ _RECORDS = {
         references=("PEP 8",),
         compatibility="python>=3.11",
         history=(
-            f"{PREVIOUS_POLICY_VERSION} initial Python baseline",
-            f"{POLICY_VERSION} evidence protocol required at HIGH and CRITICAL",
+            "2026.11.0 initial Python baseline",
+            "2026.11.1 evidence protocol required at HIGH and CRITICAL",
+        ),
+    ),
+    "frontend.design-engineering": PolicyRecord(
+        policy_id="frontend.design-engineering",
+        owner="engineering-guardian",
+        severity="MEDIUM",
+        scope="Web, frontend, and React interaction and motion.",
+        activation="When policy selection includes this id.",
+        verification="A Before, After, and Why table plus a browser pass of the changed motion.",
+        references=(
+            "Emil Kowalski, emil-design-eng, https://github.com/emilkowalski/skills (MIT License)",
+        ),
+        compatibility="",
+        history=(
+            "2026.11.2 design-engineering rules added from Emil Kowalski's emil-design-eng skill",
         ),
     ),
     "security.backend": PolicyRecord(
@@ -157,6 +188,6 @@ _RECORDS = {
         verification="Security review plus a scanner diff when the risk requires it.",
         references=("OWASP ASVS",),
         compatibility="",
-        history=(f"{PREVIOUS_POLICY_VERSION} initial backend security record",),
+        history=("2026.11.0 initial backend security record",),
     ),
 }

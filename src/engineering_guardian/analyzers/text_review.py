@@ -240,6 +240,37 @@ LINE_RULES: tuple[LineRule, ...] = (
         "Keyboard focus is visible on the control at the viewports you captured.",
         extensions=_UI | frozenset({".css"}),
     ),
+    # Emil Kowalski, emil-design-eng (https://github.com/emilkowalski/skills, MIT License).
+    _rule(
+        "transition-all",
+        Severity.MEDIUM,
+        "quality",
+        r"transition(?:-property)?\s*:\s*all\b|transitionProperty\s*[:=]\s*['\"]all['\"]",
+        "transition: all animates every property, including layout.",
+        "Name the properties. Example: transition: transform 200ms var(--ease-out).",
+        "The declaration lists transform and opacity, or the specific properties, and does not say all.",
+        extensions=_UI,
+    ),
+    _rule(
+        "scale-from-zero",
+        Severity.MEDIUM,
+        "quality",
+        r"scale3d\(\s*0\s*,|scale\(\s*0(?:\.0+)?\s*[,)]",
+        "An element animates from scale(0), which looks like it appears from nothing.",
+        "Start from scale(0.95) or higher and opacity 0.",
+        "The entering transform is at least scale(0.95) and fades opacity.",
+        extensions=_UI,
+    ),
+    _rule(
+        "ease-in-ui",
+        Severity.MEDIUM,
+        "quality",
+        r"(?<![\w-])ease-in(?!-)|['\"]easeIn['\"]",
+        "ease-in starts slow, so the UI feels sluggish at the moment the user is watching.",
+        "Use a strong ease-out for enter and exit, or ease-in-out for movement already on screen.",
+        "The timing function is ease-out, a custom ease-out curve, or ease-in-out.",
+        extensions=_UI,
+    ),
     _rule(
         "privileged-container",
         Severity.CRITICAL,
@@ -463,6 +494,136 @@ def _kubernetes_gaps(path: str, text: str, redactor: Redactor) -> list[Finding]:
     return findings
 
 
+_MOTION_DECL = re.compile(
+    r"transition(?:-duration)?\s*:|animation(?:-duration)?\s*:|@keyframes",
+    re.IGNORECASE,
+)
+_DURATION_MS = re.compile(r"(?<![\d.])(\d+(?:\.\d+)?)ms\b", re.IGNORECASE)
+_ORIGIN_CENTER = re.compile(
+    r"transform-origin\s*:\s*center|transformOrigin\s*[:=]\s*['\"]center['\"]",
+    re.IGNORECASE,
+)
+_POPOVER_NAME = re.compile(r"popover|tooltip|dropdown|\bmenu\b|\bselect\b", re.IGNORECASE)
+_MODAL_NAME = re.compile(r"\bmodal\b|\bdialog\b", re.IGNORECASE)
+_MOTION_EXEMPT = re.compile(r"\b(?:modals?|drawers?|sheets?|toasts?)\b", re.IGNORECASE)
+_HOVER_PSEUDO = re.compile(r":hover\b")
+_HOVER_MEDIA = re.compile(r"hover\s*:\s*hover", re.IGNORECASE)
+
+
+def _ui_motion_path(path: str) -> bool:
+    suffix = _extension(path)
+    return suffix == "" or suffix in _UI
+
+
+def _ui_motion_gaps(path: str, text: str, redactor: Redactor) -> list[Finding]:
+    """File-level design-engineering checks that a single line cannot decide.
+
+    Patterns follow Emil Kowalski's emil-design-eng skill
+    (https://github.com/emilkowalski/skills, MIT License).
+    """
+
+    if not _ui_motion_path(path):
+        return []
+    lines = text.splitlines()
+    findings: list[Finding] = []
+    motion_lines = [index for index, line in enumerate(lines) if _MOTION_DECL.search(line)]
+    if motion_lines and "prefers-reduced-motion" not in text.casefold():
+        line_number = motion_lines[0] + 1
+        findings.append(
+            _finding(
+                _rule(
+                    "reduced-motion",
+                    Severity.MEDIUM,
+                    "accessibility",
+                    r"$^",
+                    "The file animates and does not mention prefers-reduced-motion.",
+                    "Remove movement under prefers-reduced-motion. Keep opacity and color that aid comprehension.",
+                    "With prefers-reduced-motion enabled, the changed element no longer moves.",
+                    Confidence.LOW,
+                ),
+                path,
+                line_number,
+                lines[motion_lines[0]],
+                redactor,
+            )
+        )
+    if not _HOVER_MEDIA.search(text):
+        for index, line in enumerate(lines):
+            if not _HOVER_PSEUDO.search(line):
+                continue
+            window = "\n".join(lines[max(0, index - 2) : index + 6])
+            if not re.search(r"transform|animation|transition", window, re.IGNORECASE):
+                continue
+            findings.append(
+                _finding(
+                    _rule(
+                        "hover-not-gated",
+                        Severity.MEDIUM,
+                        "quality",
+                        r"$^",
+                        "A :hover rule is not gated to devices that can actually hover.",
+                        "Wrap the hover motion in @media (hover: hover) and (pointer: fine).",
+                        "The hover effect does not run on a touch-only viewport.",
+                        Confidence.MEDIUM,
+                    ),
+                    path,
+                    index + 1,
+                    line,
+                    redactor,
+                )
+            )
+            break
+    for index, line in enumerate(lines):
+        if _ORIGIN_CENTER.search(line):
+            window = "\n".join(lines[max(0, index - 5) : index + 3])
+            if _POPOVER_NAME.search(window) and not _MODAL_NAME.search(window):
+                findings.append(
+                    _finding(
+                        _rule(
+                            "popover-origin-center",
+                            Severity.MEDIUM,
+                            "quality",
+                            r"$^",
+                            "A popover, tooltip, dropdown, or menu scales from the center.",
+                            "Set transform-origin from the trigger, or use var(--transform-origin). Modals stay centered.",
+                            "The surface scales from the control that opened it.",
+                        ),
+                        path,
+                        index + 1,
+                        line,
+                        redactor,
+                    )
+                )
+        if not _MOTION_DECL.search(line):
+            continue
+        duration = _DURATION_MS.search(line)
+        if duration is None:
+            continue
+        milliseconds = float(duration.group(1))
+        window = "\n".join(lines[max(0, index - 4) : index + 1])
+        exempt = _MOTION_EXEMPT.search(window) is not None
+        if milliseconds > 500 or (milliseconds > 300 and not exempt):
+            findings.append(
+                _finding(
+                    _rule(
+                        "ui-motion-duration",
+                        Severity.LOW,
+                        "quality",
+                        r"$^",
+                        "The transition is longer than ordinary UI motion. Modals, drawers, sheets, and toasts are the exceptions.",
+                        "Use 150-250ms for UI. Modals, drawers, and sheets stay within 500ms. Toasts may use about 400ms.",
+                        "The duration matches the surface. A deliberate hold, such as hold-to-delete, can stay slow.",
+                        Confidence.LOW,
+                    ),
+                    path,
+                    index + 1,
+                    line,
+                    redactor,
+                )
+            )
+    return findings
+
+
 def review_sources(
     sources: list[tuple[str, str]],
     redactor: Redactor,
@@ -494,6 +655,13 @@ def review_sources(
                     found.append(item)
         if categories is None or "infrastructure" in categories:
             for item in _kubernetes_gaps(path, text, redactor):
+                if item.id not in seen:
+                    seen.add(item.id)
+                    found.append(item)
+        if categories is None or categories & {"quality", "accessibility"}:
+            for item in _ui_motion_gaps(path, text, redactor):
+                if categories is not None and item.category not in categories:
+                    continue
                 if item.id not in seen:
                     seen.add(item.id)
                     found.append(item)

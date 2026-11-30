@@ -1,6 +1,6 @@
 # Assurance limits
 
-These are the boundaries of catalog `2026.11.1`. They are part of the result, not an apology for a missing check.
+These are the boundaries of catalog `2026.11.2`. They are part of the result, not an apology for a missing check.
 
 ## Evidence
 
@@ -35,7 +35,7 @@ The generated workflow is text. It uses `contents: read`, adds `security-events:
 
 Python steps assume `uv` and a `src` tree. Node steps assume `npm run lint` and `npm test`. Change those paths to the project. The performance step is a placeholder and records nothing.
 
-The benchmark suite lists ten task ids and does not execute them. Fewer than five paired tasks is described as a small sample. No percentage and no p-value are produced. A proposal records the change and stays `applied: false`. The running catalog is not edited. The previous catalog version is `2026.11.0`.
+The benchmark suite lists ten task ids and does not execute them. Fewer than five paired tasks is described as a small sample. No percentage and no p-value are produced. A proposal records the change and stays `applied: false`. The running catalog is not edited. The previous catalog version is `2026.11.1`.
 
 ## Privacy and cost
 
@@ -45,4 +45,4 @@ Responses stay on the matched policies and the submitted diff. Required security
 
 ## What this release did not do
 
-No Railway deploy was repeated for 1.1.0. No Cursor desktop session was driven. No scanner was executed against a third-party repository. The acceptance tests feed fixture SARIF, fixture snapshots, and fixture edges through the same functions the tools call.
+No Railway deploy was repeated for 1.2.0. No Cursor desktop session was driven. No scanner was executed against a third-party repository. The acceptance tests feed fixture SARIF, fixture snapshots, and fixture edges through the same functions the tools call.

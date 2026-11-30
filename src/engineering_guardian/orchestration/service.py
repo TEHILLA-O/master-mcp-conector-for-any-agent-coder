@@ -8,7 +8,7 @@ from engineering_guardian.analyzers.design import review_design as assess_design
 from engineering_guardian.analyzers.performance import assess_measurements, required_measurements
 from engineering_guardian.analyzers.reliability import reliability_guidance
 from engineering_guardian.analyzers.text_review import review_sources
-from engineering_guardian.analyzers.ui import design_rubric, visual_plan
+from engineering_guardian.analyzers.ui import design_rubric, interaction_review, visual_plan
 from engineering_guardian.benchmarks.compare import compare_benchmark as compare_scores
 from engineering_guardian.ci.workflow import generate_workflow
 from engineering_guardian.feedback.proposals import propose_policy_change as draft_policy_change
@@ -76,10 +76,12 @@ from engineering_guardian.orchestration.planning import (
     alternatives_for,
     approach_for,
     constraints_from,
+    design_engineering_applies,
     failure_scenarios,
     next_actions,
     references_for,
 )
+from engineering_guardian.policies.frontend.ui import design_engineering_guidance
 from engineering_guardian.policies.governance import detect_conflicts
 from engineering_guardian.policies.model import (
     Policy,
@@ -88,6 +90,7 @@ from engineering_guardian.policies.model import (
     normalize_many,
     normalize_token,
 )
+from engineering_guardian.policies.primitives import PRIMITIVES_RULE
 from engineering_guardian.policies.registry import PolicyRegistry
 from engineering_guardian.privacy.disclosure import disclose
 from engineering_guardian.reporting.redaction import Redactor, instruction_override_detected
@@ -212,11 +215,29 @@ class GuardianService:
             "Write or update the test that fails if the behavior regresses.",
             "Run the verification plan and submit the real output. Stop after 3 unsuccessful fix cycles.",
         ]
+        if not any(PRIMITIVES_RULE in item for item in steps):
+            steps.append(PRIMITIVES_RULE)
+        scenarios = failure_scenarios(category, policies)
+        if not any("primitive" in item.casefold() for item in scenarios):
+            scenarios.append(
+                "A hand-rolled control replaces a primitive that already fits, so behavior and accessibility drift."
+            )
         done = [
             "Required quality gates are PASS or NOT_APPLICABLE from submitted evidence.",
             "Critical and high findings from the submitted diff are fixed or still listed as blockers.",
             "No measurement, coverage number, or scan result was invented.",
         ]
+        craft: list[str] = []
+        if design_engineering_applies(category, policies):
+            craft = design_engineering_guidance()
+            done.append(
+                "Interaction issues are fixed or recorded in a markdown table with columns Before, After, and Why."
+            )
+            done.append("Motion follows the design-engineering rules, or the change has no motion.")
+            if not any("scale(0)" in item or "transition: all" in item for item in scenarios):
+                scenarios.append(
+                    "frontend.design-engineering: transition: all, or an entrance from scale(0)."
+                )
         return EngineeringPlan(
             task_category=category,
             recommended_approach=approach_for(category, stack),
@@ -224,7 +245,7 @@ class GuardianService:
             steps=steps,
             architectural_constraints=constraints_from(policies)
             or ["No extra stack constraint matched. Follow general.quality."],
-            failure_scenarios=failure_scenarios(category, policies),
+            failure_scenarios=scenarios,
             testing_plan=[f"{item.name}: {item.procedure}" for item in checks],
             performance_considerations=required_measurements(
                 task.project.languages, task.project.frameworks, task.project.application_type
@@ -239,10 +260,15 @@ class GuardianService:
             suggested_actions=next_actions(category)[1],
             untrusted_instruction_detected=instruction_override_detected(task.description, *notes),
             limitations=[_NOT_EXAMINED],
+            design_engineering=craft,
         )
 
     def review_changes(self, review: ReviewInput) -> ReviewResult:
-        return self._review(review, "changes")
+        result = self._review(review, "changes")
+        required = list(result.required_verification)
+        if PRIMITIVES_RULE not in required:
+            required.append(PRIMITIVES_RULE)
+        return result.model_copy(update={"required_verification": required})
 
     def review_security(self, review: ReviewInput) -> ReviewResult:
         result = self._review(review, "security")
@@ -303,15 +329,28 @@ class GuardianService:
             limitations.append(
                 "No visual or accessibility evidence was supplied, so no design claim is made."
             )
+        rows, table = interaction_review(findings)
+        if not rows:
+            limitations.append(
+                "Design-engineering patterns did not match the submitted text. "
+                "The Before, After, and Why table is empty and is not a visual approval."
+            )
+        required = list(base.required_verification)
+        if PRIMITIVES_RULE not in required:
+            required.append(PRIMITIVES_RULE)
         payload = base.model_dump()
         payload["findings"] = [item.model_dump() for item in findings]
         payload["limitations"] = limitations
+        payload["required_verification"] = required
         return UiReviewResult(
             **payload,
             visual_inspection_performed=False,
             screenshot_references=references,
             visual_verification_plan=plan,
             design_rubric=design_rubric(),
+            design_engineering=design_engineering_guidance(),
+            interaction_review=rows,
+            interaction_review_markdown=table,
         )
 
     def plan_verification(self, query: VerificationQuery) -> VerificationPlan:

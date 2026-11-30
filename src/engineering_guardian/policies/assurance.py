@@ -2,6 +2,7 @@
 
 from engineering_guardian.models.enums import DataSensitivity
 from engineering_guardian.policies.model import Policy
+from engineering_guardian.policies.primitives import PRIMITIVES_RULE
 
 POLICIES: tuple[Policy, ...] = (
     Policy(
@@ -112,7 +113,8 @@ POLICIES: tuple[Policy, ...] = (
             "A visual claim requires browser evidence captured by the coding agent.",
         ],
         recommended=[
-            "Compare the change with a supplied screenshot before inventing a new layout."
+            "Compare the change with a supplied screenshot before inventing a new layout.",
+            PRIMITIVES_RULE,
         ],
         anti_patterns=[
             "A generic dashboard layout used for a flow that is not a dashboard.",

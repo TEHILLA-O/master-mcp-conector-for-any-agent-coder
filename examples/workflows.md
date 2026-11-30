@@ -12,7 +12,7 @@ These use the fixtures in `tests/fixtures/scenarios.py`. Guardian does not run t
 
 ## B. React dashboard
 
-`guardian_review_ui` reports the HTML sink, missing alt text, clickable div, and focus outline from `Dashboard.tsx`. `visual_inspection_performed` is false, and the result includes the 375 / 768 / 1280 / 1440 check plan. A screenshot path is recorded and not opened.
+`guardian_review_ui` reports the HTML sink, missing alt text, clickable div, and focus outline from `Dashboard.tsx`. `visual_inspection_performed` is false, and the result includes the 375 / 768 / 1280 / 1440 check plan, the design-engineering rules (Emil Kowalski, emil-design-eng, MIT), and an empty Before / After / Why table because that sample has no motion patterns. A screenshot path is recorded and not opened. The plan for this task includes those rules and the use-primitives-when-needed rule.
 
 ## C. MCP server
 

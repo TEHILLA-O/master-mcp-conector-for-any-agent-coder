@@ -65,7 +65,7 @@ The official Python MCP client was used against this server's Streamable HTTP en
 
 - MCP Python SDK 2.3, Streamable HTTP, stateless JSON responses.
 - Bearer auth is the SDK middleware on `/mcp`, not a check inside each tool. The verifier can be replaced with OAuth later.
-- Policies are versioned records (`2026.11.1`) selected by stack, sensitivity, and risk.
+- Policies are versioned records (`2026.11.2`) selected by stack, sensitivity, and risk.
 - Reviews are pattern checks on text you send. Performance numbers and screenshots are never invented.
 - No database. Submitted source is not stored.
 
@@ -76,7 +76,13 @@ More detail: [architecture](docs/architecture.md), [security](docs/security.md),
 - Static bearer tokens have no expiry and no per-user identity. See [docs/security.md](docs/security.md).
 - The rate limit and `/health` counters are per process.
 - A finding is not a complete security audit. Missing findings do not mean the code is safe.
-- UI review does not see pixels. `visual_inspection_performed` and `guardian_inspected_pixels` stay false.
+- UI review does not see pixels. `visual_inspection_performed` and `guardian_inspected_pixels` stay false. It does return design-engineering rules and a Before / After / Why table for patterns in the text you submitted.
+
+## UI craft
+
+`frontend.design-engineering` adapts Emil Kowalski's emil-design-eng skill (https://github.com/emilkowalski/skills, MIT License). The rules cover when to animate, easing, duration, press feedback, popover origin, interruptible transitions, tooltips, and reduced motion. `guardian_review_ui` includes them in the rubric, the visual plan, and `design_engineering`. Matches in the submitted text become rows in `interaction_review_markdown`.
+
+Plans and reviews also say to use primitives when needed. When building UI or code, reach for an existing primitive that fits: an accessible UI primitive such as Radix or another headless or base component, a design-system primitive, or a language or framework built-in. Use that where a primitive fits. Where none fits, a purpose-built control is appropriate.
 - A sentence that tests passed, or a hash of a log, is not a passing gate. See [assurance](docs/assurance.md).
 - Skill proposals are not installed by the server. Review them first.
 - OAuth metadata is advertised for a future issuer. This release does not issue tokens.

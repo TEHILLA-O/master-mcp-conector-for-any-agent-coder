@@ -313,6 +313,9 @@ def test_design_review_uses_browser_evidence_without_claiming_pixels() -> None:
     assert result.agent_supplied_visual_evidence is True
     assert result.checklist[0].status is CheckStatus.INCONCLUSIVE
     assert result.missing_context == []
+    guidance = " ".join(result.guidance)
+    assert "Use primitives when needed" in guidance
+    assert "scale(0)" in guidance
 
 
 def test_skill_proposal_ci_policy_and_benchmark_stay_reviewable() -> None:

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0
+
+Policy catalog `2026.11.2`. Contract `1.0` is unchanged: the new response fields are additive.
+
+- `frontend.design-engineering` encodes Emil Kowalski's emil-design-eng rules (https://github.com/emilkowalski/skills, MIT License). `guardian_review_ui` returns those rules and a Before / After / Why table for matches in the submitted text. UI and frontend implementation plans return them in `design_engineering`.
+- Use primitives when needed. `general.quality` and the frontend policies say to reach for an accessible UI primitive (such as Radix or another headless or base component), a design-system primitive, or a language or framework built-in where one fits. Plans, `guardian_review_changes`, and `guardian_review_ui` repeat the rule.
+- Rollback target for the catalog is `2026.11.1`.
+
 ## 1.1.0
 
 Policy catalog `2026.11.1`. Contract `1.0` is unchanged: new request fields are optional and new tools are additive.

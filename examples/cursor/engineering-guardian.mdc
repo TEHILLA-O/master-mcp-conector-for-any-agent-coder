@@ -8,6 +8,7 @@ Engineering Guardian is a remote MCP server. It does not edit the repository. Us
 - Call `guardian_start_task` before a non-trivial change. Pass the task, stack, constraints, and risk level.
 - Call `guardian_plan_implementation` before editing. Follow the selected policies that match this repository.
 - After editing, call `guardian_review_changes` with the diff you actually produced. For security, performance, or UI work, also call the matching review tool.
+- For UI work, follow the design-engineering rules from `guardian_review_ui` and record interaction issues in its Before, After, and Why table. Use an existing primitive where one fits.
 - Run the checks from `guardian_plan_verification` yourself. Submit real output to `guardian_evaluate_evidence`.
 - Call `guardian_complete_task` with that evidence. A summary that says the work passed is not evidence.
 - If Guardian returns a skill proposal, review it before writing it into `.cursor/skills`. Do not install a proposal whose `install_allowed` is false.
