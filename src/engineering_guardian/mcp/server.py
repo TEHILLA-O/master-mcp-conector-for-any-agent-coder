@@ -188,6 +188,8 @@ def _register_tools(
         """Plan a change before editing. Call this after guardian_start_task and before writing code.
 
         Returns the approach, alternatives, constraints, failure cases, tests, and definition of done.
+        Every plan includes the use-primitives-when-needed rule. UI and frontend plans also include
+        the design-engineering rules.
         """
 
         return await run("guardian_plan_implementation", service.plan_implementation, task)
@@ -224,6 +226,8 @@ def _register_tools(
         """Review a UI change. Call this after you have run the page, or to get the visual check plan.
 
         Screenshots are references only. Guardian does not claim it looked at a design.
+        The result includes design-engineering rules and a Before, After, and Why table for matches
+        in the submitted text.
         """
 
         return await run("guardian_review_ui", service.review_ui, review)

@@ -1,6 +1,7 @@
 """Baseline engineering, API, and verification policies."""
 
 from engineering_guardian.policies.model import Policy
+from engineering_guardian.policies.primitives import PRIMITIVES_RULE
 
 POLICIES: tuple[Policy, ...] = (
     Policy(
@@ -14,6 +15,7 @@ POLICIES: tuple[Policy, ...] = (
             "Handle expected failures explicitly and preserve the original cause.",
             "Do not swallow exceptions or return a success result when the operation failed.",
             "Match the surrounding project conventions unless a change is required for correctness or security.",
+            PRIMITIVES_RULE,
         ],
         recommended=[
             "Prefer a boring implementation that a reviewer can check over a new abstraction.",

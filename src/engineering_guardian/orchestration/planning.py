@@ -62,7 +62,7 @@ def references_for(policies: list[Policy]) -> list[PolicyReference]:
     ]
 
 
-def constraints_from(policies: list[Policy], limit: int = 8) -> list[str]:
+def constraints_from(policies: list[Policy], limit: int = 12) -> list[str]:
     items: list[str] = []
     for policy in policies:
         if policy.family in {"security", "performance", "frontend", "infrastructure"}:
@@ -95,7 +95,7 @@ def failure_scenarios(category: str, policies: list[Policy]) -> list[str]:
             "infrastructure",
         }:
             selected.append(f"{policy.id}: {policy.anti_patterns[0]}")
-        if len(selected) >= 5:
+        if len(selected) >= 6:
             break
     return selected
 
@@ -141,7 +141,11 @@ def approach_for(category: str, stack: str) -> str:
     lead = {
         "security": "Close the confirmed weakness in the existing flow, then add the negative test that would have caught it.",
         "performance": "Name the metric, record a baseline, and change only the site the measurement points at.",
-        "ui": "Reuse the current visual language, implement the interaction, and verify it in a browser before calling it done.",
+        "ui": (
+            "Reuse the current visual language, implement the interaction, and verify it in a browser "
+            "before calling it done. Follow the design-engineering rules for motion, and use an existing "
+            "primitive where one fits."
+        ),
         "infrastructure": "Change the manifest or image so the process has limits, probes, and a non-root identity.",
         "mcp": "Keep privileges in the transport and the schema. Do not add a tool that runs caller-supplied commands.",
         "workflow": "Write the repeated steps down only if they are stable, then review the skill before it is saved.",
@@ -152,6 +156,19 @@ def approach_for(category: str, stack: str) -> str:
         "feature": "Implement the behavior inside the current architecture and cover the success and failure paths.",
     }
     return f"{lead.get(category, lead['feature'])} Stack in scope: {stack}."
+
+
+_CRAFT_CATEGORIES = {"ui", "feature", "bugfix", "refactor", "performance", "testing"}
+
+
+def design_engineering_applies(category: str, policies: list[Policy]) -> bool:
+    """UI tasks, and frontend work in categories that build or change the interface."""
+
+    if category == "ui":
+        return True
+    if category not in _CRAFT_CATEGORIES:
+        return False
+    return any(policy.family == "frontend" for policy in policies)
 
 
 def next_actions(category: str) -> tuple[str, list[SuggestedAction]]:
@@ -196,7 +213,10 @@ def next_actions(category: str) -> tuple[str, list[SuggestedAction]]:
             SuggestedAction(
                 priority=3,
                 action="guardian_review_ui",
-                rationale="After implementation, submit screenshots and accessibility results. Guardian cannot see the page.",
+                rationale=(
+                    "After implementation, submit the diff. The result includes design-engineering rules "
+                    "and a Before, After, and Why table for matches. Guardian cannot see the page."
+                ),
             )
         )
     elif category == "performance":

@@ -6,11 +6,11 @@ All tools accept one object argument and return a model with `contract_version`,
 | --- | --- | --- | --- |
 | `guardian_start_task` | A task is about to start | `TaskContext` | Category, policies, phases, gates, next action |
 | `guardian_get_standards` | You need the matching rules | `StandardsQuery` | A subset of the catalog |
-| `guardian_plan_implementation` | Before editing | `TaskContext` | Approach, alternatives, constraints, definition of done |
+| `guardian_plan_implementation` | Before editing | `TaskContext` | Approach, alternatives, constraints, definition of done, primitives rule, and design-engineering rules when the task builds UI |
 | `guardian_review_changes` | A diff exists | `ReviewInput` | Findings from the submitted text |
 | `guardian_review_security` | The change touches security | `ReviewInput` | Security findings and unconfirmed policies |
 | `guardian_review_performance` | Speed or load is in scope | `ReviewInput` with measurements | Assessments of supplied numbers only |
-| `guardian_review_ui` | The change has a UI | `ReviewInput` | Static findings plus a visual plan |
+| `guardian_review_ui` | The change has a UI | `ReviewInput` | Static findings, a visual plan, design-engineering rules, and a Before / After / Why table |
 | `guardian_plan_verification` | Before claiming tests ran | `VerificationQuery` | Commands for the coding agent |
 | `guardian_evaluate_evidence` | Check output exists | `EvidenceQuery` | Gate statuses and readiness |
 | `guardian_generate_skill` | A workflow is repeated | `SkillRequest` | Files to review, not an install |

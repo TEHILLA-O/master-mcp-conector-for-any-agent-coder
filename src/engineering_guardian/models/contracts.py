@@ -278,6 +278,8 @@ class EngineeringPlan(ResponseMeta):
     suggested_actions: list[SuggestedAction]
     untrusted_instruction_detected: bool
     limitations: list[str]
+    # Populated for UI and frontend implementation plans. Empty for other tasks.
+    design_engineering: list[str] = Field(default_factory=list)
 
 
 class ReviewResult(ResponseMeta):
@@ -308,11 +310,22 @@ class PerformanceReviewResult(ReviewResult):
     invented_measurements: bool
 
 
+class InteractionReviewRow(APIModel):
+    """One cell row of the Before / After / Why interaction table."""
+
+    before: str
+    after: str
+    why: str
+
+
 class UiReviewResult(ReviewResult):
     visual_inspection_performed: bool
     screenshot_references: list[str]
     visual_verification_plan: list[str]
     design_rubric: list[str]
+    design_engineering: list[str] = Field(default_factory=list)
+    interaction_review: list[InteractionReviewRow] = Field(default_factory=list)
+    interaction_review_markdown: str = ""
 
 
 class PlannedCheck(APIModel):

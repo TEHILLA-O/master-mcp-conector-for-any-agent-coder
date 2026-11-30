@@ -10,12 +10,18 @@ from engineering_guardian.models.assurance import (
 )
 from engineering_guardian.models.enums import CheckStatus
 
+# Motion lines adapt Emil Kowalski's emil-design-eng skill:
+# https://github.com/emilkowalski/skills (MIT License).
 _PROMPTS = [
     "Check layout hierarchy against the primary journey, not against a generic dashboard.",
     "Use the declared type scale, spacing, and color. Do not add a one-off palette.",
     "Include empty, loading, and error states where data can be missing or fail.",
     "Keep focus visible and do not use color as the only status signal.",
     "Check 375, 768, 1280, and 1440 pixel widths when the layout changed.",
+    "Use primitives when needed. Prefer an existing accessible primitive, design-system component, "
+    "or framework built-in when one fits.",
+    "Motion follows the design-engineering rules: strong ease-out, no transition: all, no scale(0), "
+    "press feedback, trigger-origin popovers, and reduced motion.",
 ]
 
 LIMITATIONS = [

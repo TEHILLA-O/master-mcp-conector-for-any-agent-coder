@@ -75,10 +75,12 @@ POLICIES: tuple[Policy, ...] = (
         ],
         recommended=[
             "Measure a production-like build. Development mode timings are not a baseline.",
+            "Animate transform and opacity. Width, height, margin, and padding force layout and paint.",
         ],
         anti_patterns=[
             "A new library for a single simple widget.",
             "An optimization applied with no before and after trace.",
+            "A transition of width, height, margin, or padding on a control that can move with transform.",
         ],
         verification=[
             "A Lighthouse or Web Vitals trace, or a browser performance recording, on the changed view.",
