@@ -136,6 +136,7 @@ async def test_in_memory_client_lists_and_calls_tools() -> None:
             "guardian_review_security",
             "guardian_review_ui",
             "guardian_start_task",
+            "guardian_suggest_models",
         ]
         schemas = {tool.name: tool.input_schema for tool in listed.tools}
         assert "task" in schemas["guardian_start_task"]["properties"]

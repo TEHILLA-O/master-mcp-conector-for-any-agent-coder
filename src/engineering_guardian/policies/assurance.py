@@ -148,4 +148,31 @@ POLICIES: tuple[Policy, ...] = (
         evidence=["The disclosure result, with secrets absent from the text."],
         references=["The project's data classification, when it has one."],
     ),
+    Policy(
+        id="reliability.model-grounding",
+        family="reliability",
+        summary="Model text is not a verified fact until it is grounded or labeled as unverified.",
+        applies_when="Apps that show model output to a person or pass it to another system.",
+        application_types=["api", "service", "web", "mcp", "agent", "rag"],
+        mandatory=[
+            "Detect claims that are presented as facts and check them against retrieved or supplied sources.",
+            "Cap unsupported answers: in a high-impact flow, block or refuse a claim that has no source instead of letting it through.",
+            "Label unverified model text as unverified. Do not upgrade it to a passing check, a price, or an authorization.",
+            "Log the decision with a redacted claim id, whether a source was found, and the action taken. Alert when ungrounded answers spike.",
+        ],
+        recommended=[
+            "Quote or link the source the answer used, and say when the corpus has no match.",
+        ],
+        anti_patterns=[
+            "A chatbot sentence treated as an audit result.",
+            "A high-stakes answer with no retrieval and no refusal path.",
+        ],
+        verification=[
+            "A test where the corpus has no support and the app refuses or labels the answer.",
+        ],
+        evidence=["The grounding rule, the refusal or label test, and a redacted log sample."],
+        references=[
+            "OWASP LLM Top 10 2025, Misinformation",
+        ],
+    ),
 )

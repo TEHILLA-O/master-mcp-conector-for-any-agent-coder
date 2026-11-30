@@ -90,4 +90,38 @@ POLICIES: tuple[Policy, ...] = (
         ],
         references=["https://web.dev/articles/vitals"],
     ),
+    Policy(
+        id="performance.homepage-post-pagination",
+        family="performance",
+        summary="A homepage, feed, or list loads a bounded first page, not the full history.",
+        applies_when="Web and frontend apps, and APIs that serve lists.",
+        application_types=["web", "frontend", "api"],
+        mandatory=[
+            "Never load the full post or item history on first render of a homepage, feed, or list.",
+            "Cap the initial load with a server-side limit. A sensible default is 10 to 20 items, with a hard maximum enforced in the API and the query, not only in the UI.",
+            "Use cursor or keyset pagination, preferred over offset on large tables. Load more or infinite scroll through an IntersectionObserver.",
+            "Lazy-load images and media below the fold, keep the payload size bounded, and index the sort column.",
+            "Do not issue an N+1 query per post.",
+        ],
+        recommended=[
+            "Return a next cursor and omit it when the page is the last one.",
+            "Select only the columns the card needs.",
+        ],
+        anti_patterns=[
+            "SELECT of every post, with the client hiding all but the first screen.",
+            "Offset pagination that scans further on every page of a large table.",
+            "An image tag for every historical attachment on first paint.",
+        ],
+        verification=[
+            "A test that the first page returns at most N items and a next cursor.",
+            "An LCP or payload measurement before and after the cap.",
+        ],
+        evidence=[
+            "The API limit in code, the query plan or index, the first-page test, and the before and after measurement."
+        ],
+        references=[
+            "OWASP API Security Top 10 API4:2023 Unrestricted Resource Consumption",
+            "CWE-770 Allocation of Resources Without Limits or Throttling",
+        ],
+    ),
 )

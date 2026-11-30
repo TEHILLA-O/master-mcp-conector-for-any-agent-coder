@@ -56,6 +56,8 @@ from engineering_guardian.models.contracts import (
     StandardsQuery,
     StandardsResult,
     StartTaskResult,
+    SuggestModelsRequest,
+    SuggestModelsResult,
     TaskContext,
     UiReviewResult,
     VerificationPlan,
@@ -369,3 +371,15 @@ def _register_tools(
         """
 
         return await run("guardian_disclose_payload", service.disclose_payload, request)
+
+    @server.tool()
+    async def guardian_suggest_models(request: SuggestModelsRequest) -> SuggestModelsResult:
+        """Suggest models for a task, cheapest adequate tier first.
+
+        Call this before selecting a model. The result groups economy, standard, and
+        premium options from a local catalog. It does not call a provider. Premium
+        picks set requires_authorization. The caller chooses. Policy
+        general.model-cost-authorization applies.
+        """
+
+        return await run("guardian_suggest_models", service.suggest_models, request)

@@ -80,4 +80,96 @@ POLICIES: tuple[Policy, ...] = (
         evidence=["The SQL, the role, and the plan or the reason a plan was not captured."],
         references=["PostgreSQL documentation on PREPARE and indexes."],
     ),
+    Policy(
+        id="infrastructure.autoscaling-cost-cap",
+        family="infrastructure",
+        summary="Autoscaling has a ceiling so a traffic or bug spike cannot grow the bill without a stop.",
+        applies_when="Hosted, Kubernetes, or cloud workloads that scale out.",
+        deployments=["kubernetes", "cloud", "railway"],
+        application_types=["api", "service", "web"],
+        selector_mode="any",
+        mandatory=[
+            "Detect replica, instance, or concurrency growth against a baseline.",
+            "Set a maximum replica or instance count and a budget alarm. The cap is configuration, not a dashboard hope.",
+            "When the cap is hit, stop scaling out. Shed or queue work with a bound instead of raising the cap automatically.",
+            "Log the metric, the cap, the current size, and the action. Alert on the budget and on unexpected scale-out.",
+        ],
+        recommended=[
+            "Scale on a signal that saturates, and require a cooldown before another step.",
+        ],
+        anti_patterns=[
+            "An autoscaler with no maximum and no spend alarm.",
+            "A liveness probe that restarts a crash loop into more replicas.",
+        ],
+        verification=[
+            "The max replica or concurrency field, and an alarm that fires in a drill or a fixture."
+        ],
+        evidence=[
+            "The cap configuration, the alarm rule, and a log or event sample from a scale event."
+        ],
+        references=[
+            "CWE-400 Uncontrolled Resource Consumption",
+            "Cloud provider guidance on autoscaler maximums and budget alerts",
+        ],
+    ),
+    Policy(
+        id="infrastructure.public-object-storage",
+        family="infrastructure",
+        summary="Object storage is private unless a bucket is an intentional public asset.",
+        applies_when="Apps that store files, images, exports, or backups in object storage.",
+        application_types=["api", "service", "web"],
+        deployments=["cloud"],
+        selector_mode="any",
+        mandatory=[
+            "Detect public ACLs, public policies, and objects readable without authentication.",
+            "Block public access at the account or bucket by default. A public exception names the prefix and the reason.",
+            "Refuse a deploy that opens a bucket of private or user data. Remove the public grant rather than documenting it as temporary.",
+            "Log the bucket, the principal hash, and the action. Alert when a private bucket becomes public.",
+        ],
+        recommended=["Serve private objects through a short-lived signed URL."],
+        anti_patterns=[
+            "A bucket policy with Principal * on user uploads.",
+            "A backup bucket left public so a script can wget it.",
+        ],
+        verification=[
+            "A policy or ACL check that fails when a private bucket allows anonymous read."
+        ],
+        evidence=[
+            "The block-public-access setting and the check output, with object keys redacted."
+        ],
+        references=[
+            "OWASP ASVS V8 Data Protection",
+            "CWE-732 Incorrect Permission Assignment for Critical Resource",
+        ],
+    ),
+    Policy(
+        id="infrastructure.iam-least-privilege",
+        family="infrastructure",
+        summary="Cloud identities can do the actions the workload needs and nothing broader.",
+        applies_when="Cloud, Kubernetes, or hosted deploy identities.",
+        deployments=["cloud", "kubernetes", "railway"],
+        categories=["infrastructure"],
+        selector_mode="any",
+        mandatory=[
+            "Detect wildcard actions, wildcard resources, and long-lived admin keys attached to an app.",
+            "Cap each identity to the actions and resource ARNs it uses. Split deploy credentials from runtime credentials.",
+            "Deny, rather than rely on, a policy that grants * on * for an application workload. Remove unused privileges.",
+            "Log identity changes with the principal hash and the action delta. Alert on new admin or wildcard grants.",
+        ],
+        recommended=[
+            "Prefer workload identity or a short-lived role over a static access key in the environment.",
+        ],
+        anti_patterns=[
+            "An application role with AdministratorAccess so a deploy will succeed.",
+            "A CI job that uses the production admin key to run tests.",
+        ],
+        verification=[
+            "A policy review or an automated check that fails on action * or resource * for the app role."
+        ],
+        evidence=["The role policy with wildcards absent, and the check output."],
+        references=[
+            "OWASP ASVS V4 Access Control",
+            "CWE-269 Improper Privilege Management",
+        ],
+    ),
 )

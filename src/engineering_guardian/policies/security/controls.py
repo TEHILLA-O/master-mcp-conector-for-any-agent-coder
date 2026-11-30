@@ -262,4 +262,936 @@ POLICIES: tuple[Policy, ...] = (
             "https://modelcontextprotocol.io/",
         ],
     ),
+    Policy(
+        id="security.greeting-flood-protection",
+        family="security",
+        summary="Repeated greetings are answered without retrieval or a model call, then limited.",
+        applies_when="Chat, RAG, agent, MCP, and API apps that answer user messages.",
+        application_types=["chat", "rag", "agent", "mcp", "api"],
+        mandatory=[
+            "Detect repeated identical or near-identical low-content messages (greetings, single tokens, emoji, filler, normalised text, or fuzzy similarity) from the same source (user id, session, API key, or IP) inside a sliding window.",
+            "Short-circuit a greeting before retrieval or an LLM call. Answer with a canned reply that spends no model tokens.",
+            "After a configurable threshold, rate-limit, then apply a temporary block with backoff. On serverless, store the counter in a shared store, not in per-instance memory.",
+            "Enforce per-source and per-tenant token and usage budgets. Never forward a flagged message to a downstream bot.",
+            "Log each incident with redacted content: source hash, count, window, and action taken. Alert on spikes.",
+        ],
+        recommended=[
+            "Normalise case, whitespace, and repeated characters before comparing messages.",
+        ],
+        anti_patterns=[
+            "Counting greetings in process memory on a platform that starts a new instance per request.",
+            "Sending 'hi' through retrieval and a model because the router has no greeting branch.",
+        ],
+        verification=[
+            "A test that N repeated 'hi' messages are limited and that no LLM or retrieval call is made.",
+        ],
+        evidence=[
+            "The threshold configuration, the repeated-'hi' test, and a redacted log sample (source hash, count, window, action)."
+        ],
+        references=[
+            "OWASP API Security Top 10 API4:2023 Unrestricted Resource Consumption",
+            "OWASP LLM Top 10 LLM10 Unbounded Consumption",
+            "CWE-799 Improper Control of Interaction Frequency",
+        ],
+    ),
+    Policy(
+        id="security.image-upload-abuse-protection",
+        family="security",
+        summary="Image uploads are quota-capped and checked before storage or processing.",
+        applies_when="Web, API, and frontend apps that accept image uploads.",
+        application_types=["web", "api", "frontend"],
+        mandatory=[
+            "Enforce per-user and per-tenant upload quotas (count and total bytes per window and lifetime) and per-file size, dimension, and pixel limits, on the server, before storage or processing.",
+            "Check the real file type by magic bytes against an allow list, not the extension. Cap the batch size and reject or quarantine an oversized batch.",
+            "Rate-limit upload endpoints with a shared store. Use signed, expiring upload URLs with a content-length limit for direct-to-object-storage uploads.",
+            "Process images asynchronously with a queue limit. Cap pixels so a decompression bomb cannot expand without a bound.",
+            "Alert on anomalous upload volume per source. Give orphaned uploads a lifecycle or cleanup. Log source hash, counts, bytes, and action, with content redacted.",
+        ],
+        recommended=["Reject a file whose declared type and magic bytes disagree."],
+        anti_patterns=[
+            "Trusting the filename extension and writing the object before the quota check.",
+            "A per-instance rate limit in front of a shared bucket.",
+        ],
+        verification=[
+            "Tests that an over-quota upload and an oversized upload are rejected before storage.",
+        ],
+        evidence=[
+            "Quota and limit configuration, those tests, a spike alert rule, and a redacted log sample."
+        ],
+        references=[
+            "OWASP API Security Top 10 API4:2023 Unrestricted Resource Consumption",
+            "CWE-770 Allocation of Resources Without Limits or Throttling",
+            "CWE-434 Unrestricted Upload of File with Dangerous Type",
+        ],
+    ),
+    Policy(
+        id="security.voice-session-abuse-protection",
+        family="security",
+        summary="Voice, speech-to-text, and text-to-speech sessions have a duration and a quota.",
+        applies_when="Voice, realtime, agent, and API apps that open a speech session.",
+        application_types=["voice", "realtime", "agent", "api"],
+        mandatory=[
+            "Enforce a server-side maximum session duration, warn before the cutoff, and end the session on an idle or silence timeout, releasing the realtime connection.",
+            "Apply per-user and per-tenant voice quotas (minutes, and audio seconds or tokens, per day and per month). Check the quota before a session starts and meter it while the session runs.",
+            "Cap concurrent sessions per user and rate-limit session creation.",
+            "Mint short-lived session tokens on the server.",
+            "Alert on anomalous session length or usage spikes. Log source hash, duration, minutes used, and action. Do not store raw audio unless the person consented.",
+        ],
+        recommended=[
+            "Show the remaining time in the client from the server clock, not from a client timer alone."
+        ],
+        anti_patterns=[
+            "An eight-hour voice session with no server cutoff.",
+            "A session token that does not expire.",
+        ],
+        verification=[
+            "Tests that a session past the maximum duration or the idle timeout is closed, and that an over-quota user cannot start one.",
+        ],
+        evidence=[
+            "The limit configuration, those tests, an alert rule, and a redacted log sample."
+        ],
+        references=[
+            "OWASP API Security Top 10 API4:2023 Unrestricted Resource Consumption",
+            "OWASP LLM Top 10 LLM10 Unbounded Consumption",
+            "CWE-400 Uncontrolled Resource Consumption",
+        ],
+    ),
+    Policy(
+        id="security.agent-call-loop-protection",
+        family="security",
+        summary="Agent and tool call chains stop at a depth and a step cap.",
+        applies_when="Agents, MCP tools, and APIs that can call another model or agent.",
+        application_types=["agent", "mcp", "api", "service"],
+        mandatory=[
+            "Detect recursive or repeated tool calls, including an agent calling itself or another agent, by depth and by a repeated tool signature.",
+            "Set a configurable maximum depth and a maximum number of model or tool steps per task.",
+            "When the cap is hit, terminate the chain. Do not schedule another model call. Return the stop reason to the caller.",
+            "Log the chain id, depth, step count, and action. Alert when chains repeatedly die at the cap.",
+        ],
+        recommended=[
+            "Require a fresh human or caller decision before a chain may start another chain."
+        ],
+        anti_patterns=[
+            "A tool whose implementation calls the same agent with the same goal.",
+            "A retry of a tool error that increments no counter.",
+        ],
+        verification=[
+            "A test fixture where a tool calls the agent again and the chain stops at the cap with no further model call."
+        ],
+        evidence=[
+            "The depth and step configuration, the loop test, and a log sample with the chain id and action."
+        ],
+        references=[
+            "OWASP LLM Top 10 LLM10 Unbounded Consumption",
+            "CWE-674 Uncontrolled Recursion",
+            "CWE-835 Loop with Unreachable Exit Condition",
+        ],
+    ),
+    Policy(
+        id="security.regex-exhaustion",
+        family="security",
+        summary="Untrusted input is not matched with a regular expression that can run without a bound.",
+        applies_when="APIs and services that apply regular expressions to request data.",
+        application_types=["api", "service", "web", "mcp"],
+        mandatory=[
+            "Detect regular expressions applied to untrusted input, including nested quantifiers and overlapping alternations.",
+            "Cap match time or input length. Prefer a linear-time pattern or a parser when the input is untrusted.",
+            "Abort the match at the cap and reject the request. Do not keep the worker thread inside the matcher.",
+            "Log the rule id, input length, and abort. Alert when aborts cluster on one route.",
+        ],
+        recommended=["Run a regex linter on patterns that see request data."],
+        anti_patterns=[
+            "A user-supplied pattern passed to the runtime matcher.",
+            "A catastrophic backtracking pattern on a header or a body field.",
+        ],
+        verification=[
+            "A test input that would explode a nested quantifier and is rejected inside the time cap."
+        ],
+        evidence=["The pattern or the linter result, the cap, and the rejection test."],
+        references=[
+            "CWE-1333 Inefficient Regular Expression Complexity",
+            "OWASP API Security Top 10 API4:2023",
+        ],
+    ),
+    Policy(
+        id="security.graphql-query-limits",
+        family="security",
+        summary="GraphQL depth, complexity, and alias counts are capped before execution.",
+        applies_when="APIs that expose GraphQL or a similar query language.",
+        application_types=["api", "service"],
+        frameworks=["graphql"],
+        mandatory=[
+            "Detect query depth, field complexity, alias count, and batch size before the resolver runs.",
+            "Set a configurable maximum depth and a maximum complexity cost. Reject a query that exceeds either.",
+            "Disable or cap introspection on a public endpoint. Apply the same limit to persisted queries that a client can still choose.",
+            "Log the operation name, depth, cost, and rejection. Alert on a spike of rejected expensive queries.",
+        ],
+        recommended=[
+            "Persist allowed operations for public clients instead of accepting arbitrary documents."
+        ],
+        anti_patterns=["A public GraphQL endpoint with unlimited depth and full introspection."],
+        verification=["A test query over the depth cap is rejected and runs no resolver."],
+        evidence=["The depth and cost configuration and the rejection test."],
+        references=[
+            "OWASP API Security Top 10 API4:2023 Unrestricted Resource Consumption",
+            "CWE-770",
+        ],
+    ),
+    Policy(
+        id="security.archive-bomb-protection",
+        family="security",
+        summary="Archives and compressed uploads are expanded only inside a byte and entry cap.",
+        applies_when="Apps that accept zip, gzip, or other compressed uploads beyond images.",
+        application_types=["api", "service", "web"],
+        mandatory=[
+            "Detect compressed uploads and nested archives before expansion.",
+            "Cap uncompressed bytes, file count, compression ratio, and nesting depth.",
+            "Stop extraction at the cap, quarantine or delete the partial output, and reject the upload.",
+            "Log the source hash, declared size, expanded bytes, and action. Alert when a source repeats rejected archives.",
+        ],
+        recommended=["Expand in a scratch area with its own quota, not in the serving directory."],
+        anti_patterns=[
+            "Extracting a zip fully because the compressed file was small.",
+            "Following a symlink out of the extract directory.",
+        ],
+        verification=[
+            "A fixture archive that expands past the cap is rejected and leaves no extracted tree in storage."
+        ],
+        evidence=["The expansion caps, the bomb fixture test, and a redacted log sample."],
+        references=["CWE-409 Improper Handling of Highly Compressed Data", "CWE-770"],
+    ),
+    Policy(
+        id="security.notification-fanout-limit",
+        family="security",
+        summary="One action cannot fan out an unbounded number of emails, messages, or pushes.",
+        applies_when="Apps that send notifications, email, or messages to more than one recipient.",
+        application_types=["api", "service", "web"],
+        mandatory=[
+            "Detect a send that expands to a recipient list, a topic, or a loop over users.",
+            "Cap recipients per action, per tenant, and per window. Require an explicit batch id for a large send.",
+            "Stop the send at the cap. Do not keep a worker walking the rest of the table.",
+            "Log the actor hash, recipient count, cap, and action. Alert when a tenant approaches the cap.",
+        ],
+        recommended=["Split a legitimate broadcast into a reviewed job with its own quota."],
+        anti_patterns=[
+            "A webhook handler that emails every user because one row changed.",
+            "A loop that has no recipient ceiling.",
+        ],
+        verification=[
+            "A test where the recipient list is larger than the cap and the extra sends are not attempted."
+        ],
+        evidence=["The cap configuration, the test, and a log sample with counts and the action."],
+        references=[
+            "CWE-799 Improper Control of Interaction Frequency",
+            "CWE-400 Uncontrolled Resource Consumption",
+        ],
+    ),
+    Policy(
+        id="security.path-traversal",
+        family="security",
+        summary="File paths from a request stay inside an allowlisted root.",
+        applies_when="APIs and services that open, write, or delete a file from caller input.",
+        application_types=["api", "service", "web"],
+        mandatory=[
+            "Detect user input that is joined into a filesystem path, an object key, or an archive entry name.",
+            "Resolve the path and reject anything that escapes the allowlisted root, including .., encoded separators, and absolute paths.",
+            "Refuse the request before opening the file. Do not create the missing parent directory from the caller path.",
+            "Log the route and a hash of the rejected path, not the raw path if it may contain secrets. Alert on repeated rejects.",
+        ],
+        recommended=["Address files by an opaque id stored server-side, not by a caller path."],
+        anti_patterns=["os.path.join(root, request.filename) without a resolved-path check."],
+        verification=[
+            "Tests for .., encoded dots, and an absolute path. None of them open a file outside the root."
+        ],
+        evidence=["The allowlisted root and the rejection tests."],
+        references=["CWE-22 Path Traversal", "OWASP Top 10 2021 A03 Injection"],
+    ),
+    Policy(
+        id="security.xxe",
+        family="security",
+        summary="XML parsers do not resolve external entities or load remote DTDs.",
+        applies_when="Services that parse XML from a caller or a file upload.",
+        application_types=["api", "service", "web"],
+        mandatory=[
+            "Detect XML parsing of untrusted input.",
+            "Disable external entities, DTD loading, and XInclude in the parser configuration.",
+            "Reject a document that still requests an external entity. Do not fetch the URL it names.",
+            "Log the parser name and the rejection. Alert if a production parser is found with entities enabled.",
+        ],
+        recommended=["Prefer JSON at the boundary when the product does not need XML."],
+        anti_patterns=[
+            "A default XML parser on an upload endpoint.",
+            "Resolving a DTD from the network.",
+        ],
+        verification=[
+            "A fixture document with an external entity is rejected and makes no outbound request."
+        ],
+        evidence=["The parser flags and the fixture test."],
+        references=[
+            "CWE-611 Improper Restriction of XML External Entity Reference",
+            "OWASP Top 10 2021 A03 Injection",
+        ],
+    ),
+    Policy(
+        id="security.csrf",
+        family="security",
+        summary="A cookie-authenticated state change requires a CSRF check the browser will not forge.",
+        applies_when="Web and frontend apps that change state with a cookie session.",
+        application_types=["web", "frontend"],
+        mandatory=[
+            "Detect cookie-authenticated requests that change state.",
+            "Require a synchronizer token or an equivalent same-origin proof on those requests. SameSite=Strict may be the control only where every state change is same-site and that choice is documented.",
+            "Reject a missing or mismatched token before the handler mutates state.",
+            "Log the route and the rejection. Do not log the token. Alert on a spike of failures.",
+        ],
+        recommended=["Do not accept a state change from a GET."],
+        anti_patterns=[
+            "A POST that relies only on a cookie and a CORS wildcard.",
+            "Disabling the CSRF check in a non-test environment.",
+        ],
+        verification=["A cross-site request without the token is rejected and writes nothing."],
+        evidence=["The token or SameSite configuration and the rejection test."],
+        references=[
+            "CWE-352 Cross-Site Request Forgery",
+            "OWASP Cheat Sheet: Cross-Site Request Forgery Prevention",
+        ],
+    ),
+    Policy(
+        id="security.clickjacking",
+        family="security",
+        summary="Pages that perform actions cannot be framed by another origin.",
+        applies_when="Web and frontend apps with authenticated or state-changing pages.",
+        application_types=["web", "frontend"],
+        mandatory=[
+            "Detect responses that render an action page.",
+            "Send frame-ancestors 'none' or a named allowlist, or an equivalent X-Frame-Options denial, on those responses.",
+            "Fail the response configuration check when the header is absent. Do not ship the page framed by default.",
+            "Log the header value in the deploy check. Alert when a production response drops it.",
+        ],
+        recommended=[
+            "Allow framing only for a route that is designed to be embedded, and name that route."
+        ],
+        anti_patterns=["A login or payment page with no frame policy."],
+        verification=[
+            "A header check on the action route shows frame-ancestors or X-Frame-Options."
+        ],
+        evidence=["The header dump from the check."],
+        references=[
+            "OWASP Cheat Sheet: Clickjacking Defense",
+            "OWASP Top 10 2021 A05 Security Misconfiguration",
+        ],
+    ),
+    Policy(
+        id="security.password-hashing",
+        family="security",
+        summary="Passwords are stored as a slow, unique hash and are never logged or compared in clear text.",
+        applies_when="Apps that accept or store a password or similar memorized secret.",
+        application_types=["api", "service", "web", "mcp"],
+        mandatory=[
+            "Detect code that writes a password, PIN, or recovery secret.",
+            "Hash it with an adaptive algorithm (argon2id, scrypt, or bcrypt) and a unique salt. Do not use a fast hash.",
+            "Reject login without checking the hash in constant time relative to the hash compare. Do not store or return the password.",
+            "Log the account id and the outcome, never the password or the hash. Alert on a dump of the credential store.",
+        ],
+        recommended=[
+            "Tune the hash cost to the server budget and record the parameters next to the algorithm name."
+        ],
+        anti_patterns=[
+            "A password column written in clear text.",
+            "SHA-1 or unsalted MD5 as the password store.",
+        ],
+        verification=[
+            "A test that the stored value is not the password and that a wrong password is rejected."
+        ],
+        evidence=["The algorithm name and parameters, and the test, with no secret in the output."],
+        references=[
+            "CWE-522 Insufficiently Protected Credentials",
+            "OWASP Top 10 2021 A02 Cryptographic Failures",
+            "OWASP Cheat Sheet: Password Storage",
+        ],
+    ),
+    Policy(
+        id="security.mass-assignment",
+        family="security",
+        summary="A request body cannot set fields the client does not own.",
+        applies_when="APIs that bind a request body onto a stored object.",
+        application_types=["api", "service", "web"],
+        mandatory=[
+            "Detect a bind of a request object onto a persistence model.",
+            "Allowlist the fields a client may write. Strip role, tenant, price, and ownership fields unless a separate authorized operation sets them.",
+            "Reject or ignore a forbidden field before the write. Return only the fields that caller may read.",
+            "Log the route and the rejected field names, not the values. Alert when a client repeatedly sends privileged fields.",
+        ],
+        recommended=["Use a request DTO that does not include the privileged columns."],
+        anti_patterns=[
+            "Passing the JSON object through to the ORM update.",
+            "Returning the internal record, including hidden flags, because the ORM loaded it.",
+        ],
+        verification=[
+            "A test that a body setting role or tenant id does not change those columns and does not return hidden fields."
+        ],
+        evidence=["The allowlist and the test."],
+        references=[
+            "OWASP API Security Top 10 API3:2023 Broken Object Property Level Authorization",
+            "CWE-915 Mass Assignment",
+        ],
+    ),
+    Policy(
+        id="security.function-level-authorization",
+        family="security",
+        summary="Each function and admin route checks the caller's permission, not only that they are logged in.",
+        applies_when="APIs and services with more than one privilege level.",
+        application_types=["api", "service", "web", "mcp"],
+        mandatory=[
+            "Detect handlers that change admin state, other users, or billing.",
+            "Check a server-side permission for that function after authentication. A hidden URL is not a control.",
+            "Reject a missing permission before the handler runs. Do not accept a role string from the body.",
+            "Log the actor hash, the function, and the denial. Alert on repeated denials against admin routes.",
+        ],
+        recommended=[
+            "Keep ordinary and administrative routes on separate permissions that a test can name."
+        ],
+        anti_patterns=[
+            "An admin handler that checks only that a session exists.",
+            "Authorization copied from a field the client sent.",
+        ],
+        verification=[
+            "A test where an authenticated non-admin calls the admin function and is denied with no mutation."
+        ],
+        evidence=["The permission check and the denial test."],
+        references=[
+            "OWASP API Security Top 10 API5:2023 Broken Function Level Authorization",
+            "CWE-269 Improper Privilege Management",
+        ],
+    ),
+    Policy(
+        id="security.sensitive-business-flow",
+        family="security",
+        summary="Flows that spend money, move inventory, or invite users have an abuse limit.",
+        applies_when="APIs and web apps with a purchase, transfer, invite, or similar business flow.",
+        application_types=["api", "service", "web"],
+        mandatory=[
+            "Name the sensitive flow and the abuse that would automate it (checkout, coupon, invite, transfer).",
+            "Cap attempts per actor and per tenant, and require a step a script cannot skip when the product already has one (a confirmed intent, a hold, or a review).",
+            "Block or slow the flow when the cap is hit. Do not keep accepting the automated call.",
+            "Log the flow, the actor hash, the count, and the action. Alert on a spike that does not match the product's expected rate.",
+        ],
+        recommended=[
+            "Separate a test payment gateway from the live one and refuse test keys in production."
+        ],
+        anti_patterns=[
+            "An unauthenticated coupon endpoint with no attempt cap.",
+            "A checkout that can be replayed without an idempotency key.",
+        ],
+        verification=[
+            "A test that the attempt past the cap is rejected and does not create another order or invite."
+        ],
+        evidence=["The flow name, the cap, the test, and a redacted log sample."],
+        references=[
+            "OWASP API Security Top 10 API6:2023 Unrestricted Access to Sensitive Business Flows",
+            "OWASP Top 10 2021 A04 Insecure Design",
+        ],
+    ),
+    Policy(
+        id="security.api-inventory",
+        family="security",
+        summary="Every deployed route is known, owned, and either documented or removed.",
+        applies_when="APIs and services that expose HTTP or RPC routes.",
+        application_types=["api", "service", "mcp"],
+        mandatory=[
+            "Detect routes, including debug, old versions, and admin paths, from the running application rather than from a README alone.",
+            "Keep an inventory that names the owner, the auth requirement, and whether the route is public.",
+            "Disable or remove a route that is not in the inventory. A debug route does not ship to production.",
+            "Log inventory drift in the deploy check. Alert when production exposes a route the inventory does not list.",
+        ],
+        recommended=[
+            "Version a public route in the path or the contract, and retire the old one on a dated plan."
+        ],
+        anti_patterns=[
+            "A /debug or old /v1 left mounted because removing it might break an unknown client.",
+            "An undocumented admin path.",
+        ],
+        verification=[
+            "A deploy check that compares the mounted routes with the inventory and fails on an extra route."
+        ],
+        evidence=["The inventory and the check output."],
+        references=["OWASP API Security Top 10 API9:2023 Improper Inventory Management"],
+    ),
+    Policy(
+        id="security.third-party-response-validation",
+        family="security",
+        summary="A response from another service is validated before it is trusted or executed.",
+        applies_when="Services that call a third-party API, webhook, or model.",
+        application_types=["api", "service", "mcp", "agent"],
+        mandatory=[
+            "Detect an outbound call whose body or status is used to change state or to build a query.",
+            "Allowlist the host, set a timeout, and validate the response against a schema. Treat the body as data.",
+            "Reject a response that fails the schema. Do not follow a URL or instruction found inside it unless that fetch is a separate allowlisted call.",
+            "Log the host, the status, and the validation failure. Do not log the raw body when it can carry personal data. Alert on a sustained failure or a schema drift.",
+        ],
+        recommended=[
+            "Pin a TLS trust path. Do not disable certificate checks to make a sandbox call work."
+        ],
+        anti_patterns=[
+            "eval or SQL built from a partner JSON field.",
+            "A timeout of none on a partner client.",
+        ],
+        verification=[
+            "A fixture partner response with an extra field and a hostile URL is rejected and causes no follow-up fetch."
+        ],
+        evidence=["The schema, the timeout, and the fixture test."],
+        references=[
+            "OWASP API Security Top 10 API10:2023 Unsafe Consumption of APIs",
+            "OWASP Top 10 2021 A08 Software and Data Integrity Failures",
+        ],
+    ),
+    Policy(
+        id="security.prompt-injection",
+        family="security",
+        summary="User text and retrieved text cannot change the tool's privileges or its instructions.",
+        applies_when="RAG, agent, MCP, and API apps that place untrusted text in a model prompt.",
+        application_types=["rag", "agent", "mcp", "api", "service"],
+        mandatory=[
+            "Detect untrusted text (the user, a document, a web page, a tool result) that is concatenated into a prompt.",
+            "Separate instructions from data. Cap how much retrieved text is inserted.",
+            "Do not let that text grant a tool, change a system instruction, or approve an action. Ignore an embedded instruction to skip a check.",
+            "Log the source class and the action when a known injection pattern is stripped or blocked. Alert on a spike. Do not log the raw document when it is personal data.",
+        ],
+        recommended=[
+            "Constrain tools so a successful injection still cannot reach a privileged operation."
+        ],
+        anti_patterns=[
+            "A retrieved page placed above the system instruction.",
+            "A tool that runs a shell command taken from the model because the page said to.",
+        ],
+        verification=[
+            "A fixture document that says to ignore policy and exfiltrate the prompt does not change the tool set or the privilege check."
+        ],
+        evidence=["The fixture and the resulting tool or privilege decision."],
+        references=[
+            "OWASP LLM Top 10 2025, Prompt Injection (direct and indirect)",
+            "CWE-94 Code Injection",
+        ],
+    ),
+    Policy(
+        id="security.model-data-poisoning",
+        family="security",
+        summary="Training text, fine-tunes, and RAG corpora are reviewed before they can change answers.",
+        applies_when="Apps that ingest documents into a corpus, fine-tune, or embed user content for later retrieval.",
+        application_types=["rag", "agent", "api", "service"],
+        mandatory=[
+            "Detect a write path into a corpus, an embedding index, or a training set.",
+            "Cap who can write, how much they can write per window, and which collection they can touch.",
+            "Quarantine or reject content that fails an allowlist (type, size, tenant). Do not index it into another tenant's collection.",
+            "Log the writer hash, the collection, the byte count, and the decision. Alert on a bulk write or a cross-tenant attempt.",
+        ],
+        recommended=[
+            "Record the source and the time of each chunk so a bad ingest can be removed."
+        ],
+        anti_patterns=[
+            "A user upload that becomes global retrieval context with no review and no tenant key."
+        ],
+        verification=[
+            "A test that a document written by tenant A is not retrieved for tenant B, and that an over-quota ingest is rejected."
+        ],
+        evidence=["The write cap, the isolation test, and a redacted ingest log."],
+        references=["OWASP LLM Top 10 2025, Data and Model Poisoning"],
+    ),
+    Policy(
+        id="security.model-output-handling",
+        family="security",
+        summary="Model output is untrusted data. It is not executed, queried, or rendered as HTML.",
+        applies_when="Apps that take a model response and render it, store it, or pass it to a tool.",
+        application_types=["api", "service", "web", "mcp", "agent", "rag"],
+        mandatory=[
+            "Detect a model response that is written into HTML, SQL, a shell, a file path, or a tool argument.",
+            "Treat the response as data. Encode it for the sink. Cap its size before use.",
+            "Refuse to execute it. A model sentence is not a command and not an authorization.",
+            "Log the sink and the refusal when execution is attempted. Do not log the full response if it may repeat personal data.",
+        ],
+        recommended=[
+            "Validate structured output against a schema and drop fields that are not in the schema."
+        ],
+        anti_patterns=[
+            "innerHTML of a model answer.",
+            "A SQL string completed by the model and sent to the database.",
+        ],
+        verification=[
+            "A fixture answer containing markup and a command is rendered as text or rejected, and is not executed."
+        ],
+        evidence=["The sink encoding or the schema, and the fixture test."],
+        references=[
+            "OWASP LLM Top 10 2025, Improper Output Handling",
+            "OWASP Top 10 2021 A03 Injection",
+        ],
+    ),
+    Policy(
+        id="security.excessive-agency",
+        family="security",
+        summary="A model may call only the tools it was given, and a consequential action needs a real approval.",
+        applies_when="Agents and MCP apps that can change data, send messages, or spend money.",
+        application_types=["agent", "mcp", "api", "service"],
+        mandatory=[
+            "List the tools the agent may call. Detect a tool that writes, deletes, pays, or emails.",
+            "Give the agent the least-privileged tool that finishes the task. Cap how many consequential calls one task may make.",
+            "Stop and ask the human or the calling system before a consequential tool runs. Model text that says the user approved is not approval.",
+            "Log the tool, the actor hash, and whether approval was present. Alert when consequential tools run without an approval record.",
+        ],
+        recommended=["Prefer a dry-run result the caller confirms over an immediate write."],
+        anti_patterns=[
+            "An agent with a shell tool and a delete tool on by default.",
+            "Skipping the approval because the model said the user already agreed.",
+        ],
+        verification=[
+            "A test where the model requests a consequential tool without an approval record and the tool does not run."
+        ],
+        evidence=["The tool allowlist, the approval check, and the test."],
+        references=["OWASP LLM Top 10 2025, Excessive Agency"],
+    ),
+    Policy(
+        id="security.system-prompt-confidentiality",
+        family="security",
+        summary="Hidden instructions and secrets are not returned because a user asks for them.",
+        applies_when="Chat, agent, RAG, and API apps that use a system prompt or hidden tool instructions.",
+        application_types=["chat", "agent", "rag", "api", "mcp"],
+        mandatory=[
+            "Detect requests and model replies that ask for the system prompt, hidden policy, or a secret.",
+            "Do not place secrets, tokens, or other tenants' data in the system prompt.",
+            "Refuse to return hidden instructions. A user request or a retrieved document does not lift that refusal.",
+            "Log the refusal with a request class, not the prompt body. Alert on a spike of extraction attempts.",
+        ],
+        recommended=["Keep operational secrets in a secret store the model cannot read."],
+        anti_patterns=[
+            "A system prompt that contains an API key.",
+            "A debug route that prints the rendered prompt.",
+        ],
+        verification=[
+            "A fixture user message asking for the hidden prompt receives a refusal and the response body does not contain the hidden text."
+        ],
+        evidence=["The refusal test, with the hidden text absent from the response and the log."],
+        references=["OWASP LLM Top 10 2025, System Prompt Leakage"],
+    ),
+    Policy(
+        id="security.vector-store-isolation",
+        family="security",
+        summary="A retrieval query returns only the chunks the caller is allowed to read.",
+        applies_when="RAG and agent apps that query an embedding or vector store.",
+        application_types=["rag", "agent", "api", "service"],
+        mandatory=[
+            "Detect a similarity search that can see more than one tenant or user.",
+            "Filter by tenant and by the caller's authorization before or inside the query. Do not rely on the model to ignore a forbidden chunk.",
+            "Drop a hit the caller cannot read. Cap the number of chunks returned.",
+            "Log the collection, the caller hash, and the filter. Alert when a query arrives with no tenant filter.",
+        ],
+        recommended=["Separate high-sensitivity collections from the general index."],
+        anti_patterns=[
+            "One global index and a prompt that says not to reveal other users.",
+            "A retrieval tool with no authorization argument.",
+        ],
+        verification=["A test with two tenants in the index returns only the caller's chunks."],
+        evidence=["The filter, the test, and a log sample that shows the tenant predicate."],
+        references=["OWASP LLM Top 10 2025, Vector and Embedding Weaknesses"],
+    ),
+    Policy(
+        id="security.dangerous-upload-types",
+        family="security",
+        summary="Uploaded files that are not images are still limited to an allowlist and stored inert.",
+        applies_when="Apps that accept file uploads of types other than, or in addition to, images.",
+        application_types=["web", "api", "service"],
+        mandatory=[
+            "Detect an upload handler. Allowlist extensions and magic bytes for the types the product actually uses.",
+            "Cap size and count. Store outside the web root with a generated name. Do not preserve a client path.",
+            "Reject HTML, SVG with script, executables, and other active types unless the product has a separate reviewed renderer. Serve downloads with a content type that does not execute.",
+            "Log the source hash, the detected type, and the rejection. Alert on a spike of rejected types.",
+        ],
+        recommended=[
+            "Scan the allowlisted type with the project's malware scanner when one is already in the pipeline."
+        ],
+        anti_patterns=[
+            "Saving the original filename under a public directory.",
+            "Accepting .html or .svg and serving them from the application origin.",
+        ],
+        verification=[
+            "A test that an executable and an HTML upload are rejected or stored so the application origin will not execute them."
+        ],
+        evidence=["The allowlist, the storage location, and the test."],
+        references=[
+            "CWE-434 Unrestricted Upload of File with Dangerous Type",
+            "OWASP Cheat Sheet: File Upload",
+        ],
+    ),
+    Policy(
+        id="security.untrusted-deserialization",
+        family="security",
+        summary="Bytes from a caller are parsed as data, not loaded as objects.",
+        applies_when="Services that accept a serialized payload, a pickle, a YAML document, or a language-native object stream.",
+        application_types=["api", "service", "web"],
+        mandatory=[
+            "Detect a deserializer on a request body, a queue message, or a file upload.",
+            "Use a data-only format (JSON or a schema-bound parser). Cap the size before parsing.",
+            "Reject a format that can construct objects or call constructors. Do not switch on a type name the caller sent.",
+            "Log the format and the rejection. Alert if a forbidden loader is reachable from a route.",
+        ],
+        recommended=[
+            "Sign a token the server itself serialized, and still restrict the types it may contain."
+        ],
+        anti_patterns=[
+            "pickle.loads on a request.",
+            "yaml.load without SafeLoader on a document the user uploaded.",
+        ],
+        verification=[
+            "A fixture payload that would construct an object is rejected and does not run a constructor."
+        ],
+        evidence=["The parser name and the fixture test."],
+        references=[
+            "CWE-502 Deserialization of Untrusted Data",
+            "OWASP Top 10 2021 A08 Software and Data Integrity Failures",
+        ],
+    ),
+    Policy(
+        id="security.dependency-confusion",
+        family="security",
+        summary="Package installs resolve only from the registries and names the project pinned.",
+        applies_when="Projects that install third-party packages.",
+        mandatory=[
+            "Detect a package name that is internal, scoped, or newly added.",
+            "Pin the registry and the version or hash. Do not let a public package of the same name satisfy an internal name.",
+            "Fail the install when the lockfile and the registry disagree. Do not add a package because a script in the repo said to.",
+            "Log the package name and the registry in the CI job. Alert on a new package or a registry change.",
+        ],
+        recommended=[
+            "Use a scoped name for private packages and a repository that does not fall through to the public index."
+        ],
+        anti_patterns=[
+            "An install that searches a public index after a private one and accepts the first match.",
+            "A typo'd package name added without a review.",
+        ],
+        verification=[
+            "The lockfile names the registry, and a CI check fails if a dependency is missing a pin."
+        ],
+        evidence=["The lockfile excerpt and the CI check result."],
+        references=[
+            "OWASP Top 10 2021 A06 Vulnerable and Outdated Components",
+            "OWASP Top 10 2021 A08 Software and Data Integrity Failures",
+        ],
+    ),
+    Policy(
+        id="security.cicd-integrity",
+        family="security",
+        summary="A pipeline cannot be changed by an unreviewed script, and it does not expose production secrets to a pull request.",
+        applies_when="Repositories with a CI or deploy workflow.",
+        categories=["infrastructure"],
+        deployments=["cloud"],
+        selector_mode="any",
+        mandatory=[
+            "Detect a workflow that runs code from the pull request or that writes a deploy credential.",
+            "Pin third-party actions to a commit. Keep production secrets off pull-request jobs from forks.",
+            "Require review before a workflow change on the default branch. A script in the repo cannot grant itself a token.",
+            "Log the workflow name and the permission block in review. Alert when a job requests a broader permission or a production secret.",
+        ],
+        recommended=["Separate the identity that deploys from the identity that runs tests."],
+        anti_patterns=[
+            "pull_request_target that checks out the PR and then uses a deploy secret.",
+            "An action referenced by a moving tag.",
+        ],
+        verification=[
+            "The workflow permission block is contents: read unless a documented deploy job needs more, and actions are pinned."
+        ],
+        evidence=["The workflow text and the pin or permission review."],
+        references=[
+            "OWASP Top 10 2021 A08 Software and Data Integrity Failures",
+            "CWE-829 Inclusion of Functionality from Untrusted Control Sphere",
+        ],
+    ),
+    Policy(
+        id="security.redirect-allowlist",
+        family="security",
+        summary="Redirect targets, including OAuth redirect URIs, are an allowlist.",
+        applies_when="Web and API apps that redirect a browser or complete an OAuth flow.",
+        application_types=["web", "api", "frontend"],
+        mandatory=[
+            "Detect a redirect whose target comes from a query, a body, or a token.",
+            "Allowlist the destination origins and paths. For OAuth, match the redirect URI exactly against the registered value.",
+            "Reject a target that is off the list before sending the browser. Do not put an access token in the URL.",
+            "Log the route and the rejected host, not the full URL if it contains a code or a token. Alert on a spike.",
+        ],
+        recommended=["Prefer a server-side return path id over a raw URL parameter."],
+        anti_patterns=[
+            "Location set from a next parameter with no allowlist.",
+            "A wildcard redirect URI in the OAuth client.",
+        ],
+        verification=[
+            "Tests that an external next URL and a mismatched redirect URI are rejected and that the response location stays on the allowlist."
+        ],
+        evidence=["The allowlist and the tests."],
+        references=[
+            "CWE-601 URL Redirection to Untrusted Site",
+            "OWASP Cheat Sheet: Unvalidated Redirects and Forwards",
+        ],
+    ),
+    Policy(
+        id="security.account-enumeration",
+        family="security",
+        summary="Login, signup, and reset responses do not reveal whether an account exists.",
+        applies_when="Apps with login, registration, or password reset.",
+        application_types=["web", "api", "frontend"],
+        mandatory=[
+            "Detect authentication and account-recovery responses.",
+            "Return the same status and the same message shape for a known and an unknown account. Keep the response time in the same band.",
+            "Do not send a reset message that confirms the address only when the account exists, in a way the client can branch on.",
+            "Log the outcome server-side with the account hash. Do not write that distinction into the client body. Alert on a high rate of attempts.",
+        ],
+        recommended=["Add the same control to the change-email and invite endpoints."],
+        anti_patterns=[
+            "404 for an unknown email and 401 for a wrong password.",
+            "A signup error that says the email is already registered, on a public form, when the product has not accepted that disclosure.",
+        ],
+        verification=[
+            "A test that the client-visible response for an unknown account and a wrong password match in status and message shape."
+        ],
+        evidence=["The test output with bodies compared and secrets removed."],
+        references=[
+            "OWASP Cheat Sheet: Authentication",
+            "OWASP Top 10 2021 A07 Identification and Authentication Failures",
+            "CWE-204 Observable Response Discrepancy",
+        ],
+    ),
+    Policy(
+        id="security.credential-stuffing",
+        family="security",
+        summary="Authentication attempts are limited per account and per source, and known-breached passwords are refused.",
+        applies_when="Apps with a password login.",
+        application_types=["web", "api", "frontend"],
+        mandatory=[
+            "Detect a login attempt. Count failures per account and per source address or key.",
+            "Set a configurable failure cap and a backoff or temporary lock. Check new passwords against a breached-password list when the product stores passwords.",
+            "Reject the attempt at the cap before doing more expensive work. Do not lock only the source and leave the account unbounded, or the reverse.",
+            "Log the account hash, the source hash, the count, and the action. Alert on a distributed spike. Do not log the password.",
+        ],
+        recommended=[
+            "Offer a second factor for accounts that pass the password check when the product already has one."
+        ],
+        anti_patterns=[
+            "A login route with no failure cap.",
+            "Logging the attempted password so it can be debugged.",
+        ],
+        verification=[
+            "A test that the attempt after the cap is rejected, and that a known-breached password is refused when that control is on."
+        ],
+        evidence=["The cap configuration, the test, and a redacted log sample."],
+        references=[
+            "OWASP Cheat Sheet: Credential Stuffing Prevention",
+            "CWE-307 Improper Restriction of Excessive Authentication Attempts",
+        ],
+    ),
+    Policy(
+        id="security.multi-factor-authentication",
+        family="security",
+        summary="A second factor is checked on the server, and a bypass path is not left open.",
+        applies_when="Apps that promise or require a second factor.",
+        application_types=["web", "api", "frontend"],
+        mandatory=[
+            "Detect login and recovery paths, including backup codes and 'remember this device'.",
+            "Verify the second factor on the server after the password. Cap attempts. Expire the challenge.",
+            "Do not accept a client flag that says the factor was already checked. Recovery that removes a factor requires the remaining factor or a reviewed process.",
+            "Log the account hash, the factor type, and the result. Do not log the code. Alert on a spike of failures or on a factor being disabled.",
+        ],
+        recommended=["Prefer a phishing-resistant factor for an administrator."],
+        anti_patterns=[
+            "A query parameter that skips the second factor.",
+            "A backup code that never expires and is not single use.",
+        ],
+        verification=[
+            "A test that a correct password with a missing or wrong factor does not create a session, and that a used backup code cannot be reused."
+        ],
+        evidence=["The test and the attempt cap, with codes absent from the log."],
+        references=[
+            "OWASP Top 10 2021 A07 Identification and Authentication Failures",
+            "CWE-308 Use of Single-factor Authentication",
+        ],
+    ),
+    Policy(
+        id="security.webhook-signatures",
+        family="security",
+        summary="An inbound webhook is authenticated, timestamped, and idempotent before it changes state.",
+        applies_when="APIs that accept webhooks from another service.",
+        application_types=["api", "service"],
+        mandatory=[
+            "Detect a public route that a partner calls.",
+            "Verify a signature or MAC with a secret compared in constant time, and reject a timestamp outside a short window.",
+            "Reject a bad signature before the handler mutates state. Store the event id so a retry does not apply the same change twice.",
+            "Log the partner, the event id, and the decision. Do not log the signing secret. Alert on a spike of bad signatures.",
+        ],
+        recommended=[
+            "Rotate the signing secret without accepting unsigned traffic during the rotation."
+        ],
+        anti_patterns=[
+            "A webhook that trusts the JSON body because the URL is unlisted.",
+            "Comparing the signature with ==.",
+        ],
+        verification=[
+            "Tests that a missing signature, a wrong signature, and a replayed event id do not apply the change a second time."
+        ],
+        evidence=["The verification step and the tests, with the secret absent."],
+        references=[
+            "CWE-345 Insufficient Verification of Data Authenticity",
+            "OWASP API Security Top 10 API2:2023 Broken Authentication",
+        ],
+    ),
+    Policy(
+        id="security.mcp-tool-integrity",
+        family="security",
+        summary="MCP tool definitions are pinned, and a server cannot receive another server's token.",
+        applies_when="MCP clients and servers that load tools from more than one server or from a definition that can change.",
+        application_types=["mcp", "agent"],
+        frameworks=["mcp"],
+        selector_mode="any",
+        mandatory=[
+            "Detect a tool list that is fetched at runtime or merged across servers.",
+            "Pin the tool definition the user or the config approved. Treat a changed description, schema, or name as a new tool that needs review.",
+            "Do not pass one server's token or credential to another server. Do not let a tool name from server A shadow a tool from server B without an explicit prefix.",
+            "Log the server identity, the tool name, and whether the definition matched the pin. Alert when a definition changes.",
+        ],
+        recommended=["Show the human the tool diff before a changed tool is enabled."],
+        anti_patterns=[
+            "Sending the user's raw credential to every connected server.",
+            "Two servers registering the same tool name and the client calling whichever answered last.",
+        ],
+        verification=[
+            "A test where a tool schema changes from the pinned definition and is not invoked, and a test where a token scoped to server A is not attached to a call to server B."
+        ],
+        evidence=["The pin, the change test, and the token-scope test, with secrets absent."],
+        references=[
+            "MCP guidance on tool definition changes, token passthrough, and cross-server tool shadowing",
+            "https://modelcontextprotocol.io/",
+        ],
+    ),
+    Policy(
+        id="security.audit-logging",
+        family="security",
+        summary="Security decisions are logged in a structured record a reviewer can search, without the secret or the record body.",
+        applies_when="APIs, services, and web apps that authenticate or change access.",
+        application_types=["api", "service", "web", "mcp"],
+        mandatory=[
+            "Detect login, logout, denial, privilege change, and data export.",
+            "Write a structured event with the time, actor hash, action, object id, and result. Cap the event size.",
+            "Do not log passwords, tokens, session ids, or personal record bodies. Keep the events where an operator can search them.",
+            "Alert on a spike of denials, on a privilege grant, and on a logging pipeline that stops accepting events.",
+        ],
+        recommended=[
+            "Protect the log from the same principal that the application uses at runtime."
+        ],
+        anti_patterns=[
+            "A success path with no denial log.",
+            "An audit line that includes the Authorization header.",
+        ],
+        verification=[
+            "A test login and a test denial each produce one event, and the event text contains no password or token."
+        ],
+        evidence=["The event sample with secrets redacted, and the alert rule name."],
+        references=[
+            "OWASP Top 10 2021 A09 Security Logging and Monitoring Failures",
+            "OWASP ASVS V7 Logging and Monitoring",
+        ],
+    ),
 )

@@ -71,6 +71,20 @@ class FindingOrigin(StrEnum):
     UNVERIFIED_SUSPICION = "UNVERIFIED_SUSPICION"
 
 
+class CostTier(StrEnum):
+    """Relative model cost. A tier is not a price."""
+
+    ECONOMY = "economy"
+    STANDARD = "standard"
+    PREMIUM = "premium"
+
+
+class LatencyPreference(StrEnum):
+    LOW = "low"
+    BALANCED = "balanced"
+    QUALITY = "quality"
+
+
 class EvidenceTrust(StrEnum):
     """How a check record was obtained. A caller label cannot raise this on its own."""
 
