@@ -80,3 +80,7 @@ More detail: [architecture](docs/architecture.md), [security](docs/security.md),
 - A sentence that tests passed, or a hash of a log, is not a passing gate. See [assurance](docs/assurance.md).
 - Skill proposals are not installed by the server. Review them first.
 - OAuth metadata is advertised for a future issuer. This release does not issue tokens.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).
