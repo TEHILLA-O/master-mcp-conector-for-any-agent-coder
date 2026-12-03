@@ -140,6 +140,7 @@ POLICIES: tuple[Policy, ...] = (
         references=[
             "OWASP ASVS V8 Data Protection",
             "CWE-732 Incorrect Permission Assignment for Critical Resource",
+            "Related: security.supabase-storage-policies is the Supabase specific storage check.",
         ],
     ),
     Policy(

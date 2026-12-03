@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+Policy catalog `2026.12.3`, 139 policies (was 124). Contract `1.0` is unchanged. No policy id was removed.
+
+- Fourteen security policies appended to `policies/security/controls.py`: Next.js security headers, exposed .git directory, Supabase storage policies, client trusted pricing, open database, third party script integrity (Polyfill.io), SMS pumping, JWT secret strength, account takeover, subdomain takeover, source map exposure, user impersonation, SSRF, and paywall domain bypass. Each is a warning if not followed for production apps, with prevention rules and a secure coding pattern.
+- Six existing records strengthened in place, with their original rules kept: `security.credential-stuffing`, `security.prompt-injection`, `security.path-traversal`, `security.clickjacking`, `security.redis-access-control` (the OpenRedis check), and `backend.race-and-toctou`. Each gains the production warning line, a secure coding pattern, and related ids.
+- Cross references added to the references of `security.identity`, `security.backend`, `security.application`, `security.supply-chain`, `security.direct-view-access-control`, and `infrastructure.public-object-storage`, pointing at the new detailed checks.
+- `frontend.ui-support-patterns` lists twenty recommended UX support patterns. `frontend.visual-craft-and-antipatterns` is unchanged.
+- `policies/areas.py` groups records into security, legal, ui, and engineering areas.
+- Routing: specific vulnerability names (SSRF, clickjacking, path traversal, account takeover, source maps, paywall, and others) classify as security, and they win over the React button or dashboard heuristic. Short tokens such as sql, xss, csrf, and jwt now match only as whole words, so PostgreSQL or MySQL alone no longer classifies as security.
+
+
+Earlier in this release:
+
 Policy catalog `2026.12.1`. Contract `1.0` is unchanged. Thirteen security policies were appended to `policies/security/controls.py`. Existing policy text is unchanged.
 
 - HTTP/2 rapid reset, username length limits, SAML validation, email sender authentication, Redis access control, request smuggling, cache poisoning, trusted client IP, direct view access control, secure random tokens, timing safe comparison, padding oracle protection, and prototype pollution.

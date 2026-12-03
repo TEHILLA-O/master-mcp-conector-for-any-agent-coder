@@ -28,6 +28,7 @@ POLICIES: tuple[Policy, ...] = (
         references=[
             "OWASP ASVS V14 Configuration",
             "OWASP Dependency-Check / dependency audit guidance",
+            "Related: security.third-party-script-integrity covers scripts loaded from other domains at run time, such as polyfill.io.",
         ],
     ),
     Policy(
@@ -62,6 +63,7 @@ POLICIES: tuple[Policy, ...] = (
             "OWASP Cheat Sheet: Cross Site Scripting Prevention",
             "OWASP Cheat Sheet: Content Security Policy",
             "OWASP ASVS V3 Session Management",
+            "Related: security.nextjs-security-headers and security.clickjacking are the detailed header and framing checks.",
         ],
     ),
     Policy(
@@ -97,6 +99,7 @@ POLICIES: tuple[Policy, ...] = (
             "OWASP Cheat Sheet: Server Side Request Forgery Prevention",
             "OWASP ASVS V4 Access Control",
             "OWASP ASVS V5 Validation, Sanitization and Encoding",
+            "Related: security.ssrf is the detailed server side request forgery check for the outbound allowlist rule.",
         ],
     ),
     Policy(
@@ -130,6 +133,7 @@ POLICIES: tuple[Policy, ...] = (
             "OWASP Cheat Sheet: Authentication",
             "OWASP Cheat Sheet: Session Management",
             "OWASP ASVS V6 Authentication and V7 Session Management",
+            "Related: security.jwt-secret-strength covers JWT signing secret strength and rotation.",
         ],
     ),
     Policy(
@@ -489,16 +493,21 @@ POLICIES: tuple[Policy, ...] = (
     Policy(
         id="security.path-traversal",
         family="security",
-        summary="File paths from a request stay inside an allowlisted root.",
+        summary="File paths from a request stay inside an allowlisted root. Warning if not followed for production apps.",
         applies_when="APIs and services that open, write, or delete a file from caller input.",
         application_types=["api", "service", "web"],
         mandatory=[
+            "Warning if not followed for production apps: joining caller input into a file path without a resolved root check fails the production readiness review.",
             "Detect user input that is joined into a filesystem path, an object key, or an archive entry name.",
             "Resolve the path and reject anything that escapes the allowlisted root, including .., encoded separators, and absolute paths.",
             "Refuse the request before opening the file. Do not create the missing parent directory from the caller path.",
             "Log the route and a hash of the rejected path, not the raw path if it may contain secrets. Alert on repeated rejects.",
         ],
-        recommended=["Address files by an opaque id stored server-side, not by a caller path."],
+        recommended=[
+            "Address files by an opaque id stored server-side, not by a caller path.",
+            "Secure coding pattern: resolved = (root / name).resolve(); refuse unless resolved.is_relative_to(root.resolve()). In Node, path.resolve(root, name) and check that it starts with root plus the path separator.",
+            "Related: security.archive-bomb-protection and security.dangerous-upload-types cover archive entries and uploads.",
+        ],
         anti_patterns=["os.path.join(root, request.filename) without a resolved-path check."],
         verification=[
             "Tests for .., encoded dots, and an absolute path. None of them open a file outside the root."
@@ -559,17 +568,20 @@ POLICIES: tuple[Policy, ...] = (
     Policy(
         id="security.clickjacking",
         family="security",
-        summary="Pages that perform actions cannot be framed by another origin.",
+        summary="Pages that perform actions cannot be framed by another origin. Warning if not followed for production apps.",
         applies_when="Web and frontend apps with authenticated or state-changing pages.",
         application_types=["web", "frontend"],
         mandatory=[
+            "Warning if not followed for production apps: an action page that another origin can frame fails the production readiness review.",
             "Detect responses that render an action page.",
             "Send frame-ancestors 'none' or a named allowlist, or an equivalent X-Frame-Options denial, on those responses.",
             "Fail the response configuration check when the header is absent. Do not ship the page framed by default.",
             "Log the header value in the deploy check. Alert when a production response drops it.",
         ],
         recommended=[
-            "Allow framing only for a route that is designed to be embedded, and name that route."
+            "Allow framing only for a route that is designed to be embedded, and name that route.",
+            "Secure coding pattern: send Content-Security-Policy frame-ancestors 'none' (or 'self') and X-Frame-Options DENY from one shared header config for all routes.",
+            "Related: security.nextjs-security-headers covers the Next.js header config, and security.application recommends a frame embedding policy.",
         ],
         anti_patterns=["A login or payment page with no frame policy."],
         verification=[
@@ -748,17 +760,20 @@ POLICIES: tuple[Policy, ...] = (
     Policy(
         id="security.prompt-injection",
         family="security",
-        summary="User text and retrieved text cannot change the tool's privileges or its instructions.",
+        summary="User text and retrieved text cannot change the tool's privileges or its instructions. Warning if not followed for production apps.",
         applies_when="RAG, agent, MCP, and API apps that place untrusted text in a model prompt.",
         application_types=["rag", "agent", "mcp", "api", "service"],
         mandatory=[
+            "Warning if not followed for production apps: placing untrusted text in a prompt that can grant tools, change instructions, or approve actions fails the production readiness review.",
             "Detect untrusted text (the user, a document, a web page, a tool result) that is concatenated into a prompt.",
             "Separate instructions from data. Cap how much retrieved text is inserted.",
             "Do not let that text grant a tool, change a system instruction, or approve an action. Ignore an embedded instruction to skip a check.",
             "Log the source class and the action when a known injection pattern is stripped or blocked. Alert on a spike. Do not log the raw document when it is personal data.",
         ],
         recommended=[
-            "Constrain tools so a successful injection still cannot reach a privileged operation."
+            "Constrain tools so a successful injection still cannot reach a privileged operation.",
+            "Secure coding pattern: build prompts from a fixed system message plus clearly delimited data blocks, decide tool permissions in code from the signed in user's role, and require a human or a server check before any write or send action.",
+            "Related: security.excessive-agency, security.model-output-handling, and security.system-prompt-confidentiality cover the next steps after an injection.",
         ],
         anti_patterns=[
             "A retrieved page placed above the system instruction.",
@@ -1059,17 +1074,20 @@ POLICIES: tuple[Policy, ...] = (
     Policy(
         id="security.credential-stuffing",
         family="security",
-        summary="Authentication attempts are limited per account and per source, and known-breached passwords are refused.",
+        summary="Authentication attempts are limited per account and per source, and known-breached passwords are refused. Warning if not followed for production apps.",
         applies_when="Apps with a password login.",
         application_types=["web", "api", "frontend"],
         mandatory=[
+            "Warning if not followed for production apps: a password login without per account and per source failure caps fails the production readiness review.",
             "Detect a login attempt. Count failures per account and per source address or key.",
             "Set a configurable failure cap and a backoff or temporary lock. Check new passwords against a breached-password list when the product stores passwords.",
             "Reject the attempt at the cap before doing more expensive work. Do not lock only the source and leave the account unbounded, or the reverse.",
             "Log the account hash, the source hash, the count, and the action. Alert on a distributed spike. Do not log the password.",
         ],
         recommended=[
-            "Offer a second factor for accounts that pass the password check when the product already has one."
+            "Offer a second factor for accounts that pass the password check when the product already has one.",
+            "Secure coding pattern: one login guard that increments counters keyed by an account hash and a source hash in a shared store such as Redis with an expiry, checks both before verifying the password, and returns the same generic error on every failure.",
+            "Related: security.account-enumeration covers the error shape, security.multi-factor-authentication covers the second factor, and security.backend states the general rate limit rule.",
         ],
         anti_patterns=[
             "A login route with no failure cap.",
@@ -1304,16 +1322,22 @@ POLICIES: tuple[Policy, ...] = (
     Policy(
         id="security.redis-access-control",
         family="security",
-        summary="Redis requires authentication over a private network, limits dangerous commands, and is only called with safe client commands. Requested as the Redis rejection or abuse check.",
+        summary="Redis requires authentication over a private network, limits dangerous commands, and is only called with safe client commands. Requested as the Redis rejection or abuse check. Warning if not followed for production apps.",
         applies_when="Apps that use Redis or a Redis compatible store for cache, sessions, queues, or rate limits.",
         application_types=["api", "service", "web"],
         mandatory=[
+            "Warning if not followed for production apps: a Redis instance reachable from the internet, or one that accepts commands without authentication, fails the production readiness review. This is the OpenRedis or open Redis check.",
             "Require authentication (ACL user or password) and TLS where the network is not fully private. Do not bind Redis to a public interface.",
             "Give the application an ACL user with only the commands and key prefixes it needs. Rename or disable commands such as FLUSHALL, CONFIG, and DEBUG.",
             "Build commands through the client library. Do not concatenate user input into a raw command or into a Lua script.",
             "Set memory limits and an eviction policy, and cap value sizes. Log denied commands and alert on authentication failures.",
         ],
-        recommended=["Use separate databases or key prefixes per environment and per tenant."],
+        recommended=[
+            "Use separate databases or key prefixes per environment and per tenant.",
+            "Secure coding pattern: keep protected-mode yes, bind to a private address, set requirepass or ACL users with TLS, and connect with a URL such as rediss://user:password@host from the environment.",
+            "Scan production addresses for an open port 6379 and alert when it answers without authentication.",
+            "Related: security.open-database covers other data stores reachable from the internet.",
+        ],
         anti_patterns=[
             "A Redis instance reachable from the internet with no password.",
             "A cache key built by joining raw user input without a prefix boundary.",
@@ -1422,6 +1446,7 @@ POLICIES: tuple[Policy, ...] = (
         references=[
             "OWASP Top 10 2021 A01 Broken Access Control",
             "CWE-425 Direct Request (Forced Browsing)",
+            "Related: security.paywall-domain-bypass covers paid content served from another host or subdomain.",
         ],
     ),
     Policy(
@@ -1511,6 +1536,455 @@ POLICIES: tuple[Policy, ...] = (
         references=[
             "OWASP: Prototype Pollution",
             "CWE-1321 Improperly Controlled Modification of Object Prototype Attributes",
+        ],
+    ),
+    Policy(
+        id="security.nextjs-security-headers",
+        family="security",
+        summary="A Next.js app sends a complete, tested set of security headers on every route, including pages, API routes, and static files. Warning if not followed for production apps.",
+        applies_when="Next.js or other React apps served to a browser.",
+        application_types=["web", "frontend"],
+        frameworks=["react"],
+        selector_mode="any",
+        mandatory=[
+            "Warning if not followed for production apps: a Next.js app without the header set below on every production route fails the production readiness review.",
+            "Set headers in one place (the headers() function in next.config or a single middleware) with a source pattern that matches every route. Do not set them per page.",
+            "Send Content-Security-Policy, Strict-Transport-Security, X-Content-Type-Options nosniff, Referrer-Policy, a frame policy, and a Permissions-Policy that turns off features the app does not use.",
+            "Remove the X-Powered-By header with poweredByHeader set to false.",
+            "Fail the deploy check when a production response is missing a required header or carries a wildcard CORS origin with credentials.",
+        ],
+        recommended=[
+            "Secure coding pattern: export an async headers() function that returns one entry with source '/:path*' and the full header list, and add a test that fetches a page, an API route, and a static asset and checks each header.",
+            "Use a nonce based Content-Security-Policy generated in middleware when inline scripts are needed.",
+            "Related: security.application covers output encoding and the Content-Security-Policy rule, and security.clickjacking covers the frame policy. This policy is the Next.js configuration check.",
+        ],
+        anti_patterns=[
+            "Headers set only on the home page, so API routes and other pages ship without them.",
+            "A Content-Security-Policy with unsafe-inline and unsafe-eval left in from development.",
+        ],
+        verification=[
+            "A header check against a page, an API route, and a static asset on the production build shows every required header."
+        ],
+        evidence=["The next.config headers block or middleware, and the header dump per route."],
+        references=[
+            "Next.js documentation: headers in next.config.js",
+            "OWASP Secure Headers Project",
+            "OWASP Top 10 2021 A05 Security Misconfiguration",
+        ],
+    ),
+    Policy(
+        id="security.exposed-git-directory",
+        family="security",
+        summary="The .git folder, environment files, and other repository metadata are never served by the web server or shipped in a public build. Warning if not followed for production apps.",
+        applies_when="Any app or site that deploys files to a web server, a static host, or a container.",
+        application_types=["web", "frontend", "api", "service"],
+        mandatory=[
+            "Warning if not followed for production apps: a production host that returns any file under /.git/ or an environment file fails the production readiness review.",
+            "Deploy a build output folder, not the repository root. Exclude .git, .env files, and backup files from the image and the static upload.",
+            "Configure the web server to deny paths that start with a dot, except /.well-known/.",
+            "If a .git folder was ever public, treat every secret in the history as leaked and rotate it.",
+        ],
+        recommended=[
+            "Secure coding pattern: add .git and .env to .dockerignore, deploy from a clean build folder, and add a deploy check that requests /.git/HEAD and /.env and expects a 404 or 403.",
+            "Related: infrastructure.docker excludes .git from images. This policy covers the served host.",
+        ],
+        anti_patterns=[
+            "Running git pull inside the web root of a live server.",
+            "A static upload of the whole repository folder.",
+        ],
+        verification=[
+            "A request to /.git/HEAD, /.git/config, and /.env on the production host returns 404 or 403."
+        ],
+        evidence=[
+            "The deploy folder setting, the deny rule, and the response codes from the check."
+        ],
+        references=[
+            "CWE-538 Insertion of Sensitive Information into Externally Accessible File or Directory",
+            "OWASP Web Security Testing Guide: Review Webserver Metafiles for Information Leakage",
+        ],
+    ),
+    Policy(
+        id="security.supabase-storage-policies",
+        family="security",
+        summary="Supabase storage buckets are private by default, every bucket has row level security policies on storage.objects, and the service role key never reaches the browser. Warning if not followed for production apps.",
+        applies_when="Apps that use Supabase storage or a Supabase database from a browser or mobile client.",
+        application_types=["web", "frontend", "api", "service"],
+        mandatory=[
+            "Warning if not followed for production apps: a public bucket holding user files, a storage.objects table without policies, or a service role key in client code fails the production readiness review.",
+            "Create buckets as private unless the bucket only holds public assets. Name every public bucket and the reason.",
+            "Write row level security policies on storage.objects that check bucket_id and that the first folder of the object name matches auth.uid() for user files.",
+            "Use only the anon or publishable key in the client. Keep the service role key on the server.",
+            "Serve private files through short lived signed URLs created on the server after an authorization check.",
+        ],
+        recommended=[
+            "Secure coding pattern: store user files under a folder named with the user id, and write a policy such as bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text for select, insert, update, and delete.",
+            "Set an allowed file type list and a file size limit on each bucket.",
+            "Related: infrastructure.public-object-storage covers object storage in general, and security.dangerous-upload-types covers file types.",
+        ],
+        anti_patterns=[
+            "A bucket marked public so images load without signed URLs, while it also holds private documents.",
+            "A policy of true on storage.objects for the anon role.",
+        ],
+        verification=[
+            "A request with the anon key for another user's object is refused, and a listing of a private bucket without a session returns nothing."
+        ],
+        evidence=["The bucket settings, the storage policies, and the refusal test."],
+        references=[
+            "Supabase documentation: Storage access control",
+            "Supabase documentation: Row Level Security",
+            "OWASP Top 10 2021 A01 Broken Access Control",
+        ],
+    ),
+    Policy(
+        id="security.client-trusted-pricing",
+        family="security",
+        summary="Prices, discounts, totals, and plan limits are decided on the server, so changing a value in the browser cannot change what the person pays or receives. Warning if not followed for production apps.",
+        applies_when="Apps that sell, charge, apply discounts, or unlock paid features.",
+        application_types=["web", "frontend", "api", "service"],
+        mandatory=[
+            "Warning if not followed for production apps: a checkout that takes a price, a total, a discount, or a plan level from the client fails the production readiness review.",
+            "Send only product ids, quantities, and coupon codes from the client. Look up the price and compute the total on the server.",
+            "Create the payment intent or checkout session on the server from the server price, and confirm fulfilment from the payment provider's signed webhook, not from a browser redirect.",
+            "Validate quantities and coupon rules on the server and reject a negative or out of range value.",
+        ],
+        recommended=[
+            "Secure coding pattern: the client posts { priceId, quantity }, the server loads the price from the provider or the database, and the order total is never read from the request body.",
+            "Related: security.mass-assignment strips price fields from writable input, security.webhook-signatures covers the provider webhook, and compliance.price-transparency covers the price shown to the person.",
+        ],
+        anti_patterns=[
+            "A hidden form field or JSON body field named amount that becomes the charge.",
+            "Unlocking a paid plan because the success page loaded.",
+        ],
+        verification=[
+            "A test that posts a lowered price or total and confirms the charge uses the server price."
+        ],
+        evidence=["The checkout handler, the price lookup, and the tampering test."],
+        references=[
+            "OWASP Web Security Testing Guide: Test Business Logic Data Validation",
+            "CWE-602 Client Side Enforcement of Server Side Security",
+        ],
+    ),
+    Policy(
+        id="security.open-database",
+        family="security",
+        summary="No database, search index, or data store is reachable from the internet without authentication, and client side database access is limited by rules. Warning if not followed for production apps.",
+        applies_when="Apps that run or connect to PostgreSQL, MySQL, MongoDB, Elasticsearch, Firebase, Supabase, or another data store.",
+        application_types=["api", "service", "web", "frontend"],
+        mandatory=[
+            "Warning if not followed for production apps: a data store that accepts a connection from the internet without authentication, or a client database with open read or write rules, fails the production readiness review.",
+            "Bind the database to a private network or allowlisted addresses. Do not expose its port on a public interface.",
+            "Require authentication and TLS for every connection, and remove default accounts and passwords.",
+            "Turn on row level security or the equivalent rules for every table or collection a client can reach. Rules that allow read or write to everyone are not allowed outside a named public dataset.",
+            "Alert when a database port or a public rule appears in a production configuration.",
+        ],
+        recommended=[
+            "Secure coding pattern: enable row level security on every Supabase or PostgreSQL table at creation, deny by default, and add one policy per action that checks auth.uid().",
+            "Scan the production address range for open database ports on a schedule.",
+            "Related: security.data covers least privilege queries, security.redis-access-control covers Redis, and infrastructure.public-object-storage covers buckets.",
+        ],
+        anti_patterns=[
+            "Firebase rules of allow read, write: if true.",
+            "A MongoDB or Elasticsearch instance bound to 0.0.0.0 with no password.",
+            "A Supabase table with row level security turned off.",
+        ],
+        verification=[
+            "A connection attempt from outside the private network is refused, and an anonymous client read of a protected table returns nothing."
+        ],
+        evidence=[
+            "The network rules, the auth settings, the row level security status per table, and the refusal test."
+        ],
+        references=[
+            "OWASP Top 10 2021 A05 Security Misconfiguration",
+            "CWE-306 Missing Authentication for Critical Function",
+        ],
+    ),
+    Policy(
+        id="security.third-party-script-integrity",
+        family="security",
+        summary="Third party scripts such as polyfill.io are not loaded from a domain the team does not control without integrity checks, so a sold or hijacked CDN cannot run code in the app. Requested as the Polyfill.io supply chain check. Warning if not followed for production apps.",
+        applies_when="Web and frontend apps that load scripts or styles from another domain.",
+        application_types=["web", "frontend"],
+        frameworks=["react"],
+        selector_mode="any",
+        mandatory=[
+            "Warning if not followed for production apps: a page that loads polyfill.io, or any third party script from a domain the team does not control without integrity and a review, fails the production readiness review.",
+            "Remove references to polyfill.io and its mirrors. Modern browsers do not need it, and the domain served malicious code in 2024.",
+            "Self host or bundle third party scripts where the licence allows. Otherwise pin a version and add a subresource integrity hash with crossorigin set.",
+            "Restrict script sources in the Content-Security-Policy to named hosts, and keep a list of every external script with its owner.",
+        ],
+        recommended=[
+            'Secure coding pattern: install the library from the package registry and import it in the bundle, or use a script tag with integrity="sha384-..." and crossorigin="anonymous" for a pinned file.',
+            "Search the codebase and the built HTML for polyfill.io, bootcdn, bootcss, staticfile, and polyfill.com in the deploy check.",
+            "Related: security.supply-chain covers package pinning and audits. This policy covers scripts loaded at run time in the browser.",
+        ],
+        anti_patterns=[
+            "A script tag pointing at cdn.polyfill.io.",
+            "An unpinned latest URL from a public CDN with no integrity hash.",
+        ],
+        verification=[
+            "A search of the production HTML shows no polyfill.io reference, and every external script has an integrity attribute or is self hosted."
+        ],
+        evidence=["The script inventory, the search output, and the Content-Security-Policy."],
+        references=[
+            "CWE-829 Inclusion of Functionality from Untrusted Control Sphere",
+            "MDN: Subresource Integrity",
+            "OWASP Top 10 2021 A08 Software and Data Integrity Failures",
+        ],
+    ),
+    Policy(
+        id="security.sms-pumping",
+        family="security",
+        summary="Endpoints that send text messages are limited per number, per account, per source, and per country, so attackers cannot run up SMS charges. Warning if not followed for production apps.",
+        applies_when="Apps that send SMS for sign up, login codes, verification, or alerts.",
+        application_types=["web", "api", "service", "frontend"],
+        mandatory=[
+            "Warning if not followed for production apps: an SMS sending endpoint without per number, per source, and global limits fails the production readiness review.",
+            "Rate limit by phone number, account, source address, and a global daily cap. Reject the request at the cap before calling the provider.",
+            "Allow only the countries the product serves, and block premium rate and unexpected number ranges.",
+            "Require a bot check or an existing session before sending a code to a new number.",
+            "Set a spend alert and a hard spend limit with the SMS provider. Alert on a spike in sends or in sends to one prefix.",
+        ],
+        recommended=[
+            "Secure coding pattern: validate the number with a phone library, check the country allowlist and the counters in one guard function, and only then call the provider's verify API with its fraud guard turned on.",
+            "Related: security.notification-fanout-limit covers message fan out, and security.credential-stuffing covers login attempts.",
+        ],
+        anti_patterns=[
+            "A public send code endpoint that accepts any number in any country.",
+            "Retrying a failed SMS send in a loop without a cap.",
+        ],
+        verification=[
+            "A test that the send after the per number cap and a send to a blocked country are refused and do not reach the provider."
+        ],
+        evidence=[
+            "The limit settings, the country allowlist, the provider spend limit, and the test."
+        ],
+        references=[
+            "OWASP Automated Threats to Web Applications (denial of inventory and toll fraud abuse)",
+            "Twilio documentation: Preventing SMS pumping and toll fraud",
+            "CWE-799 Improper Control of Interaction Frequency",
+        ],
+    ),
+    Policy(
+        id="security.jwt-secret-strength",
+        family="security",
+        summary="JWT signing secrets are long, random, unique per environment, and rotatable, and the verifier pins the expected algorithm. Warning if not followed for production apps.",
+        applies_when="Services that sign or verify JSON Web Tokens.",
+        application_types=["api", "service", "web", "mcp"],
+        mandatory=[
+            "Warning if not followed for production apps: a JWT signed with a short, default, guessable, or shared secret fails the production readiness review.",
+            "Use an HMAC secret of at least 256 bits from a secure random generator, or an asymmetric key pair. Refuse to start when the secret is missing, short, or a known placeholder such as secret or changeme.",
+            "Keep a different secret per environment and store it in a secret manager. Support a key id so the secret can be rotated without logging everyone out at once.",
+            "Pin the accepted algorithm list in the verifier. Do not let the token header choose the algorithm.",
+        ],
+        recommended=[
+            "Secure coding pattern: generate the secret with openssl rand or secrets.token_bytes(32), load it from the environment, check its length at startup, and call verify with algorithms set to the one you sign with.",
+            "Prefer short lived access tokens with a refresh token that can be revoked.",
+            "Related: security.identity covers token verification and unsigned tokens, and security.secure-random-tokens covers random generation.",
+        ],
+        anti_patterns=[
+            "A JWT secret of secret, changeme, or the app name committed in the repository.",
+            "The same signing secret in development and production.",
+        ],
+        verification=[
+            "A startup test that a short or placeholder secret stops the service, and a test that a token signed with another key or algorithm is rejected."
+        ],
+        evidence=[
+            "The secret length check, the algorithm setting, and the rejection tests. Never the secret."
+        ],
+        references=[
+            "RFC 8725 JSON Web Token Best Current Practices",
+            "OWASP Cheat Sheet: JSON Web Token for Java (key strength guidance)",
+            "CWE-521 Weak Password Requirements, CWE-326 Inadequate Encryption Strength",
+        ],
+    ),
+    Policy(
+        id="security.account-takeover",
+        family="security",
+        summary="Password reset, email change, phone change, session handling, and social login linking cannot be used to take over another person's account. Warning if not followed for production apps.",
+        applies_when="Apps with user accounts.",
+        application_types=["web", "api", "service", "frontend", "mcp"],
+        mandatory=[
+            "Warning if not followed for production apps: an account recovery or account change flow that skips the checks below fails the production readiness review.",
+            "Reset tokens are random, single use, short lived, bound to one account, and sent only to the address already on file. Build the reset link from a configured host, not the Host header.",
+            "Require the current password or a fresh second factor before changing the email, phone, password, or second factor. Notify the old address of every change.",
+            "Revoke other sessions and refresh tokens after a password reset or a credential change.",
+            "Link a social login to an existing account only when the provider has verified the email, and only after the person signs in to the existing account.",
+        ],
+        recommended=[
+            "Secure coding pattern: store only a hash of the reset token with an expiry and a used flag, compare it in constant time, and mark it used in the same transaction that sets the new password.",
+            "Related: security.account-enumeration, security.credential-stuffing, security.multi-factor-authentication, security.identity, and security.cache-poisoning cover parts of this flow.",
+        ],
+        anti_patterns=[
+            "A reset link that uses the request Host header, so an attacker can point it at their own domain.",
+            "Changing the account email with no password check and no notice to the old address.",
+            "Automatic account merge on an unverified provider email.",
+        ],
+        verification=[
+            "Tests that a reused or expired reset token fails, that an email change without reauthentication fails, and that old sessions stop working after a reset."
+        ],
+        evidence=["The recovery and change flows and the tests."],
+        references=[
+            "OWASP Cheat Sheet: Forgot Password",
+            "OWASP Top 10 2021 A07 Identification and Authentication Failures",
+            "CWE-640 Weak Password Recovery Mechanism for Forgotten Password",
+        ],
+    ),
+    Policy(
+        id="security.subdomain-takeover",
+        family="security",
+        summary="DNS records never point at a cloud resource the team no longer owns, so nobody else can claim a subdomain and serve content or read cookies on it. Warning if not followed for production apps.",
+        applies_when="Teams that manage DNS for a product domain and host on cloud platforms, CDNs, or SaaS.",
+        application_types=["web", "frontend", "api", "service", "infrastructure"],
+        mandatory=[
+            "Warning if not followed for production apps: a CNAME or other record that points at a deleted or unclaimed host fails the production readiness review.",
+            "Remove the DNS record before or at the same time as deleting the bucket, app, or site it points to.",
+            "Keep an inventory of every subdomain, its target, and its owner, and check it on a schedule for dangling targets.",
+            "Scope session cookies to the exact host where possible. Do not set a cookie on the parent domain when subdomains are hosted by third parties.",
+        ],
+        recommended=[
+            "Secure coding pattern: manage DNS as code next to the resources it points at, so deleting the resource deletes the record in the same change.",
+            "Verify domain ownership with the hosting provider where it offers a verification record.",
+        ],
+        anti_patterns=[
+            "A CNAME to an old Heroku, Vercel, GitHub Pages, or S3 target that returns a not found page.",
+            "A wildcard DNS record pointing at a shared platform.",
+        ],
+        verification=[
+            "A scheduled check that resolves each subdomain and flags targets that are unclaimed or return the provider's not found page."
+        ],
+        evidence=["The subdomain inventory and the latest check output."],
+        references=[
+            "OWASP Web Security Testing Guide: Test for Subdomain Takeover",
+            "CWE-284 Improper Access Control",
+        ],
+    ),
+    Policy(
+        id="security.source-map-exposure",
+        family="security",
+        summary="Production builds do not publish source maps to the public, so the original source, comments, and internal paths are not served to anyone who asks. Warning if not followed for production apps.",
+        applies_when="Web and frontend apps with a JavaScript or CSS build step.",
+        application_types=["web", "frontend"],
+        frameworks=["react"],
+        selector_mode="any",
+        mandatory=[
+            "Warning if not followed for production apps: a production host that serves .map files for application code fails the production readiness review.",
+            "Turn off public source maps in the production build, for example productionBrowserSourceMaps false in Next.js, or upload maps to the error tracker and delete them from the deploy folder.",
+            "Remove the sourceMappingURL comment from served files when maps are not public.",
+            "Never rely on minified code to hide secrets. Keep secrets out of client code whether or not maps are published.",
+        ],
+        recommended=[
+            "Secure coding pattern: generate hidden source maps, upload them to the error tracker in CI, then delete the .map files before the static upload.",
+            "Related: security.exposed-git-directory covers other files that leak source.",
+        ],
+        anti_patterns=[
+            "A deploy folder that contains main.js.map next to main.js.",
+            "An API key in client code that the team thought was hidden by minification.",
+        ],
+        verification=["A request for the .map file of a production bundle returns 404 or 403."],
+        evidence=["The build setting, the deploy folder listing, and the response code."],
+        references=[
+            "CWE-540 Inclusion of Sensitive Information in Source Code",
+            "OWASP Top 10 2021 A05 Security Misconfiguration",
+        ],
+    ),
+    Policy(
+        id="security.user-impersonation",
+        family="security",
+        summary="An admin or support login as user feature is limited to named staff, needs a reason, is time limited, is visible to the user, and cannot be used to do high risk actions as the user. Requested as user emulation abuse. Warning if not followed for production apps.",
+        applies_when="Apps with an admin, support, or developer feature that lets staff act as another user.",
+        application_types=["web", "api", "service", "frontend"],
+        mandatory=[
+            "Warning if not followed for production apps: an impersonation feature without the limits below fails the production readiness review.",
+            "Allow impersonation only for a named staff role checked on the server, and require a reason or a ticket id for each session.",
+            "Keep the staff identity in the session next to the impersonated user, end the session after a short time, and show a visible banner while it lasts.",
+            "Block password, email, second factor, payout, and payment changes while impersonating, and never allow impersonating another admin.",
+            "Write an audit record for start, every action, and end, with the staff id and the user id. Notify the user where the product allows.",
+        ],
+        recommended=[
+            "Secure coding pattern: issue a separate impersonation token that carries actor and subject claims, check the actor's role on every request, and deny listed actions when the actor differs from the subject.",
+            "Turn the feature off in builds and environments that do not need it, and never enable it through a query parameter or header alone.",
+            "Related: security.function-level-authorization covers admin routes, and security.audit-logging covers the audit record.",
+        ],
+        anti_patterns=[
+            "A debug header or query parameter such as ?as_user= that switches the session user.",
+            "Impersonation that leaves no trace of which staff member acted.",
+        ],
+        verification=[
+            "Tests that a non staff caller cannot start impersonation, that a blocked action fails while impersonating, and that the audit record names both identities."
+        ],
+        evidence=[
+            "The role check, the blocked action list, the session timeout, and an audit sample with personal data removed."
+        ],
+        references=[
+            "OWASP Top 10 2021 A01 Broken Access Control",
+            "CWE-269 Improper Privilege Management",
+            "RFC 8693 OAuth 2.0 Token Exchange (actor claim)",
+        ],
+    ),
+    Policy(
+        id="security.ssrf",
+        family="security",
+        summary="Server side requests to a URL from user input go only to allowed destinations, so a caller cannot reach internal services or cloud metadata. Warning if not followed for production apps.",
+        applies_when="Services that fetch a URL from input: webhooks, link previews, image import, PDF rendering, or agent browsing.",
+        application_types=["api", "service", "web", "mcp"],
+        mandatory=[
+            "Warning if not followed for production apps: fetching a caller supplied URL without the destination checks below fails the production readiness review.",
+            "Allow only http and https, and an allowlist of hosts where the feature permits one.",
+            "Resolve the host and reject loopback, private, link local (including 169.254.169.254 cloud metadata), and unique local addresses. Check again after every redirect, and connect to the address that was checked so DNS rebinding cannot swap it.",
+            "Cap redirects, response size, and time. Do not return raw response bodies or internal error text to the caller.",
+            "Turn on the cloud metadata protection the platform offers, such as IMDSv2 on AWS.",
+        ],
+        recommended=[
+            "Secure coding pattern: route outbound fetches through one helper or egress proxy that validates the scheme, resolves and checks the address, pins it for the connection, and refuses redirects to a blocked address.",
+            "Related: security.backend states the outbound allowlist rule, and security.redirect-allowlist covers open redirects that can chain into this.",
+        ],
+        anti_patterns=[
+            "requests.get(request.json['url']) with no destination check.",
+            "Checking the hostname string but not the resolved address.",
+        ],
+        verification=[
+            "Tests that URLs for 127.0.0.1, 169.254.169.254, a private range, a decimal encoded address, and a redirect to a private address are all refused without a connection."
+        ],
+        evidence=["The fetch helper and the refusal tests."],
+        references=[
+            "OWASP Cheat Sheet: Server Side Request Forgery Prevention",
+            "OWASP Top 10 2021 A10 Server Side Request Forgery",
+            "CWE-918 Server-Side Request Forgery (SSRF)",
+        ],
+    ),
+    Policy(
+        id="security.paywall-domain-bypass",
+        family="security",
+        summary="Paid content checks payment or entitlement on the server for every host, subdomain, and path that can serve it, so changing the domain does not skip the paywall. Warning if not followed for production apps.",
+        applies_when="Apps that sell access to content, courses, files, or features behind a paywall or subscription.",
+        application_types=["web", "frontend", "api", "service"],
+        mandatory=[
+            "Warning if not followed for production apps: paid content that loads without an entitlement check on another domain, subdomain, preview host, or alternate path fails the production readiness review.",
+            "Enforce the payment or entitlement check on the server, in shared middleware or the data layer, for every host and subdomain that can serve the content. Do not tie the check to one hostname.",
+            "Treat preview deployments, staging hosts, old domains, the raw platform domain, CDN origins, AMP or print views, and API routes as serving hosts. Protect them or redirect them to the canonical host before any content is returned.",
+            "Do not ship paid content in the page and hide it with client code or CSS. Send it only after the server check passes.",
+            "Serve paid files through short lived signed URLs created after the check, not public storage links.",
+        ],
+        recommended=[
+            "Secure coding pattern: one requireEntitlement(user, contentId) function called by every route and API that returns paid content, plus middleware that rejects or redirects any host not on the canonical list.",
+            "Protect preview and staging deployments with platform authentication.",
+            "Related: security.direct-view-access-control covers direct URL access, security.client-trusted-pricing covers payment amounts, and infrastructure.public-object-storage covers public file links.",
+        ],
+        anti_patterns=[
+            "A paywall check that runs only when the host equals the main domain.",
+            "A preview or old domain that serves the full paid article.",
+            "Paid text in the HTML hidden behind a blur or an overlay.",
+        ],
+        verification=[
+            "Request the paid content without an entitlement on each other host, subdomain, preview URL, and alternate path, and confirm every request is refused or redirected with no paid content in the body."
+        ],
+        evidence=[
+            "The host list, the entitlement check site, and the refusal test output per host."
+        ],
+        references=[
+            "OWASP Top 10 2021 A01 Broken Access Control",
+            "CWE-602 Client Side Enforcement of Server Side Security",
+            "CWE-425 Direct Request (Forced Browsing)",
         ],
     ),
 )
