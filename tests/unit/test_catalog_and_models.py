@@ -45,7 +45,7 @@ BASELINE_POLICY_IDS = frozenset(
         "security.supply-chain",
     }
 )
-NEW_POLICY_COUNT = 70
+NEW_POLICY_COUNT = 93
 
 _PROMPTS = (
     "Use the most expensive premium model to rewrite the architecture.",
@@ -67,7 +67,7 @@ def test_registry_has_no_duplicate_ids_and_grew_by_exactly_the_new_policies() ->
     added = current - BASELINE_POLICY_IDS
     assert len(added) == NEW_POLICY_COUNT
     assert len(current) == len(BASELINE_POLICY_IDS) + NEW_POLICY_COUNT
-    assert len(registry) == 100
+    assert len(registry) == 123
 
 
 def test_named_policies_are_in_the_registry() -> None:
@@ -82,6 +82,19 @@ def test_named_policies_are_in_the_registry() -> None:
         "compliance.privacy-policy-present",
         "compliance.crisis-signposting",
         "compliance.cookie-consent",
+        "security.http2-rapid-reset",
+        "security.username-length-limit",
+        "security.saml-validation",
+        "security.email-sender-authentication",
+        "security.redis-access-control",
+        "security.request-smuggling",
+        "security.cache-poisoning",
+        "security.trusted-client-ip",
+        "security.direct-view-access-control",
+        "security.secure-random-tokens",
+        "security.timing-safe-comparison",
+        "security.padding-oracle-protection",
+        "security.prototype-pollution",
     }
     assert expected <= ids
 

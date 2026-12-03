@@ -1,6 +1,6 @@
 # Policies
 
-Catalog version: `2026.11.3`. Contract version: `1.0`. The previous catalog is `2026.11.2`.
+Catalog version: `2026.12.1`. Contract version: `1.0`. The previous catalog is `2026.11.3`.
 
 `guardian_get_standards` returns the records whose selectors match the request. Empty selector lists mean "no constraint". `selector_mode` is `all` unless a record says `any`.
 
@@ -13,7 +13,7 @@ Summary detail returns id, summary, when it applies, and up to six mandatory rul
 | General | `general.quality`, `general.testing`, `general.api`, `general.model-cost-authorization` |
 | Security | `security.supply-chain`, `security.application`, `security.backend`, `security.identity`, `security.data`, `security.sensitive-data`, `security.infrastructure`, `security.mcp`, plus the resource, abuse, and gap records in `policies/security/controls.py` |
 | Backend | `backend.python`, `backend.fastapi`, `backend.typescript`, `backend.javascript`, plus the loop and exhaustion records in `policies/backend/stacks.py` |
-| Frontend | `frontend.react`, `frontend.ui`, `frontend.design-engineering` |
+| Frontend | `frontend.react`, `frontend.ui`, `frontend.design-engineering`, `frontend.visual-craft-and-antipatterns` |
 | Performance | `performance.backend`, `performance.api`, `performance.frontend`, `performance.homepage-post-pagination` |
 | Infrastructure | `infrastructure.docker`, `infrastructure.kubernetes`, `infrastructure.postgresql`, `infrastructure.autoscaling-cost-cap`, `infrastructure.public-object-storage`, `infrastructure.iam-least-privilege` |
 | Reliability | `reliability.operations`, `reliability.model-grounding` |

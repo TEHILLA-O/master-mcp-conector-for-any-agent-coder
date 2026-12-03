@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+Policy catalog `2026.12.1`. Contract `1.0` is unchanged. Thirteen security policies were appended to `policies/security/controls.py`. Existing policy text is unchanged.
+
+- HTTP/2 rapid reset, username length limits, SAML validation, email sender authentication, Redis access control, request smuggling, cache poisoning, trusted client IP, direct view access control, secure random tokens, timing safe comparison, padding oracle protection, and prototype pollution.
+- Rollback target for the catalog is `2026.11.3`.
+- Nine compliance policies were appended to `policies/compliance/consumer.py`, each marked as a warning if not followed for production apps: face recognition consent, voice AI recording notice, face scan notice, kids' data in AI, kids' voice retention, no AI lawyer claim, no false specialist claim, no training on user uploads, and no counterfeit cash or face scraping.
+- One UI policy, `frontend.visual-craft-and-antipatterns`, was appended to `policies/frontend/ui.py` with nine design rules and twenty visual anti patterns, each a warning if not followed for production apps.
+
 ## 1.3.0
 
 Policy catalog `2026.11.3`. Contract `1.0` is unchanged. The new tool and its models are additive. Existing policy text is unchanged.

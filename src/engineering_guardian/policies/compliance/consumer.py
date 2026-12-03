@@ -489,4 +489,197 @@ POLICIES: tuple[Policy, ...] = (
             "This is a disclosure check. It does not choose a transfer mechanism or state a penalty."
         ],
     ),
+    Policy(
+        id="compliance.face-recognition-consent",
+        family="compliance",
+        summary="A feature that identifies or verifies a person from their face asks for explicit consent first, offers a non biometric alternative, and limits how long face data is kept. Warning if not followed for production apps.",
+        applies_when="Apps that run face recognition, face matching, or face based identity checks.",
+        application_types=["web", "frontend", "api", "service"],
+        mandatory=[
+            "Warning if not followed for production apps: a face recognition feature without consent, an alternative, and a retention limit fails the production readiness review.",
+            "Detect any library, API, or model that matches a face to an identity or compares faces.",
+            "Ask for explicit, separate consent before capturing or processing a face, and say what it is used for and how long it is kept.",
+            "Offer a way to use the product without face recognition.",
+            "Store face templates encrypted, delete them on request, and do not send them to a model provider unless the privacy policy names that processor.",
+        ],
+        recommended=["Keep a record of consent with the time and the policy version shown."],
+        anti_patterns=["A face check switched on by default at signup with no alternative."],
+        verification=[
+            "A review that the consent screen appears before any face capture, and a test that declining still allows the alternative path."
+        ],
+        evidence=["The consent screen, the retention setting, and the test."],
+        references=[
+            "UK GDPR biometric data is special category data. This is an engineering check, not a legal conclusion."
+        ],
+    ),
+    Policy(
+        id="compliance.voice-ai-recording-notice",
+        family="compliance",
+        summary="A voice AI feature tells the person before it records or transcribes them, and says how recordings are stored and deleted. Warning if not followed for production apps.",
+        applies_when="Apps with voice assistants, call bots, voice notes, or speech to text.",
+        application_types=["web", "frontend", "api", "service"],
+        mandatory=[
+            "Warning if not followed for production apps: recording or transcribing a voice without a clear notice before capture fails the production readiness review.",
+            "Show or play a notice before recording starts, including when a call begins.",
+            "Make recording visible while it is on, and let the person stop it.",
+            "State in the privacy policy whether audio or transcripts are stored, for how long, and which processors receive them.",
+            "Delete audio and transcripts on request and on the stated retention schedule.",
+        ],
+        recommended=["Prefer keeping transcripts only when audio is not needed."],
+        anti_patterns=["A voice bot that starts recording on page load with no notice."],
+        verification=["A review that the notice is shown or played before the first recording."],
+        evidence=["The notice text and where it appears, and the retention setting."],
+        references=[
+            "Pairs with compliance.ai-interaction-disclosure, which covers telling a person they are talking to a model."
+        ],
+    ),
+    Policy(
+        id="compliance.face-scan-notice",
+        family="compliance",
+        summary="A face scan for liveness, filters, or measurement tells the person what is scanned, why, and whether the image leaves the device. Warning if not followed for production apps.",
+        applies_when="Apps that scan a face for liveness checks, filters, measurements, or profile photos.",
+        application_types=["web", "frontend", "api", "service"],
+        mandatory=[
+            "Warning if not followed for production apps: a face scan with no explanation of purpose and storage fails the production readiness review.",
+            "Explain before the scan what is captured, why, and whether it is processed on the device or sent to a server.",
+            "Do not reuse a face scan image for another purpose, such as training, without separate consent.",
+            "Delete scan images that are not needed after the check completes.",
+        ],
+        recommended=["Process the scan on the device when the feature allows it."],
+        anti_patterns=[
+            "A liveness scan that uploads the image with no notice and keeps it indefinitely."
+        ],
+        verification=[
+            "A review of the pre scan notice and of where the image is processed and stored."
+        ],
+        evidence=["The notice and the data flow for the scan."],
+        references=[
+            "Distinct from compliance.face-recognition-consent, which covers matching a face to an identity."
+        ],
+    ),
+    Policy(
+        id="compliance.kids-data-in-ai",
+        family="compliance",
+        summary="A child's data is not sent to an AI model, used for profiling, or kept longer than needed unless the required parental check and disclosure exist. Warning if not followed for production apps.",
+        applies_when="Apps children can use that send prompts, files, or profiles to an AI model.",
+        application_types=["web", "frontend", "api", "service"],
+        mandatory=[
+            "Warning if not followed for production apps: sending a child's data to an AI model without the required check and disclosure fails the production readiness review.",
+            "Detect whether users under the child threshold can reach an AI feature.",
+            "Do not send a child's content to a model, and do not build a profile of a child, unless the product has the required parental consent and says so in its privacy policy.",
+            "Turn off model training on a child's data.",
+        ],
+        recommended=[
+            "Use the age gate result from compliance.childrens-data to choose the AI path."
+        ],
+        anti_patterns=["A children's chat feature that logs prompts for model improvement."],
+        verification=[
+            "A test account under the threshold does not send data to a model training or profiling path."
+        ],
+        evidence=["The age gate configuration and the test."],
+        references=["Builds on compliance.childrens-data for the age gate itself."],
+    ),
+    Policy(
+        id="compliance.kids-voice-retention",
+        family="compliance",
+        summary="An AI product does not keep a child's voice recordings unless it has the required consent and a short, stated retention period. Warning if not followed for production apps.",
+        applies_when="Voice AI features that children can use.",
+        application_types=["web", "frontend", "api", "service"],
+        mandatory=[
+            "Warning if not followed for production apps: keeping a child's voice recordings without consent and a stated retention period fails the production readiness review.",
+            "Detect whether a voice feature is reachable by users under the child threshold.",
+            "Discard a child's audio after processing unless parental consent and a stated purpose allow keeping it.",
+            "Do not use a child's voice to train or improve a model, or to build a voice profile.",
+            "Let a parent request deletion and confirm the deletion covers storage and backups.",
+        ],
+        recommended=["Process voice on the device where possible."],
+        anti_patterns=["Storing every child's voice clip in a bucket for later analysis."],
+        verification=[
+            "A test that a child's audio is deleted after processing when no consent to keep it exists."
+        ],
+        evidence=["The retention setting and the deletion test."],
+        references=[
+            "Pairs with compliance.voice-ai-recording-notice and compliance.promised-deletion."
+        ],
+    ),
+    Policy(
+        id="compliance.no-ai-lawyer-claim",
+        family="compliance",
+        summary="An AI feature does not claim to be a lawyer or to give legal advice, and points to a qualified professional where legal questions arise. Warning if not followed for production apps.",
+        applies_when="AI assistants, chatbots, and generated content that touch legal topics.",
+        application_types=["web", "frontend", "api", "service"],
+        mandatory=[
+            "Warning if not followed for production apps: an AI that presents itself as a lawyer or says its output is legal advice fails the production readiness review.",
+            "Review system prompts, UI copy, and marketing for claims such as AI lawyer or legal advice.",
+            "Label legal information as general information, not advice, and suggest a qualified professional for the person's situation.",
+            "Do not let the assistant say it is a licensed lawyer or solicitor.",
+        ],
+        recommended=["Add a short disclaimer near legal answers in the interface."],
+        anti_patterns=[
+            "A chatbot named AI Lawyer that tells users its answer replaces a solicitor."
+        ],
+        verification=["A review of prompts and copy showing no lawyer or legal advice claim."],
+        evidence=["The prompt and copy excerpts checked."],
+        references=["Pairs with compliance.ai-interaction-disclosure."],
+    ),
+    Policy(
+        id="compliance.no-false-specialist-claim",
+        family="compliance",
+        summary="An AI feature does not claim to be a doctor, therapist, financial adviser, or other specialist when it is not qualified. Warning if not followed for production apps.",
+        applies_when="AI assistants and generated content that touch health, mental health, finance, tax, or other specialist topics.",
+        application_types=["web", "frontend", "api", "service"],
+        mandatory=[
+            "Warning if not followed for production apps: an AI that claims to be a qualified specialist it is not fails the production readiness review.",
+            "Review prompts, names, avatars, and copy for specialist claims such as doctor, therapist, or adviser.",
+            "Describe the assistant as an AI tool and say its output is not professional advice.",
+            "Signpost qualified help for urgent or serious cases.",
+        ],
+        recommended=["Keep assistant names neutral rather than professional titles."],
+        anti_patterns=["An assistant introduced as your personal doctor."],
+        verification=["A review of prompts and copy showing no false specialist claim."],
+        evidence=["The prompt and copy excerpts checked."],
+        references=["Pairs with compliance.crisis-signposting for urgent situations."],
+    ),
+    Policy(
+        id="compliance.no-training-on-user-uploads",
+        family="compliance",
+        summary="User uploads are not used to train or improve AI models unless the user has been told and has agreed. Warning if not followed for production apps.",
+        applies_when="Apps that accept uploads and use AI models.",
+        application_types=["web", "frontend", "api", "service"],
+        mandatory=[
+            "Warning if not followed for production apps: training on user uploads without telling the user and getting agreement fails the production readiness review.",
+            "Detect any pipeline that copies uploads into a training, fine tuning, or evaluation dataset.",
+            "Default to not training on user uploads. If training is offered, make it opt in and separate from the main service.",
+            "State in the privacy policy whether uploads are used for training and which provider's settings apply.",
+            "Let a user withdraw, and stop future training use of their uploads.",
+        ],
+        recommended=["Check the model provider's data use settings and record them."],
+        anti_patterns=["A default setting that adds every upload to a training set."],
+        verification=["A review of the training pipeline and the privacy policy statement."],
+        evidence=["The pipeline setting and the policy paragraph."],
+        references=["Pairs with compliance.ai-processing-disclosure."],
+    ),
+    Policy(
+        id="compliance.no-counterfeit-or-face-scraping",
+        family="compliance",
+        summary="A product does not generate or help make counterfeit money, and does not scrape faces from the web or from users without consent. Requested as fake cash and scraping faces. Warning if not followed for production apps.",
+        applies_when="Image generation features, data collection pipelines, and face datasets.",
+        application_types=["web", "frontend", "api", "service"],
+        mandatory=[
+            "Warning if not followed for production apps: a feature that produces counterfeit currency, or that scrapes faces without consent, fails the production readiness review.",
+            "Block prompts and outputs that ask for realistic copies of banknotes or coins.",
+            "Do not collect face images by scraping websites, social media, or user content without a lawful basis and consent.",
+            "Check third party face datasets for their source and licence before use.",
+        ],
+        recommended=["Log blocked requests by category, not by content."],
+        anti_patterns=[
+            "An image tool with no filter on currency prompts.",
+            "A face dataset built by scraping profile photos.",
+        ],
+        verification=[
+            "A test that a currency generation request is refused, and a record of the source of any face dataset."
+        ],
+        evidence=["The refusal test and the dataset source record."],
+        references=["This is an engineering check, not a legal conclusion."],
+    ),
 )

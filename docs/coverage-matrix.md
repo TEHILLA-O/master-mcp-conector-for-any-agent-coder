@@ -1,6 +1,6 @@
 # Coverage matrix
 
-Catalog `2026.11.3`. This maps each named framework item to the policy ids that carry the check. A policy is a record the coding agent applies. It is not a certification, a scan, or a legal conclusion.
+Catalog `2026.12.1`. This maps each named framework item to the policy ids that carry the check. A policy is a record the coding agent applies. It is not a certification, a scan, or a legal conclusion.
 
 ## OWASP Top 10 2021
 
@@ -104,6 +104,26 @@ Related weakness ids used by the loop batch, outside the Top 25 ranking: CWE-770
 | MCP tool poisoning and confused deputy | `security.mcp` |
 | MCP rug pull, token passthrough, and cross-server shadowing | `security.mcp-tool-integrity` |
 
+## Security checks added in catalog 2026.12.1
+
+| Check | Policy id |
+| --- | --- |
+| HTTP/2 rapid reset | `security.http2-rapid-reset` |
+| Username length limit (requested as 52 character username) | `security.username-length-limit` |
+| SAML bypass | `security.saml-validation` |
+| No auth email spoofing | `security.email-sender-authentication` |
+| Redis rejection or abuse | `security.redis-access-control` |
+| Request smuggling | `security.request-smuggling` |
+| Cache poisoning | `security.cache-poisoning` |
+| Spoofed IP header | `security.trusted-client-ip` |
+| View bypass through a direct URL | `security.direct-view-access-control` |
+| Weak random tokens (Math.random) | `security.secure-random-tokens` |
+| Timing attacks | `security.timing-safe-comparison` |
+| Padding oracle | `security.padding-oracle-protection` |
+| Prototype pollution | `security.prototype-pollution` |
+
+Already covered before this catalog: JWT algorithm confusion and unsigned JWTs by `security.identity`, GraphQL alias abuse by `security.graphql-query-limits`, and 2FA code replay by `security.multi-factor-authentication`.
+
 ## Resource loops considered
 
 | Pattern | Policy ids |
@@ -145,6 +165,15 @@ These are engineering checks for an app the agent builds or reviews. They do not
 | Storage bucket set to public | `infrastructure.public-object-storage` |
 | Fabricated testimonials or reviews | `compliance.authentic-testimonials` |
 | Cancellation takes more steps than signup | `compliance.cancel-parity` |
+| Face recognition without consent or alternative | `compliance.face-recognition-consent` |
+| Voice AI recording without notice | `compliance.voice-ai-recording-notice` |
+| Face scan without notice of purpose and storage | `compliance.face-scan-notice` |
+| Kids' data sent to AI | `compliance.kids-data-in-ai` |
+| Kids' voice kept by AI | `compliance.kids-voice-retention` |
+| AI claiming to be a lawyer | `compliance.no-ai-lawyer-claim` |
+| AI claiming to be a specialist it is not | `compliance.no-false-specialist-claim` |
+| Training on user uploads without agreement | `compliance.no-training-on-user-uploads` |
+| Counterfeit cash and face scraping | `compliance.no-counterfeit-or-face-scraping` |
 | Free trial charges without a reminder or a renewal disclosure | `compliance.trial-renewal-notice` |
 | Chatbot has no crisis response | `compliance.crisis-signposting` |
 | Cookie consent before non-essential trackers | `compliance.cookie-consent` |

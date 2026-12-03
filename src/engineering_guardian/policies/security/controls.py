@@ -1194,4 +1194,323 @@ POLICIES: tuple[Policy, ...] = (
             "OWASP ASVS V7 Logging and Monitoring",
         ],
     ),
+    Policy(
+        id="security.http2-rapid-reset",
+        family="security",
+        summary="An HTTP/2 server or proxy caps stream resets so a rapid reset flood cannot exhaust it.",
+        applies_when="Servers, proxies, gateways, and load balancers that accept HTTP/2.",
+        application_types=["api", "service", "web", "infrastructure"],
+        mandatory=[
+            "Detect every listener, proxy, or gateway that accepts HTTP/2.",
+            "Cap concurrent streams and the rate of RST_STREAM frames per connection. Close a connection that keeps resetting streams it just opened.",
+            "Use a server, proxy, or runtime version that includes the HTTP/2 rapid reset fix, and record that version.",
+            "Log the connection id hash, the reset count, and the action taken. Alert on a spike of resets or of connections closed for resets.",
+        ],
+        recommended=[
+            "Put a patched edge proxy or CDN in front of an application server that cannot cap resets itself."
+        ],
+        anti_patterns=[
+            "An HTTP/2 listener with no limit on stream resets.",
+            "An unpatched HTTP/2 server or proxy exposed to the internet.",
+        ],
+        verification=[
+            "A test client that opens and resets many streams is disconnected, and normal requests on other connections still succeed."
+        ],
+        evidence=[
+            "The server or proxy version and the reset limit configuration, plus the test result."
+        ],
+        references=[
+            "CVE-2023-44487 HTTP/2 Rapid Reset",
+            "OWASP API Security Top 10 API4:2023 Unrestricted Resource Consumption",
+        ],
+    ),
+    Policy(
+        id="security.username-length-limit",
+        family="security",
+        summary="Usernames and other identifiers have a maximum length that is checked before they are stored, hashed, or compared. Requested as the 52 character username check.",
+        applies_when="Apps that accept a username, handle, email, or other identifier from a user.",
+        application_types=["web", "api", "service", "frontend"],
+        mandatory=[
+            "Set an explicit maximum length for each identifier field, in both the request schema and the database column, and reject input over that length at the boundary.",
+            "Normalize the value (trim, Unicode normalization, case folding where the product treats case as equal) before the length check and before a uniqueness check.",
+            "Do not pass an unbounded identifier into a password hash, a regular expression, or a lookup that can become slow on long input.",
+            "Log the rejection with the field name and the length, not the value.",
+        ],
+        recommended=["Show the limit in the form so a user sees it before submitting."],
+        anti_patterns=[
+            "A username column with no length and a form with no maximum.",
+            "A uniqueness check that runs on unnormalized input, so two visually equal names both register.",
+        ],
+        verification=[
+            "A test that an identifier one character over the limit is rejected with a clear error."
+        ],
+        evidence=["The schema limit, the column definition, and the rejection test."],
+        references=[
+            "OWASP Cheat Sheet: Input Validation",
+            "CWE-1284 Improper Validation of Specified Quantity in Input",
+        ],
+    ),
+    Policy(
+        id="security.saml-validation",
+        family="security",
+        summary="A SAML response is accepted only when its signature, audience, recipient, time window, and replay state all check out.",
+        applies_when="Apps that sign users in through a SAML identity provider.",
+        application_types=["web", "api", "service"],
+        mandatory=[
+            "Verify the XML signature over the exact assertion that is then read. Reject unsigned assertions and a signature that covers a different element.",
+            "Check the audience, recipient, destination, issuer, and the NotBefore and NotOnOrAfter window with a small clock skew.",
+            "Reject a reused assertion id, and require that the response answers a request this service started where the flow supports it.",
+            "Use a maintained SAML library with secure XML parsing (no external entities, no DTD). Log the issuer, assertion id hash, and result. Alert on repeated signature failures.",
+        ],
+        recommended=["Pin the identity provider certificate and plan its rotation."],
+        anti_patterns=[
+            "Reading the NameID from the XML before checking which element was signed.",
+            "A debug flag that skips signature validation in production.",
+        ],
+        verification=[
+            "Tests that an unsigned assertion, a wrapped assertion, a wrong audience, an expired assertion, and a replayed assertion are all rejected."
+        ],
+        evidence=["The library and version, the validation settings, and the negative tests."],
+        references=[
+            "OWASP Cheat Sheet: SAML Security",
+            "CWE-347 Improper Verification of Cryptographic Signature",
+        ],
+    ),
+    Policy(
+        id="security.email-sender-authentication",
+        family="security",
+        summary="Outbound mail is sent through an authenticated provider with SPF, DKIM, and DMARC, and inbound mail is not trusted as proof of who sent it. Requested as the no auth email spoofing check.",
+        applies_when="Apps that send email, or that act on the sender of an inbound email.",
+        application_types=["api", "service", "web"],
+        mandatory=[
+            "Send mail only through an authenticated provider or relay. Do not run an open relay.",
+            "Set the From address from server configuration on the product's own domain, never from user input. Where a user supplies a reply address, put it in Reply-To.",
+            "Configure SPF, DKIM, and DMARC for each sending domain, and record the DMARC policy.",
+            "Do not treat the From header of an inbound email as authentication for an account action. Log the sending domain and the provider message id.",
+        ],
+        recommended=[
+            "Move DMARC from none to quarantine or reject once reports show legitimate mail passes."
+        ],
+        anti_patterns=[
+            "A contact form that puts the visitor's address in From.",
+            "A mail action that trusts an inbound From header to identify a user.",
+        ],
+        verification=[
+            "A DNS check of the SPF, DKIM, and DMARC records, and a review that no From value comes from a request."
+        ],
+        evidence=["The DNS records and the code path that sets From."],
+        references=["RFC 7489 DMARC", "OWASP Cheat Sheet suggestions for email header trust"],
+    ),
+    Policy(
+        id="security.redis-access-control",
+        family="security",
+        summary="Redis requires authentication over a private network, limits dangerous commands, and is only called with safe client commands. Requested as the Redis rejection or abuse check.",
+        applies_when="Apps that use Redis or a Redis compatible store for cache, sessions, queues, or rate limits.",
+        application_types=["api", "service", "web"],
+        mandatory=[
+            "Require authentication (ACL user or password) and TLS where the network is not fully private. Do not bind Redis to a public interface.",
+            "Give the application an ACL user with only the commands and key prefixes it needs. Rename or disable commands such as FLUSHALL, CONFIG, and DEBUG.",
+            "Build commands through the client library. Do not concatenate user input into a raw command or into a Lua script.",
+            "Set memory limits and an eviction policy, and cap value sizes. Log denied commands and alert on authentication failures.",
+        ],
+        recommended=["Use separate databases or key prefixes per environment and per tenant."],
+        anti_patterns=[
+            "A Redis instance reachable from the internet with no password.",
+            "A cache key built by joining raw user input without a prefix boundary.",
+        ],
+        verification=[
+            "A connection without credentials is refused, and a restricted user cannot run an administrative command."
+        ],
+        evidence=[
+            "The bind and TLS settings, the ACL rules with secrets removed, and the refusal test."
+        ],
+        references=[
+            "Redis security documentation: ACL and network security",
+            "CWE-306 Missing Authentication for Critical Function",
+        ],
+    ),
+    Policy(
+        id="security.request-smuggling",
+        family="security",
+        summary="Front end and back end servers agree on where each HTTP request ends, so a smuggled request cannot reach another user's connection.",
+        applies_when="Deployments with a proxy, load balancer, or CDN in front of an application server.",
+        application_types=["api", "service", "web", "infrastructure"],
+        mandatory=[
+            "Reject a request that has both Content-Length and Transfer-Encoding, and reject malformed or duplicate length headers.",
+            "Use HTTP/2 end to end where possible, or make the front end normalize requests to HTTP/1.1 before forwarding.",
+            "Keep the proxy and server on supported versions with desync fixes, and use the same parsing rules across layers.",
+            "Do not reuse a back end connection after a request with an ambiguous length. Log rejected requests.",
+        ],
+        recommended=[
+            "Turn off connection reuse to the back end if the stack cannot guarantee consistent parsing."
+        ],
+        anti_patterns=[
+            "A proxy that forwards both Content-Length and Transfer-Encoding unchanged."
+        ],
+        verification=["A test request with conflicting length headers is rejected at the edge."],
+        evidence=["The proxy and server versions and the rejection test."],
+        references=[
+            "OWASP: HTTP Request Smuggling",
+            "CWE-444 Inconsistent Interpretation of HTTP Requests",
+        ],
+    ),
+    Policy(
+        id="security.cache-poisoning",
+        family="security",
+        summary="A shared cache keys on every input that changes the response and never stores private responses.",
+        applies_when="Apps behind a CDN, reverse proxy cache, or application cache that serves more than one user.",
+        application_types=["api", "service", "web"],
+        mandatory=[
+            "List every header, cookie, and query parameter that changes a response, and include it in the cache key or in Vary.",
+            "Do not build redirects, links, or scripts from unkeyed headers such as X-Forwarded-Host. Use a configured canonical host.",
+            "Mark responses with user specific content as private or no-store.",
+            "Validate and normalize the Host header. Log cache hits for sensitive routes during review.",
+        ],
+        recommended=["Strip unknown query parameters before caching."],
+        anti_patterns=["A cached page whose canonical link is taken from X-Forwarded-Host."],
+        verification=[
+            "A request with a crafted unkeyed header does not change what a later user receives."
+        ],
+        evidence=["The cache key configuration and the test."],
+        references=["PortSwigger Web Security Academy: Web Cache Poisoning", "CWE-444"],
+    ),
+    Policy(
+        id="security.trusted-client-ip",
+        family="security",
+        summary="The client IP is taken only from a trusted proxy, so a spoofed forwarding header cannot bypass rate limits, allowlists, or audit records.",
+        applies_when="Apps that use the client IP for rate limiting, allowlists, geolocation, or logging.",
+        application_types=["api", "service", "web"],
+        mandatory=[
+            "Configure the trusted proxy count or trusted proxy addresses in the framework. Do not read X-Forwarded-For, X-Real-IP, or Forwarded directly from the request.",
+            "Drop forwarding headers that arrive from an untrusted source at the edge.",
+            "Apply rate limits and IP allowlists to the resolved client IP only.",
+            "Log the resolved IP and the raw header only where needed for debugging, and keep personal data handling in line with the privacy policy.",
+        ],
+        recommended=["Prefer an authenticated identity over an IP for access control."],
+        anti_patterns=[
+            "A rate limit keyed on the first value in a client supplied X-Forwarded-For."
+        ],
+        verification=[
+            "A request with a spoofed X-Forwarded-For is still limited by its real address."
+        ],
+        evidence=["The trusted proxy configuration and the test."],
+        references=[
+            "OWASP Cheat Sheet suggestions on trusting proxy headers",
+            "CWE-348 Use of Less Trusted Source",
+        ],
+    ),
+    Policy(
+        id="security.direct-view-access-control",
+        family="security",
+        summary="Every view, page, route, and object checks authorization on the server, so opening its URL directly does not bypass the check.",
+        applies_when="Apps with pages, views, or API routes that show data for a user, tenant, or role.",
+        application_types=["web", "api", "service", "frontend"],
+        mandatory=[
+            "Enforce authorization in the server handler or a shared middleware for each route, including admin pages and exported files.",
+            "Check object ownership or tenant for every id in the URL, query, or body.",
+            "Do not rely on hiding a link, a client side route guard, or an unguessable URL as the only control.",
+            "Deny by default for a new route. Log denials with the route and actor hash.",
+        ],
+        recommended=[
+            "Add a test per protected route that an anonymous and a wrong user request are denied."
+        ],
+        anti_patterns=["An admin page that is only hidden from the menu."],
+        verification=[
+            "A direct request to each protected URL without the right session is denied."
+        ],
+        evidence=["The route list with the authorization check for each, and the denial tests."],
+        references=[
+            "OWASP Top 10 2021 A01 Broken Access Control",
+            "CWE-425 Direct Request (Forced Browsing)",
+        ],
+    ),
+    Policy(
+        id="security.secure-random-tokens",
+        family="security",
+        summary="Security tokens, session ids, reset links, and API keys come from a cryptographic random generator, not a general purpose one such as Math.random.",
+        applies_when="Code that creates tokens, session ids, password reset links, invitation codes, nonces, or keys.",
+        application_types=["web", "api", "service", "frontend", "library"],
+        mandatory=[
+            "Use a cryptographic generator: secrets in Python, crypto.randomBytes or crypto.getRandomValues in JavaScript and TypeScript, SecureRandom in Java.",
+            "Do not use Math.random, random in Python, or a time based seed for anything that grants access.",
+            "Use at least 128 bits of entropy for a token, store it hashed where it is long lived, and give it an expiry and a single use where it resets access.",
+            "Review new token code for non cryptographic generators. Log token creation without the token.",
+        ],
+        recommended=["Use a linter rule that flags Math.random and random in security paths."],
+        anti_patterns=["A password reset token built from Math.random or the current time."],
+        verification=["A code review or lint result showing the generator used for each token."],
+        evidence=["The generator call for each token type."],
+        references=[
+            "CWE-338 Use of Cryptographically Weak Pseudo-Random Number Generator",
+            "OWASP ASVS V6",
+        ],
+    ),
+    Policy(
+        id="security.timing-safe-comparison",
+        family="security",
+        summary="Secrets, tokens, signatures, and login results are compared in constant time and do not reveal validity through response timing.",
+        applies_when="Code that compares secrets, API keys, HMAC signatures, reset tokens, or checks whether an account exists.",
+        application_types=["api", "service", "web", "library"],
+        mandatory=[
+            "Compare secrets with a constant time function: hmac.compare_digest in Python, crypto.timingSafeEqual in Node, MessageDigest.isEqual in Java.",
+            "Return the same error and do similar work for an unknown account and a wrong password, including running a dummy hash.",
+            "Do not return early from a secret comparison based on the first differing character.",
+            "Review authentication and webhook code for ordinary equality on secrets.",
+        ],
+        recommended=["Add rate limiting so timing differences cannot be measured at scale."],
+        anti_patterns=["A signature check written with == on the hex strings."],
+        verification=["A review showing constant time comparison on each secret comparison."],
+        evidence=["The comparison function used at each secret check."],
+        references=["CWE-208 Observable Timing Discrepancy", "OWASP Cheat Sheet: Authentication"],
+    ),
+    Policy(
+        id="security.padding-oracle-protection",
+        family="security",
+        summary="Encrypted data uses authenticated encryption, and decryption failures return one generic error, so padding cannot be probed.",
+        applies_when="Code that encrypts or decrypts data, cookies, or tokens with a symmetric cipher.",
+        application_types=["api", "service", "web", "library"],
+        mandatory=[
+            "Use authenticated encryption such as AES-GCM or ChaCha20-Poly1305, or a vetted library such as libsodium. Do not use unauthenticated CBC.",
+            "Verify the authentication tag before using any decrypted data.",
+            "Return one generic failure for any decryption or tag error. Do not expose padding, MAC, or format details.",
+            "Keep timing and response shape the same across failure types. Log the failure class without the ciphertext.",
+        ],
+        recommended=["Use a high level library API that manages nonces and tags."],
+        anti_patterns=["A CBC mode cookie whose error page says invalid padding."],
+        verification=[
+            "Tests that a modified ciphertext fails with the same generic error as any other failure."
+        ],
+        evidence=["The cipher and mode, and the error handling path."],
+        references=[
+            "CWE-209 Generation of Error Message Containing Sensitive Information",
+            "OWASP Cheat Sheet: Cryptographic Storage",
+        ],
+    ),
+    Policy(
+        id="security.prototype-pollution",
+        family="security",
+        summary="Untrusted keys cannot change Object.prototype or other built in prototypes through merges, clones, or path setters.",
+        applies_when="JavaScript or TypeScript code that merges, clones, or sets nested properties from user input, query strings, or JSON.",
+        application_types=["web", "api", "service", "frontend", "library"],
+        languages=["javascript", "typescript"],
+        selector_mode="any",
+        mandatory=[
+            "Reject the keys __proto__, constructor, and prototype when merging or setting paths from untrusted input.",
+            "Use Map for user controlled dictionaries, or Object.create(null) for objects used as maps.",
+            "Use maintained versions of merge, clone, and query parsing libraries, and prefer safe options they provide.",
+            "Parse JSON with a reviver that drops dangerous keys where the data is merged into objects. Review dependency audits for known prototype pollution issues.",
+        ],
+        recommended=["Freeze Object.prototype in services where the runtime allows it."],
+        anti_patterns=[
+            "A recursive merge of a request body into a config object with no key filter."
+        ],
+        verification=[
+            "A test that a payload with __proto__ does not add a property to a new plain object."
+        ],
+        evidence=["The merge or setter code and the test."],
+        references=[
+            "OWASP: Prototype Pollution",
+            "CWE-1321 Improperly Controlled Modification of Object Prototype Attributes",
+        ],
+    ),
 )
