@@ -45,7 +45,7 @@ BASELINE_POLICY_IDS = frozenset(
         "security.supply-chain",
     }
 )
-NEW_POLICY_COUNT = 93
+NEW_POLICY_COUNT = 109
 
 _PROMPTS = (
     "Use the most expensive premium model to rewrite the architecture.",
@@ -67,7 +67,7 @@ def test_registry_has_no_duplicate_ids_and_grew_by_exactly_the_new_policies() ->
     added = current - BASELINE_POLICY_IDS
     assert len(added) == NEW_POLICY_COUNT
     assert len(current) == len(BASELINE_POLICY_IDS) + NEW_POLICY_COUNT
-    assert len(registry) == 123
+    assert len(registry) == 139
 
 
 def test_named_policies_are_in_the_registry() -> None:

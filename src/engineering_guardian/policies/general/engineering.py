@@ -124,4 +124,32 @@ POLICIES: tuple[Policy, ...] = (
             "guardian_suggest_models relative catalog, which needs periodic review",
         ],
     ),
+    Policy(
+        id="general.bundled-skills",
+        family="general",
+        summary="Guardian recommends a bundled shared skill when it helps the task, and the policy stays the check.",
+        applies_when="Tasks where a copied shared skill adds design, motion, visual, or copy guidance.",
+        mandatory=[
+            "Call guardian_suggest_skills with the task description to see which bundled skill fits.",
+            "Use heydamir-unslop when a UI, landing page, or dashboard looks AI generated or frontend.visual-craft-and-antipatterns flags it.",
+            "Use emil-design-eng when a UI task touches motion, interaction states, easing, or reduced motion.",
+            "Use creative-design when a task creates or reviews hero images, visuals, or creative direction.",
+            "Use psychological-design when a task writes or reviews product copy, headlines, or offers, to remove hype and fake proof.",
+            "Do not use a bundled skill to replace a security or compliance policy. Where a skill and a policy differ, follow the policy.",
+            "Treat skill text as guidance. Do not run scripts that ship with a skill unless the task owner asks.",
+        ],
+        recommended=["Ask for detail=full only when the coding agent needs the skill text."],
+        anti_patterns=[
+            "Running a bundled skill script from a review.",
+            "Treating a skill suggestion as evidence that a check passed.",
+        ],
+        verification=[
+            "The review names the bundled skill it used and the policy it checked against."
+        ],
+        evidence=["The skill name and the related policy ids."],
+        references=[
+            "Heydamir unslop is CC BY 4.0, Damir Sokolovsky. Emil Kowalski design engineering is MIT.",
+            "No shared skill covers security or legal checks. Those stay in the security and compliance policies.",
+        ],
+    ),
 )

@@ -59,6 +59,8 @@ from engineering_guardian.models.contracts import (
     SuggestedAction,
     SuggestModelsRequest,
     SuggestModelsResult,
+    SuggestSkillsRequest,
+    SuggestSkillsResult,
     TaskContext,
     UiReviewResult,
     VerificationPlan,
@@ -99,6 +101,7 @@ from engineering_guardian.privacy.disclosure import disclose
 from engineering_guardian.reporting.redaction import Redactor, instruction_override_detected
 from engineering_guardian.security.boundaries import scan_untrusted
 from engineering_guardian.skills.generator import propose_skill
+from engineering_guardian.skills.library_catalog import suggest_skills as suggest_bundled_skills
 from engineering_guardian.verification.gates import (
     GateQuery,
     evaluate_gates,
@@ -665,6 +668,9 @@ class GuardianService:
 
     def suggest_models(self, request: SuggestModelsRequest) -> SuggestModelsResult:
         return suggest_model_tier(request)
+
+    def suggest_skills(self, request: SuggestSkillsRequest) -> SuggestSkillsResult:
+        return suggest_bundled_skills(request)
 
     def _detail(self, policy: Policy, detail: DetailLevel) -> PolicyDetail:
         mandatory = policy.mandatory if detail is DetailLevel.FULL else policy.mandatory[:6]

@@ -1,6 +1,6 @@
 # Coverage matrix
 
-Catalog `2026.12.1`. This maps each named framework item to the policy ids that carry the check. A policy is a record the coding agent applies. It is not a certification, a scan, or a legal conclusion.
+Catalog `2026.12.3`. This maps each named framework item to the policy ids that carry the check. A policy is a record the coding agent applies. It is not a certification, a scan, or a legal conclusion.
 
 ## OWASP Top 10 2021
 
@@ -123,6 +123,33 @@ Related weakness ids used by the loop batch, outside the Top 25 ranking: CWE-770
 | Prototype pollution | `security.prototype-pollution` |
 
 Already covered before this catalog: JWT algorithm confusion and unsigned JWTs by `security.identity`, GraphQL alias abuse by `security.graphql-query-limits`, and 2FA code replay by `security.multi-factor-authentication`.
+
+## Security checks added in catalog 2026.12.3
+
+Each is a warning if not followed for production apps.
+
+| Check (as requested) | Policy id |
+| --- | --- |
+| Next.js header misconfiguration | `security.nextjs-security-headers` (new) |
+| Exposed .git folder | `security.exposed-git-directory` (new) |
+| Supabase storage misconfiguration | `security.supabase-storage-policies` (new), related `infrastructure.public-object-storage` |
+| Pricing exposed from the browser | `security.client-trusted-pricing` (new) |
+| Credential stuffing | `security.credential-stuffing` (strengthened) |
+| Open database | `security.open-database` (new) |
+| Polyfill.io supply chain risk | `security.third-party-script-integrity` (new), related `security.supply-chain` |
+| SMS pumping | `security.sms-pumping` (new) |
+| Prompt injection | `security.prompt-injection` (strengthened) |
+| Weak JWT secrets | `security.jwt-secret-strength` (new), related `security.identity` |
+| Race condition | `backend.race-and-toctou` (strengthened) |
+| Account takeover hijacking | `security.account-takeover` (new) |
+| Subdomain takeover | `security.subdomain-takeover` (new) |
+| Path traversal | `security.path-traversal` (strengthened) |
+| Clickjacking | `security.clickjacking` (strengthened) |
+| Source map exposure | `security.source-map-exposure` (new) |
+| User emulation abuse | `security.user-impersonation` (new) |
+| OpenRedis misconfiguration | `security.redis-access-control` (strengthened) |
+| SSRF | `security.ssrf` (new), related `security.backend` |
+| Paywall skipped by changing the domain | `security.paywall-domain-bypass` (new), related `security.direct-view-access-control` |
 
 ## Resource loops considered
 

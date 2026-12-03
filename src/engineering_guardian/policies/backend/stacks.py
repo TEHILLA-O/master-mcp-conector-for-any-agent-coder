@@ -383,17 +383,20 @@ POLICIES: tuple[Policy, ...] = (
     Policy(
         id="backend.race-and-toctou",
         family="backend",
-        summary="A check and the action that depends on it happen as one authorized step.",
+        summary="A check and the action that depends on it happen as one authorized step. Warning if not followed for production apps.",
         applies_when="Services that check a balance, a quota, a file, or a role and then act.",
         application_types=["api", "service", "web"],
         mandatory=[
+            "Warning if not followed for production apps: a check and a dependent write that are not one atomic step on balances, stock, coupons, or quotas fails the production readiness review.",
             "Detect a read of a quota, a balance, an object owner, or a file, followed by a later write that assumes the read is still true.",
             "Make the check and the mutation one transaction, one compare-and-swap, or one lock with a defined owner.",
             "On conflict, abort and retry a bounded number of times or return a conflict to the caller. Do not apply the write after the predicate has changed.",
             "Log the conflict and the retry count. Alert when conflicts dominate a route.",
         ],
         recommended=[
-            "Use a unique constraint for an idempotency key so two requests cannot both insert the win."
+            "Use a unique constraint for an idempotency key so two requests cannot both insert the win.",
+            "Secure coding pattern: UPDATE accounts SET balance = balance - :amount WHERE id = :id AND balance >= :amount, then check the affected row count. Or use SELECT ... FOR UPDATE inside a transaction.",
+            "Related: security.client-trusted-pricing covers server side prices, and security.sensitive-business-flow covers automated abuse of purchase flows.",
         ],
         anti_patterns=[
             "if balance > price: charge(), with no transaction.",

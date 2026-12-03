@@ -58,6 +58,8 @@ from engineering_guardian.models.contracts import (
     StartTaskResult,
     SuggestModelsRequest,
     SuggestModelsResult,
+    SuggestSkillsRequest,
+    SuggestSkillsResult,
     TaskContext,
     UiReviewResult,
     VerificationPlan,
@@ -383,3 +385,15 @@ def _register_tools(
         """
 
         return await run("guardian_suggest_models", service.suggest_models, request)
+
+    @server.tool()
+    async def guardian_suggest_skills(request: SuggestSkillsRequest) -> SuggestSkillsResult:
+        """Suggest bundled shared skills for a task, with when to use each one.
+
+        The library holds copies of Heydamir's unslop skill, Emil Kowalski's
+        design engineering skill, creative design, and psychological design. Pass
+        skill_name to pick one, and detail=full to receive the skill text. Guardian
+        does not run a skill. A skill never overrides a policy.
+        """
+
+        return await run("guardian_suggest_skills", service.suggest_skills, request)

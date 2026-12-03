@@ -418,3 +418,31 @@ class SuggestModelsResult(ResponseMeta):
     caller_note: str
     policy: PolicyReference
     limitations: list[str]
+
+
+class SuggestSkillsRequest(APIModel):
+    """Ask which bundled shared skills fit a task. Guardian does not run them."""
+
+    task_description: str = Field(min_length=1, max_length=_TEXT)
+    category: str = Field(default="", max_length=100)
+    skill_name: str = Field(default="", max_length=100)
+    detail: DetailLevel = DetailLevel.SUMMARY
+
+
+class BundledSkill(APIModel):
+    name: str
+    title: str
+    area: str
+    invoke_when: str
+    related_policies: list[str]
+    license: str
+    source: str
+    files: list[str]
+    content: str | None = None
+
+
+class SuggestSkillsResult(ResponseMeta):
+    skills: list[BundledSkill]
+    available: list[str]
+    not_copied: list[str]
+    limitations: list[str]
