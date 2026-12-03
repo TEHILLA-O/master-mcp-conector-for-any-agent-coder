@@ -8,6 +8,7 @@ Policy catalog `2026.12.1`. Contract `1.0` is unchanged. Thirteen security polic
 - Rollback target for the catalog is `2026.11.3`.
 - Nine compliance policies were appended to `policies/compliance/consumer.py`, each marked as a warning if not followed for production apps: face recognition consent, voice AI recording notice, face scan notice, kids' data in AI, kids' voice retention, no AI lawyer claim, no false specialist claim, no training on user uploads, and no counterfeit cash or face scraping.
 - One UI policy, `frontend.visual-craft-and-antipatterns`, was appended to `policies/frontend/ui.py` with nine design rules and twenty visual anti patterns, each a warning if not followed for production apps.
+- Catalog `2026.12.2` adds `general.bundled-skills` and a new tool, `guardian_suggest_skills`, which recommends bundled copies of four shared skills (Heydamir unslop, Emil Kowalski design engineering, creative design, psychological design) stored under `src/engineering_guardian/skills/library/`. Guardian returns skill text and does not run skills.
 
 ## 1.3.0
 
