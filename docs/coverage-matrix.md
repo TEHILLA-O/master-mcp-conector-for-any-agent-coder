@@ -1,6 +1,6 @@
 # Coverage matrix
 
-Catalog `2026.12.4`. This maps each named framework item to the policy ids that carry the check. A policy is a record the coding agent applies. It is not a certification, a scan, or a legal conclusion.
+Catalog `2026.12.5`. This maps each named framework item to the policy ids that carry the check. A policy is a record the coding agent applies. It is not a certification, a scan, or a legal conclusion.
 
 ## OWASP Top 10 2021
 
@@ -228,3 +228,16 @@ Source: Instagram reel by Omer | AI & Startups (@omerkhaaan), 14 December 2026, 
 | Row level security on every table | `security.open-database` (strengthened), related `security.supabase-storage-policies` |
 | Consent before texting | `compliance.text-message-consent` (new), related `compliance.unticked-consent` and `security.sms-pumping` |
 | No self triggering functions | `backend.circular-trigger-protection` (strengthened) |
+
+## Pre launch checks added in catalog 2026.12.5 (reel DgfuEejyaTn)
+
+Source: Instagram reel by Bloopy and AI (@bloopyai), 3 December 2026, https://www.instagram.com/reel/DgfuEejyaTn/.
+
+| Check from the reel | Policy id |
+| --- | --- |
+| Google Fonts: host font files yourself | `compliance.self-hosted-fonts` (new) |
+| Analytics: do not record what people type | `compliance.session-recording-input-masking` (new) |
+| Signup forms: ask for age | `compliance.childrens-data` (strengthened) |
+| Profile pictures: copyright reports and agent for user uploads | `compliance.user-upload-copyright-agent` (new) |
+| Stripe checkout: renewal stated next to the buy button | `compliance.price-transparency` (strengthened), related `compliance.trial-renewal-notice` |
+| Launch emails: unsubscribe and a real address | `compliance.marketing-unsubscribe` (strengthened) |

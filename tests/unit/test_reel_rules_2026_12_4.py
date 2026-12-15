@@ -11,8 +11,8 @@ def _by_id() -> dict:
 
 
 def test_catalog_version_and_count() -> None:
-    assert POLICY_VERSION == "2026.12.4"
-    assert len(PolicyRegistry.load()) == 141
+    assert POLICY_VERSION == "2026.12.5"
+    assert len(PolicyRegistry.load()) == 144
 
 
 def test_new_records_cite_the_reel() -> None:

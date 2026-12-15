@@ -1,6 +1,6 @@
 # Policies
 
-Catalog version: `2026.12.4`. Contract version: `1.0`. The previous catalog is `2026.12.3`.
+Catalog version: `2026.12.5`. Contract version: `1.0`. The previous catalog is `2026.12.4`.
 
 `guardian_get_standards` returns the records whose selectors match the request. Empty selector lists mean "no constraint". `selector_mode` is `all` unless a record says `any`.
 
@@ -30,6 +30,8 @@ Summary detail returns id, summary, when it applies, and up to six mandatory rul
 Catalog `2026.12.3` adds fourteen security records and one UI record. Every new security record, and the six it strengthens, ends its summary with "Warning if not followed for production apps", opens its mandatory list with that phrase, and has a recommended line that starts with "Secure coding pattern:". Overlapping records name each other in a "Related:" line instead of being merged. `frontend.ui-support-patterns` lists twenty recommended UX patterns. They are best practice, not failing checks.
 
 Catalog `2026.12.4` adds the launch cost and launch safety rules from an Instagram reel by Omer | AI & Startups (@omerkhaaan), 14 December 2026, https://www.instagram.com/reel/Dg75BdYoAUQ/. Two records are new: `infrastructure.spend-caps-and-rate-limits` (spend caps and rate limits, because a budget alert does not stop spend) and `compliance.text-message-consent` (consent before texting). Three existing records are strengthened in place, with their original rules kept: `security.open-database` (row level security on every table a client can query), `frontend.ui` (alt text on every image, alongside the existing keyboard rule), and `backend.circular-trigger-protection` (no self triggering functions). Each cites the reel in its references. The reel's figures and claims are the creator's and are not verified here.
+
+Catalog `2026.12.5` adds the pre launch checks from an Instagram reel by Bloopy and AI (@bloopyai), 3 December 2026, https://www.instagram.com/reel/DgfuEejyaTn/. Three records are new: `compliance.self-hosted-fonts` (host fonts yourself), `compliance.session-recording-input-masking` (analytics must not record what people type), and `compliance.user-upload-copyright-agent` (copyright reports and a designated agent for user uploads). Three existing records are strengthened in place, with their original rules kept: `compliance.childrens-data` (ask for age on signup), `compliance.price-transparency` (say it renews, and how often, next to the buy button), and `compliance.marketing-unsubscribe` (unsubscribe and a real postal address in launch and waitlist emails). Each cites the reel in its references. The reel's figures and claims are the creator's and are not verified here.
 
 Unknown languages or frameworks produce a note and the general records. They do not silently inherit a stack policy.
 
