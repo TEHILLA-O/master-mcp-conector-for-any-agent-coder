@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+Policy catalog `2026.12.6`, 146 policies (was 144). Contract `1.0` is unchanged. No policy id was removed.
+
+- Two new records from an Instagram reel by Ryan Naghibzadeh - App Marketing & Growth (@ryannaghib), 24 November 2026, https://www.instagram.com/reel/DgHE7O6Omft/, titled What a hacker tries next on your vibe coded app, Part 2: `security.refund-revokes-entitlement` in `policies/compliance/consumer.py` (a refund or revoked purchase removes the paid access, including app store refunds) and `compliance.upload-location-metadata` in the same file (strip GPS and device metadata from uploaded photos before others can see them).
+- Ten existing records strengthened in place from the same reel, with their original rules kept: `security.account-enumeration` (one generic login error), `security.direct-view-access-control` (listing routes such as /api/users need permission), `security.client-trusted-pricing` (paid status stays on the server), `security.account-takeover` (reset link only to the email on file, and other sessions end after a password change), `security.vector-store-isolation` (the app's AI only answers from the caller's own data), `compliance.promised-deletion` (deleted messages are not returned by the API), `security.email-sender-authentication` (SPF and DMARC published and passing), `security.source-map-exposure` (original source not loadable in the browser), `general.api` (no debug error pages that show database credentials), and `infrastructure.public-object-storage` (user upload buckets are private with no unchecked download all).
+- Each new or strengthened record cites the reel in its references. The reel's figures and claims are the creator's and are not verified here.
+- Tests for the new and strengthened records are in `tests/unit/test_reel_rules_DgHE7O6Omft.py`.
+
 Policy catalog `2026.12.4`, 141 policies (was 139). Contract `1.0` is unchanged. No policy id was removed.
 
 - Two new records from an Instagram reel by Omer | AI & Startups (@omerkhaaan), 14 December 2026, https://www.instagram.com/reel/Dg75BdYoAUQ/: `infrastructure.spend-caps-and-rate-limits` in `policies/infrastructure/platforms.py` (a hard spend cap and rate limits on billable meters, including static sites and free plans, because a budget alert does not stop spend) and `compliance.text-message-consent` in `policies/compliance/consumer.py` (consent before texting, recorded and checked before a send).

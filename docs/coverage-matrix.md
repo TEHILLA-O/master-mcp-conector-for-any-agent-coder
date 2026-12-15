@@ -1,6 +1,6 @@
 # Coverage matrix
 
-Catalog `2026.12.5`. This maps each named framework item to the policy ids that carry the check. A policy is a record the coding agent applies. It is not a certification, a scan, or a legal conclusion.
+Catalog `2026.12.6`. This maps each named framework item to the policy ids that carry the check. A policy is a record the coding agent applies. It is not a certification, a scan, or a legal conclusion.
 
 ## OWASP Top 10 2021
 
@@ -241,3 +241,23 @@ Source: Instagram reel by Bloopy and AI (@bloopyai), 3 December 2026, https://ww
 | Profile pictures: copyright reports and agent for user uploads | `compliance.user-upload-copyright-agent` (new) |
 | Stripe checkout: renewal stated next to the buy button | `compliance.price-transparency` (strengthened), related `compliance.trial-renewal-notice` |
 | Launch emails: unsubscribe and a real address | `compliance.marketing-unsubscribe` (strengthened) |
+
+## Vulnerability checks added in catalog 2026.12.6 (reel DgHE7O6Omft)
+
+Source: Instagram reel by Ryan Naghibzadeh - App Marketing & Growth (@ryannaghib), 24 November 2026, https://www.instagram.com/reel/DgHE7O6Omft/. The on screen list is titled What a hacker tries next on your vibe coded app, Part 2.
+
+| Check from the reel | Policy id |
+| --- | --- |
+| 1. Random email at login: one generic login error | `security.account-enumeration` (strengthened) |
+| 2. Type /api/users: listing routes need permission | `security.direct-view-access-control` (strengthened), related `security.function-level-authorization` |
+| 3. Flip premium to true: paid status stays on the server | `security.client-trusted-pricing` (strengthened), related `security.mass-assignment` |
+| 4. Refund, keep premium: a refund removes paid access | `security.refund-revokes-entitlement` (new), related `security.webhook-signatures` |
+| 5. Reset link to my email: reset only to the email on file | `security.account-takeover` (strengthened) |
+| 6. Stay logged in: other sessions end after a password change | `security.account-takeover` (strengthened), related `security.identity` |
+| 7. Ask your AI for uploads: the AI only answers from the caller's own data | `security.vector-store-isolation` (strengthened) |
+| 8. Read deleted messages: deleted content is not returned by the API | `compliance.promised-deletion` (strengthened) |
+| 9. Home address in photos: strip location metadata from uploads | `compliance.upload-location-metadata` (new) |
+| 10. Fake emails from you: SPF and DMARC published and passing | `security.email-sender-authentication` (strengthened) |
+| 11. Copy your whole code: no original source in the browser | `security.source-map-exposure` (strengthened), related `security.exposed-git-directory` |
+| 12. Database password in error: no debug error pages with credentials | `general.api` (strengthened), related `security.api-inventory` |
+| 13. Download every photo: user upload buckets are private | `infrastructure.public-object-storage` (strengthened), related `security.supabase-storage-policies` |

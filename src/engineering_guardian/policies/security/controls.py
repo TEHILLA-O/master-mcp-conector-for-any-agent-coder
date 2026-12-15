@@ -897,15 +897,20 @@ POLICIES: tuple[Policy, ...] = (
             "Filter by tenant and by the caller's authorization before or inside the query. Do not rely on the model to ignore a forbidden chunk.",
             "Drop a hit the caller cannot read. Cap the number of chunks returned.",
             "Log the collection, the caller hash, and the filter. Alert when a query arrives with no tenant filter.",
+            "An AI assistant in the app answers only from data the signed in user may read. A question such as what other users uploaded returns nothing about other users' files, names, or content.",
         ],
         recommended=["Separate high-sensitivity collections from the general index."],
         anti_patterns=[
             "One global index and a prompt that says not to reveal other users.",
             "A retrieval tool with no authorization argument.",
+            "Asking the app's AI what other users uploaded returns another user's file name.",
         ],
         verification=["A test with two tenants in the index returns only the caller's chunks."],
         evidence=["The filter, the test, and a log sample that shows the tenant predicate."],
-        references=["OWASP LLM Top 10 2025, Vector and Embedding Weaknesses"],
+        references=[
+            "OWASP LLM Top 10 2025, Vector and Embedding Weaknesses",
+            "Strengthened with the AI assistant data isolation rule from: Source: Instagram reel by Ryan Naghibzadeh - App Marketing & Growth (@ryannaghib), 24 November 2026, https://www.instagram.com/reel/DgHE7O6Omft/. The reel, titled What a hacker tries next on your vibe coded app, Part 2, lists thirteen checks: random email at login, type /api/users, flip premium to true, refund and keep premium, reset link to my email, stay logged in, ask your AI for uploads, read deleted messages, home address in photos, fake emails from you, copy your whole code, database password in error, and download every photo. Figures and claims in the reel are the creator's and are not verified here.",
+        ],
     ),
     Policy(
         id="security.dangerous-upload-types",
@@ -1055,11 +1060,13 @@ POLICIES: tuple[Policy, ...] = (
             "Return the same status and the same message shape for a known and an unknown account. Keep the response time in the same band.",
             "Do not send a reset message that confirms the address only when the account exists, in a way the client can branch on.",
             "Log the outcome server-side with the account hash. Do not write that distinction into the client body. Alert on a high rate of attempts.",
+            "The login form shows one generic message, such as email or password is incorrect, for both an unknown email and a wrong password, so typing a random email into the login cannot reveal which emails have accounts.",
         ],
         recommended=["Add the same control to the change-email and invite endpoints."],
         anti_patterns=[
             "404 for an unknown email and 401 for a wrong password.",
             "A signup error that says the email is already registered, on a public form, when the product has not accepted that disclosure.",
+            "A login form that says incorrect password for a known email and no account found for an unknown email.",
         ],
         verification=[
             "A test that the client-visible response for an unknown account and a wrong password match in status and message shape."
@@ -1069,6 +1076,7 @@ POLICIES: tuple[Policy, ...] = (
             "OWASP Cheat Sheet: Authentication",
             "OWASP Top 10 2021 A07 Identification and Authentication Failures",
             "CWE-204 Observable Response Discrepancy",
+            "Strengthened with the generic login error rule from: Source: Instagram reel by Ryan Naghibzadeh - App Marketing & Growth (@ryannaghib), 24 November 2026, https://www.instagram.com/reel/DgHE7O6Omft/. The reel, titled What a hacker tries next on your vibe coded app, Part 2, lists thirteen checks: random email at login, type /api/users, flip premium to true, refund and keep premium, reset link to my email, stay logged in, ask your AI for uploads, read deleted messages, home address in photos, fake emails from you, copy your whole code, database password in error, and download every photo. Figures and claims in the reel are the creator's and are not verified here.",
         ],
     ),
     Policy(
@@ -1305,6 +1313,7 @@ POLICIES: tuple[Policy, ...] = (
             "Set the From address from server configuration on the product's own domain, never from user input. Where a user supplies a reply address, put it in Reply-To.",
             "Configure SPF, DKIM, and DMARC for each sending domain, and record the DMARC policy.",
             "Do not treat the From header of an inbound email as authentication for an account action. Log the sending domain and the provider message id.",
+            "Check that SPF and DMARC are published and passing for the sending domain, so someone else cannot send mail that looks like it came from the app.",
         ],
         recommended=[
             "Move DMARC from none to quarantine or reject once reports show legitimate mail passes."
@@ -1312,12 +1321,17 @@ POLICIES: tuple[Policy, ...] = (
         anti_patterns=[
             "A contact form that puts the visitor's address in From.",
             "A mail action that trusts an inbound From header to identify a user.",
+            "A sending domain with SPF none and DMARC none, so fake emails pretending to be the app's support reach users.",
         ],
         verification=[
             "A DNS check of the SPF, DKIM, and DMARC records, and a review that no From value comes from a request."
         ],
         evidence=["The DNS records and the code path that sets From."],
-        references=["RFC 7489 DMARC", "OWASP Cheat Sheet suggestions for email header trust"],
+        references=[
+            "RFC 7489 DMARC",
+            "OWASP Cheat Sheet suggestions for email header trust",
+            "Strengthened with the SPF and DMARC check from: Source: Instagram reel by Ryan Naghibzadeh - App Marketing & Growth (@ryannaghib), 24 November 2026, https://www.instagram.com/reel/DgHE7O6Omft/. The reel, titled What a hacker tries next on your vibe coded app, Part 2, lists thirteen checks: random email at login, type /api/users, flip premium to true, refund and keep premium, reset link to my email, stay logged in, ask your AI for uploads, read deleted messages, home address in photos, fake emails from you, copy your whole code, database password in error, and download every photo. Figures and claims in the reel are the creator's and are not verified here.",
+        ],
     ),
     Policy(
         id="security.redis-access-control",
@@ -1434,11 +1448,15 @@ POLICIES: tuple[Policy, ...] = (
             "Check object ownership or tenant for every id in the URL, query, or body.",
             "Do not rely on hiding a link, a client side route guard, or an unguessable URL as the only control.",
             "Deny by default for a new route. Log denials with the route and actor hash.",
+            "A listing route such as /api/users requires a signed in caller with permission, and returns only the records and fields that caller may see, never every user's email and phone.",
         ],
         recommended=[
             "Add a test per protected route that an anonymous and a wrong user request are denied."
         ],
-        anti_patterns=["An admin page that is only hidden from the menu."],
+        anti_patterns=[
+            "An admin page that is only hidden from the menu.",
+            "Opening /api/users in the browser returns a list of users with their emails and phone numbers.",
+        ],
         verification=[
             "A direct request to each protected URL without the right session is denied."
         ],
@@ -1447,6 +1465,7 @@ POLICIES: tuple[Policy, ...] = (
             "OWASP Top 10 2021 A01 Broken Access Control",
             "CWE-425 Direct Request (Forced Browsing)",
             "Related: security.paywall-domain-bypass covers paid content served from another host or subdomain.",
+            "Strengthened with the listing route rule from: Source: Instagram reel by Ryan Naghibzadeh - App Marketing & Growth (@ryannaghib), 24 November 2026, https://www.instagram.com/reel/DgHE7O6Omft/. The reel, titled What a hacker tries next on your vibe coded app, Part 2, lists thirteen checks: random email at login, type /api/users, flip premium to true, refund and keep premium, reset link to my email, stay logged in, ask your AI for uploads, read deleted messages, home address in photos, fake emails from you, copy your whole code, database password in error, and download every photo. Figures and claims in the reel are the creator's and are not verified here.",
         ],
     ),
     Policy(
@@ -1646,6 +1665,7 @@ POLICIES: tuple[Policy, ...] = (
             "Send only product ids, quantities, and coupon codes from the client. Look up the price and compute the total on the server.",
             "Create the payment intent or checkout session on the server from the server price, and confirm fulfilment from the payment provider's signed webhook, not from a browser redirect.",
             "Validate quantities and coupon rules on the server and reject a negative or out of range value.",
+            "Keep paid status, such as a premium or pro flag, on the server. Decide access to paid features from the server record or the provider's entitlement, never from a value the browser holds or can change.",
         ],
         recommended=[
             "Secure coding pattern: the client posts { priceId, quantity }, the server loads the price from the provider or the database, and the order total is never read from the request body.",
@@ -1654,6 +1674,7 @@ POLICIES: tuple[Policy, ...] = (
         anti_patterns=[
             "A hidden form field or JSON body field named amount that becomes the charge.",
             "Unlocking a paid plan because the success page loaded.",
+            "Setting user.is_premium to true in the browser console unlocks paid features.",
         ],
         verification=[
             "A test that posts a lowered price or total and confirms the charge uses the server price."
@@ -1662,6 +1683,7 @@ POLICIES: tuple[Policy, ...] = (
         references=[
             "OWASP Web Security Testing Guide: Test Business Logic Data Validation",
             "CWE-602 Client Side Enforcement of Server Side Security",
+            "Strengthened with the server side paid status rule from: Source: Instagram reel by Ryan Naghibzadeh - App Marketing & Growth (@ryannaghib), 24 November 2026, https://www.instagram.com/reel/DgHE7O6Omft/. The reel, titled What a hacker tries next on your vibe coded app, Part 2, lists thirteen checks: random email at login, type /api/users, flip premium to true, refund and keep premium, reset link to my email, stay logged in, ask your AI for uploads, read deleted messages, home address in photos, fake emails from you, copy your whole code, database password in error, and download every photo. Figures and claims in the reel are the creator's and are not verified here.",
         ],
     ),
     Policy(
@@ -1811,6 +1833,8 @@ POLICIES: tuple[Policy, ...] = (
             "Require the current password or a fresh second factor before changing the email, phone, password, or second factor. Notify the old address of every change.",
             "Revoke other sessions and refresh tokens after a password reset or a credential change.",
             "Link a social login to an existing account only when the provider has verified the email, and only after the person signs in to the existing account.",
+            "The reset request takes only the account identifier. Ignore any extra recipient address in the request body, and send the reset link only to the email already on file.",
+            "A password change by the signed in user also revokes every other session and refresh token, so another device cannot stay logged in after the change.",
         ],
         recommended=[
             "Secure coding pattern: store only a hash of the reset token with an expiry and a used flag, compare it in constant time, and mark it used in the same transaction that sets the new password.",
@@ -1820,6 +1844,8 @@ POLICIES: tuple[Policy, ...] = (
             "A reset link that uses the request Host header, so an attacker can point it at their own domain.",
             "Changing the account email with no password check and no notice to the old address.",
             "Automatic account merge on an unverified provider email.",
+            "A reset request whose body carries a second email address, and the reset link is sent to both.",
+            "Another device still shows active and still logged in after the password was changed.",
         ],
         verification=[
             "Tests that a reused or expired reset token fails, that an email change without reauthentication fails, and that old sessions stop working after a reset."
@@ -1829,6 +1855,7 @@ POLICIES: tuple[Policy, ...] = (
             "OWASP Cheat Sheet: Forgot Password",
             "OWASP Top 10 2021 A07 Identification and Authentication Failures",
             "CWE-640 Weak Password Recovery Mechanism for Forgotten Password",
+            "Strengthened with the reset recipient and session revocation rule from: Source: Instagram reel by Ryan Naghibzadeh - App Marketing & Growth (@ryannaghib), 24 November 2026, https://www.instagram.com/reel/DgHE7O6Omft/. The reel, titled What a hacker tries next on your vibe coded app, Part 2, lists thirteen checks: random email at login, type /api/users, flip premium to true, refund and keep premium, reset link to my email, stay logged in, ask your AI for uploads, read deleted messages, home address in photos, fake emails from you, copy your whole code, database password in error, and download every photo. Figures and claims in the reel are the creator's and are not verified here.",
         ],
     ),
     Policy(
@@ -1873,6 +1900,7 @@ POLICIES: tuple[Policy, ...] = (
             "Turn off public source maps in the production build, for example productionBrowserSourceMaps false in Next.js, or upload maps to the error tracker and delete them from the deploy folder.",
             "Remove the sourceMappingURL comment from served files when maps are not public.",
             "Never rely on minified code to hide secrets. Keep secrets out of client code whether or not maps are published.",
+            "Check that the browser developer tools Sources panel on the production site cannot load the original source files or their maps.",
         ],
         recommended=[
             "Secure coding pattern: generate hidden source maps, upload them to the error tracker in CI, then delete the .map files before the static upload.",
@@ -1881,12 +1909,14 @@ POLICIES: tuple[Policy, ...] = (
         anti_patterns=[
             "A deploy folder that contains main.js.map next to main.js.",
             "An API key in client code that the team thought was hidden by minification.",
+            "The Sources panel lists the original files, such as checkout.tsx and pricing.ts, and shows their source.",
         ],
         verification=["A request for the .map file of a production bundle returns 404 or 403."],
         evidence=["The build setting, the deploy folder listing, and the response code."],
         references=[
             "CWE-540 Inclusion of Sensitive Information in Source Code",
             "OWASP Top 10 2021 A05 Security Misconfiguration",
+            "Strengthened with the browser Sources panel check from: Source: Instagram reel by Ryan Naghibzadeh - App Marketing & Growth (@ryannaghib), 24 November 2026, https://www.instagram.com/reel/DgHE7O6Omft/. The reel, titled What a hacker tries next on your vibe coded app, Part 2, lists thirteen checks: random email at login, type /api/users, flip premium to true, refund and keep premium, reset link to my email, stay logged in, ask your AI for uploads, read deleted messages, home address in photos, fake emails from you, copy your whole code, database password in error, and download every photo. Figures and claims in the reel are the creator's and are not verified here.",
         ],
     ),
     Policy(

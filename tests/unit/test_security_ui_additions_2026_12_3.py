@@ -43,8 +43,8 @@ def _by_id() -> dict:
 
 
 def test_catalog_version_and_count() -> None:
-    assert POLICY_VERSION == "2026.12.5"
-    assert len(PolicyRegistry.load()) == 144
+    assert POLICY_VERSION == "2026.12.6"
+    assert len(PolicyRegistry.load()) == 146
 
 
 @pytest.mark.parametrize("policy_id", NEW_SECURITY_IDS + STRENGTHENED_IDS)
