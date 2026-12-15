@@ -173,4 +173,40 @@ POLICIES: tuple[Policy, ...] = (
             "CWE-269 Improper Privilege Management",
         ],
     ),
+    Policy(
+        id="infrastructure.spend-caps-and-rate-limits",
+        family="infrastructure",
+        summary="Every hosted app, including a static site with no users, has a hard spend cap and rate limits on anything that bills per request, bandwidth, or invocation, because a budget alert only reports spend and does not stop it.",
+        applies_when="Apps, static sites, APIs, functions, or databases hosted on a platform that bills for bandwidth, requests, invocations, reads, or compute.",
+        deployments=["cloud", "serverless", "railway", "netlify", "vercel", "static"],
+        application_types=["web", "frontend", "api", "service", "static"],
+        selector_mode="any",
+        mandatory=[
+            "List every billable meter the host or cloud provider charges for, such as bandwidth, requests, function invocations, database reads, and compute time, including meters on a free plan or a static site.",
+            "Set a hard spend cap or usage limit that stops or refuses further billable work when it is reached, where the provider offers one. A budget alert on its own is not a cap.",
+            "Rate limit public endpoints, forms, and downloadable assets per source and with a global cap, and put a CDN, cache, or platform DDoS protection in front of public traffic where the host supports it.",
+            "Keep a budget alert as well, so a person is told early, and name who receives it.",
+            "Where the provider has no hard cap, say so in the review and add the nearest limit the platform offers, such as a maximum instance count, a bandwidth limit, or turning off usage based billing.",
+        ],
+        recommended=[
+            "Secure coding pattern: set the provider spend or usage limit in its billing or project settings, add rate limiting at the edge or in middleware for public routes, and record both settings in the deploy notes.",
+            "Related: infrastructure.autoscaling-cost-cap caps replica counts, backend.circular-trigger-protection stops self triggering functions, and security.sms-pumping caps SMS spend.",
+        ],
+        anti_patterns=[
+            "A launch with only a budget alert and no spend cap or usage limit.",
+            "Assuming a site with zero users cannot run up a bill.",
+            "A static site or free plan with no bandwidth or request limit and no protection against traffic floods.",
+        ],
+        verification=[
+            "Show the spend cap or usage limit setting and the rate limit configuration, and confirm a request over the rate limit is refused."
+        ],
+        evidence=[
+            "The list of billable meters, the cap setting, the rate limit setting, and the alert recipient."
+        ],
+        references=[
+            "Source: Instagram reel by Omer | AI & Startups (@omerkhaaan), 14 December 2026, https://www.instagram.com/reel/Dg75BdYoAUQ/. The reel's closing checklist: spend caps and rate limits, keyboard and alt text, row level security on every table, consent before texting, and no self triggering functions. Figures and claims in the reel are the creator's and are not verified here.",
+            "CWE-770 Allocation of Resources Without Limits or Throttling",
+            "CWE-400 Uncontrolled Resource Consumption",
+        ],
+    ),
 )

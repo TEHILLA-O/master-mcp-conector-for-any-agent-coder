@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+Policy catalog `2026.12.4`, 141 policies (was 139). Contract `1.0` is unchanged. No policy id was removed.
+
+- Two new records from an Instagram reel by Omer | AI & Startups (@omerkhaaan), 14 December 2026, https://www.instagram.com/reel/Dg75BdYoAUQ/: `infrastructure.spend-caps-and-rate-limits` in `policies/infrastructure/platforms.py` (a hard spend cap and rate limits on billable meters, including static sites and free plans, because a budget alert does not stop spend) and `compliance.text-message-consent` in `policies/compliance/consumer.py` (consent before texting, recorded and checked before a send).
+- Three existing records strengthened in place from the same reel, with their original rules kept: `security.open-database` (row level security on every table a browser or mobile client can query, since the public key is in the client JavaScript), `frontend.ui` (alt text on every image, alongside its existing keyboard rule), and `backend.circular-trigger-protection` (no self triggering functions).
+- Each new or strengthened record cites the reel in its references. The reel's figures and claims are the creator's and are not verified here.
+- Tests for the new and strengthened records are in `tests/unit/test_reel_rules_2026_12_4.py`.
+
+Earlier in this release:
+
 Policy catalog `2026.12.3`, 139 policies (was 124). Contract `1.0` is unchanged. No policy id was removed.
 
 - Fourteen security policies appended to `policies/security/controls.py`: Next.js security headers, exposed .git directory, Supabase storage policies, client trusted pricing, open database, third party script integrity (Polyfill.io), SMS pumping, JWT secret strength, account takeover, subdomain takeover, source map exposure, user impersonation, SSRF, and paywall domain bypass. Each is a warning if not followed for production apps, with prevention rules and a secure coding pattern.

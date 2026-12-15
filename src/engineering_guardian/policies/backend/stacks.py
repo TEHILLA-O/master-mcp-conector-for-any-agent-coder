@@ -172,11 +172,15 @@ POLICIES: tuple[Policy, ...] = (
         selector_mode="any",
         mandatory=[
             "Detect a function that writes to the same table, bucket, or topic that invoked it. Image-derivative loops stay under backend.infinite-resize-loop-protection.",
+            "No self triggering functions: a handler must not write or publish in a way that fires itself again, for example a save handler that updates the same row and runs again on that update. Each run costs invocations and database reads, and a budget alert does not stop the loop.",
             "Cap how many times one source event may be reprocessed. Carry a depth or causation id on the event.",
             "Stop when the event is already a consequence of this function, or when the depth cap is hit. Send the leftover to a dead-letter path.",
             "Log the causation id, depth, trigger, and action. Alert when the dead-letter path receives a loop.",
         ],
-        recommended=["Split the trigger prefix or table from the output the function writes."],
+        recommended=[
+            "Split the trigger prefix or table from the output the function writes.",
+            "Related: infrastructure.spend-caps-and-rate-limits covers hard spend caps, because a budget alert only reports the bill.",
+        ],
         anti_patterns=[
             "A row update that fires the trigger that updates the row again.",
             "A topic subscriber that publishes back to the same topic.",
@@ -188,6 +192,7 @@ POLICIES: tuple[Policy, ...] = (
         references=[
             "CWE-835 Loop with Unreachable Exit Condition",
             "Cloud recursive-invocation guidance",
+            "Strengthened with the no self triggering functions rule from: Source: Instagram reel by Omer | AI & Startups (@omerkhaaan), 14 December 2026, https://www.instagram.com/reel/Dg75BdYoAUQ/. The reel's closing checklist: spend caps and rate limits, keyboard and alt text, row level security on every table, consent before texting, and no self triggering functions. Figures and claims in the reel are the creator's and are not verified here.",
         ],
     ),
     Policy(

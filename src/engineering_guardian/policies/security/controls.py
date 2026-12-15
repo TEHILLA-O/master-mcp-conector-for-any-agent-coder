@@ -1675,12 +1675,13 @@ POLICIES: tuple[Policy, ...] = (
             "Bind the database to a private network or allowlisted addresses. Do not expose its port on a public interface.",
             "Require authentication and TLS for every connection, and remove default accounts and passwords.",
             "Turn on row level security or the equivalent rules for every table or collection a client can reach. Rules that allow read or write to everyone are not allowed outside a named public dataset.",
+            "Turn on row level security on every table in a database that a browser or mobile client can query, not only the tables that hold personal data. The public anon or publishable key is shipped in the client JavaScript, so anyone can query a table that has row level security turned off.",
             "Alert when a database port or a public rule appears in a production configuration.",
         ],
         recommended=[
             "Secure coding pattern: enable row level security on every Supabase or PostgreSQL table at creation, deny by default, and add one policy per action that checks auth.uid().",
             "Scan the production address range for open database ports on a schedule.",
-            "Related: security.data covers least privilege queries, security.redis-access-control covers Redis, and infrastructure.public-object-storage covers buckets.",
+            "Related: security.data covers least privilege queries, security.redis-access-control covers Redis, infrastructure.public-object-storage covers buckets, and security.supabase-storage-policies covers storage.objects.",
         ],
         anti_patterns=[
             "Firebase rules of allow read, write: if true.",
@@ -1696,6 +1697,7 @@ POLICIES: tuple[Policy, ...] = (
         references=[
             "OWASP Top 10 2021 A05 Security Misconfiguration",
             "CWE-306 Missing Authentication for Critical Function",
+            "Strengthened with the row level security on every table rule from: Source: Instagram reel by Omer | AI & Startups (@omerkhaaan), 14 December 2026, https://www.instagram.com/reel/Dg75BdYoAUQ/. The reel's closing checklist: spend caps and rate limits, keyboard and alt text, row level security on every table, consent before texting, and no self triggering functions. Figures and claims in the reel are the creator's and are not verified here.",
         ],
     ),
     Policy(
