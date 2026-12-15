@@ -73,6 +73,7 @@ POLICIES: tuple[Policy, ...] = (
             "Return a stable error shape that does not include secrets, queries, or stack traces.",
             "Define timeouts for every outbound call and do not retry non-idempotent operations blindly.",
             "Document authentication and the authorization decision for each operation.",
+            "Turn off debug mode in production, and make sure an error page or error response never shows environment variables, database hosts, database usernames, or database passwords.",
         ],
         recommended=[
             "Paginate collection endpoints and make the limit explicit.",
@@ -81,6 +82,7 @@ POLICIES: tuple[Policy, ...] = (
         anti_patterns=[
             "Accepting an untyped dictionary and trusting its keys.",
             "Using a 200 response to carry an error.",
+            "A database error page with APP_DEBUG true that prints DB_HOST, DB_USERNAME, and DB_PASSWORD.",
         ],
         verification=[
             "Contract tests for valid input, rejected input, and the unauthenticated call.",
@@ -89,6 +91,7 @@ POLICIES: tuple[Policy, ...] = (
         references=[
             "OWASP ASVS V5 Validation, Sanitization and Encoding",
             "OWASP ASVS V13 API and Web Service",
+            "Strengthened with the debug error page rule from: Source: Instagram reel by Ryan Naghibzadeh - App Marketing & Growth (@ryannaghib), 24 November 2026, https://www.instagram.com/reel/DgHE7O6Omft/. The reel, titled What a hacker tries next on your vibe coded app, Part 2, lists thirteen checks: random email at login, type /api/users, flip premium to true, refund and keep premium, reset link to my email, stay logged in, ask your AI for uploads, read deleted messages, home address in photos, fake emails from you, copy your whole code, database password in error, and download every photo. Figures and claims in the reel are the creator's and are not verified here.",
         ],
     ),
     Policy(

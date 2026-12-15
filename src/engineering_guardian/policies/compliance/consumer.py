@@ -118,6 +118,7 @@ POLICIES: tuple[Policy, ...] = (
             "Delete or tombstone the object in the primary store, the derived copies, and object storage. Apply the same rule to backups on a documented cycle the user can read.",
             "A delete request that only hides the row in the UI fails the check. Do not keep the object in a public or private bucket after the promised time.",
             "Log the object id, the stores that were updated, and the outcome. Do not log the object body. Alert when a delete job leaves objects behind.",
+            "When a user deletes a message or other content, the API stops returning its body. Do not return a deleted record with its text still in the response, even when a deleted flag is set.",
         ],
         recommended=[
             "Make deletion idempotent so a retry finishes the stores the first attempt missed."
@@ -125,6 +126,7 @@ POLICIES: tuple[Policy, ...] = (
         anti_patterns=[
             "A delete button that sets a hidden flag and leaves the file in the bucket.",
             "A backup that restores deleted personal data with no further deletion step.",
+            "A message shows as deleted in the app, but its API response still contains the text with deleted set to true.",
         ],
         verification=[
             "A test that after delete the primary row and the object key are gone, and a note of how backups are covered."
@@ -133,6 +135,7 @@ POLICIES: tuple[Policy, ...] = (
         references=[
             "Distinct from compliance.data-subject-requests, which covers an access, export, and erasure request workflow.",
             "security.sensitive-data requires a retention note for confidential data and does not by itself prove a promised upload delete.",
+            "Strengthened with the deleted content rule from: Source: Instagram reel by Ryan Naghibzadeh - App Marketing & Growth (@ryannaghib), 24 November 2026, https://www.instagram.com/reel/DgHE7O6Omft/. The reel, titled What a hacker tries next on your vibe coded app, Part 2, lists thirteen checks: random email at login, type /api/users, flip premium to true, refund and keep premium, reset link to my email, stay logged in, ask your AI for uploads, read deleted messages, home address in photos, fake emails from you, copy your whole code, database password in error, and download every photo. Figures and claims in the reel are the creator's and are not verified here.",
         ],
     ),
     Policy(
@@ -804,6 +807,65 @@ POLICIES: tuple[Policy, ...] = (
         ],
         references=[
             "Source: Instagram reel by Bloopy and AI (@bloopyai), 3 December 2026, https://www.instagram.com/reel/DgfuEejyaTn/. The reel lists six pre launch checks: Google Fonts, analytics, signup forms, profile pictures, Stripe checkout, and launch emails. Figures and claims in the reel are the creator's and are not verified here.",
+        ],
+    ),
+    Policy(
+        id="security.refund-revokes-entitlement",
+        family="security",
+        summary="A refund, cancellation, or revoked purchase takes away the paid access it paid for, including purchases refunded by an app store. Warning if not followed for production apps.",
+        applies_when="Apps that sell subscriptions, in app purchases, or paid plans through an app store, Stripe, or another payment provider.",
+        application_types=["web", "frontend", "api", "service"],
+        mandatory=[
+            "Warning if not followed for production apps: a user who is refunded and keeps premium access fails the production readiness review.",
+            "Handle refund, revocation, and cancellation events from the payment provider or app store through a signed webhook or server notification, and verify them as security.webhook-signatures requires.",
+            "When a refund or revocation arrives, remove the paid entitlement on the server and record the event id so a repeated notification does not change it twice.",
+            "Check the entitlement with the provider on the server when the access matters, so a missed notification is caught.",
+            "Log the purchase id, the event type, and the entitlement change. Do not log payment details.",
+        ],
+        recommended=[
+            "Secure coding pattern: store the provider's entitlement state with an expiry, update it from refund and revocation notifications, and read it on the server before serving a paid feature.",
+            "Related: security.client-trusted-pricing keeps paid status on the server, and security.webhook-signatures verifies the provider notification.",
+        ],
+        anti_patterns=[
+            "A refund approved by the app store while the app still shows premium active.",
+            "Premium granted once at purchase and never checked again.",
+        ],
+        verification=[
+            "A test that sends a refund or revocation event and confirms the paid feature is refused afterwards."
+        ],
+        evidence=["The notification handler, the entitlement record, and the refund test."],
+        references=[
+            "CWE-840 Business Logic Errors",
+            "Source: Instagram reel by Ryan Naghibzadeh - App Marketing & Growth (@ryannaghib), 24 November 2026, https://www.instagram.com/reel/DgHE7O6Omft/. The reel, titled What a hacker tries next on your vibe coded app, Part 2, lists thirteen checks: random email at login, type /api/users, flip premium to true, refund and keep premium, reset link to my email, stay logged in, ask your AI for uploads, read deleted messages, home address in photos, fake emails from you, copy your whole code, database password in error, and download every photo. Figures and claims in the reel are the creator's and are not verified here.",
+        ],
+    ),
+    Policy(
+        id="compliance.upload-location-metadata",
+        family="compliance",
+        summary="Photos and files that users upload have location and device metadata removed before anyone else can view or download them, so a photo does not reveal a home address.",
+        applies_when="Apps that accept photo or file uploads and show them to other users or the public.",
+        application_types=["web", "frontend", "api", "service"],
+        mandatory=[
+            "Detect photo and file upload paths and check whether the stored file keeps EXIF or other metadata, including GPS coordinates.",
+            "Strip location and device metadata from uploads on the server before they are stored for sharing or served to anyone other than the owner.",
+            "Do not return metadata fields such as GPS coordinates in the API response for a shared file.",
+            "If the product needs location for its own purpose, ask the user, keep it separate from the shared file, and say so in the privacy notice.",
+        ],
+        recommended=[
+            "Secure coding pattern: re encode the image on the server, which drops EXIF, and check a downloaded copy with a metadata reader shows no GPS fields.",
+            "Related: compliance.privacy-collection-disclosure covers naming collected data in the privacy policy.",
+        ],
+        anti_patterns=[
+            "A shared photo whose details show the GPS coordinates of where it was taken.",
+            "Relying on the browser or the phone to remove metadata before upload.",
+        ],
+        verification=[
+            "Upload a photo with GPS metadata, download it as another user, and confirm no location metadata remains."
+        ],
+        evidence=["The upload pipeline step that strips metadata and the metadata check output."],
+        references=[
+            "CWE-200 Exposure of Sensitive Information to an Unauthorized Actor",
+            "Source: Instagram reel by Ryan Naghibzadeh - App Marketing & Growth (@ryannaghib), 24 November 2026, https://www.instagram.com/reel/DgHE7O6Omft/. The reel, titled What a hacker tries next on your vibe coded app, Part 2, lists thirteen checks: random email at login, type /api/users, flip premium to true, refund and keep premium, reset link to my email, stay logged in, ask your AI for uploads, read deleted messages, home address in photos, fake emails from you, copy your whole code, database password in error, and download every photo. Figures and claims in the reel are the creator's and are not verified here.",
         ],
     ),
 )
