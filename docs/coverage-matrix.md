@@ -1,6 +1,6 @@
 # Coverage matrix
 
-Catalog `2026.12.3`. This maps each named framework item to the policy ids that carry the check. A policy is a record the coding agent applies. It is not a certification, a scan, or a legal conclusion.
+Catalog `2026.12.4`. This maps each named framework item to the policy ids that carry the check. A policy is a record the coding agent applies. It is not a certification, a scan, or a legal conclusion.
 
 ## OWASP Top 10 2021
 
@@ -216,3 +216,15 @@ These are engineering checks for an app the agent builds or reviews. They do not
 | International transfer or residency disclosure | `compliance.transfer-disclosure` |
 
 `security.application` recommends a CSRF token and a framing policy. Those recommendations were not treated as enough, so `security.csrf` and `security.clickjacking` make the checks mandatory. `security.sensitive-data` requires a retention note for confidential data and does not replace `compliance.promised-deletion`.
+
+## Launch cost and safety rules added in catalog 2026.12.4
+
+Source: Instagram reel by Omer | AI & Startups (@omerkhaaan), 14 December 2026, https://www.instagram.com/reel/Dg75BdYoAUQ/.
+
+| Rule from the reel | Policy id |
+| --- | --- |
+| Spend caps and rate limits | `infrastructure.spend-caps-and-rate-limits` (new), related `infrastructure.autoscaling-cost-cap` |
+| Keyboard and alt text | `frontend.ui` (strengthened), related `frontend.react` |
+| Row level security on every table | `security.open-database` (strengthened), related `security.supabase-storage-policies` |
+| Consent before texting | `compliance.text-message-consent` (new), related `compliance.unticked-consent` and `security.sms-pumping` |
+| No self triggering functions | `backend.circular-trigger-protection` (strengthened) |

@@ -164,6 +164,7 @@ POLICIES: tuple[Policy, ...] = (
             "Every view has a loading state, an empty state, and an error state when data can be absent or fail.",
             "Destructive actions require confirmation or undo.",
             "Keyboard users can reach and operate every new control, and focus remains visible.",
+            'Every image has an alt attribute: alt text that describes the image, or alt="" when it is decorative.',
             "Layout is checked at 375, 768, 1280, and 1440 pixel widths, including overflow, tables, menus, and dialogs.",
             "Target WCAG 2.2 AA: contrast, names, semantic structure, and accessible errors.",
         ],
@@ -187,6 +188,7 @@ POLICIES: tuple[Policy, ...] = (
         references=[
             "WCAG 2.2 AA, https://www.w3.org/WAI/standards-guidelines/wcag/",
             "https://web.dev/articles/vitals",
+            "The keyboard and alt text rule was strengthened from: Source: Instagram reel by Omer | AI & Startups (@omerkhaaan), 14 December 2026, https://www.instagram.com/reel/Dg75BdYoAUQ/. The reel's closing checklist: spend caps and rate limits, keyboard and alt text, row level security on every table, consent before texting, and no self triggering functions. Figures and claims in the reel are the creator's and are not verified here.",
         ],
     ),
     Policy(

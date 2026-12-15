@@ -682,4 +682,32 @@ POLICIES: tuple[Policy, ...] = (
         evidence=["The refusal test and the dataset source record."],
         references=["This is an engineering check, not a legal conclusion."],
     ),
+    Policy(
+        id="compliance.text-message-consent",
+        family="compliance",
+        summary="Text messages, including launch and waitlist announcements, are sent only to people who gave written consent for texts first, and that consent is recorded. This is an engineering check, not a legal conclusion.",
+        applies_when="Apps that send SMS or other text messages to users, waitlists, or marketing lists.",
+        application_types=["web", "frontend", "api", "service"],
+        mandatory=[
+            "Get written consent for text messages before the first text is sent. Do not treat signing up for a waitlist or giving an email address as consent to receive texts.",
+            "Store the consent record: who agreed, the phone number, when, and the wording shown.",
+            "Before a bulk or launch send, filter the list to numbers with a stored consent record, and skip every other number.",
+        ],
+        recommended=[
+            "Secure coding pattern: a consent column set only when the person gives written consent, and a send job that selects recipients with consent = true.",
+            "Related: compliance.marketing-unsubscribe covers marketing email, and security.sms-pumping covers SMS cost abuse.",
+        ],
+        anti_patterns=[
+            "Texting a waitlist about a launch when people only gave an email address or a phone number without agreeing to texts.",
+            "A phone field on a signup form that opts the person into texts by default.",
+        ],
+        verification=[
+            "A test that a number without a stored written consent record is not sent a text."
+        ],
+        evidence=["The consent control, the stored consent fields, and the recipient filter test."],
+        references=[
+            "Source: Instagram reel by Omer | AI & Startups (@omerkhaaan), 14 December 2026, https://www.instagram.com/reel/Dg75BdYoAUQ/. The reel's closing checklist: spend caps and rate limits, keyboard and alt text, row level security on every table, consent before texting, and no self triggering functions. Figures and claims in the reel are the creator's and are not verified here.",
+            "Related rules depend on the country. Check the rules that apply to the product's users.",
+        ],
+    ),
 )
