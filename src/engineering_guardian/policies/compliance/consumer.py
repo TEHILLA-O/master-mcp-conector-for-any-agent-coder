@@ -308,6 +308,7 @@ POLICIES: tuple[Policy, ...] = (
         mandatory=[
             "Decide whether the product is directed at children or is a general audience that still asks age.",
             "Gate the account or the collection on an age check the product has defined. Do not collect more than the product needs before that check.",
+            "Ask for age on the signup form, or use another age check the product has defined, before an account is created, so a child is not signed up without the check.",
             "When the check says the person is under the product's child threshold, stop the adult collection path and do not load non-essential trackers or model training use.",
             "Log the gate result as above or below the threshold, not the date of birth. Alert when the collection path runs with no age gate in a child-directed build.",
         ],
@@ -325,6 +326,7 @@ POLICIES: tuple[Policy, ...] = (
         references=[
             "COPPA and the UK Age Appropriate Design Code are common reasons for this control.",
             "The check is the age gate and the reduced collection, not a filing or a fine.",
+            "Strengthened with the signup age check from: Source: Instagram reel by Bloopy and AI (@bloopyai), 3 December 2026, https://www.instagram.com/reel/DgfuEejyaTn/. The reel lists six pre launch checks: Google Fonts, analytics, signup forms, profile pictures, Stripe checkout, and launch emails. Figures and claims in the reel are the creator's and are not verified here.",
         ],
     ),
     Policy(
@@ -419,6 +421,7 @@ POLICIES: tuple[Policy, ...] = (
             "Separate marketing mail from a transactional message about an account or an order.",
             "Send marketing mail only when the consent record says so. Include an unsubscribe control that the person can complete without signing in again.",
             "Honor an unsubscribe before the next marketing send. Do not hide the control in an image with no text alternative.",
+            "Include a working unsubscribe control and a real postal address of the sender in every marketing or launch email, including updates sent to a waitlist.",
             "Log the message class, the consent state, and the unsubscribe event. Do not log the message body. Alert when a marketing send has no unsubscribe header or link.",
         ],
         recommended=[
@@ -433,7 +436,8 @@ POLICIES: tuple[Policy, ...] = (
         ],
         evidence=["The test and a sample header or link check, with addresses removed."],
         references=[
-            "CAN-SPAM and PECR are common reasons for this control. The check is consent plus a working unsubscribe."
+            "CAN-SPAM and PECR are common reasons for this control. The check is consent plus a working unsubscribe.",
+            "Strengthened with the unsubscribe and real address rule from: Source: Instagram reel by Bloopy and AI (@bloopyai), 3 December 2026, https://www.instagram.com/reel/DgfuEejyaTn/. The reel lists six pre launch checks: Google Fonts, analytics, signup forms, profile pictures, Stripe checkout, and launch emails. Figures and claims in the reel are the creator's and are not verified here.",
         ],
     ),
     Policy(
@@ -445,6 +449,7 @@ POLICIES: tuple[Policy, ...] = (
         mandatory=[
             "Detect a price on a product or plan page and the amount sent to the payment call.",
             "Show mandatory fees and the recurring amount before the confirmation step. The payment amount matches the amount that was shown.",
+            "For a subscription, say clearly that it renews and how often, such as renews every month, right next to the buy or subscribe button.",
             "A fee that appears for the first time on the final button fails the check. Do not advertise a price the charge will exceed.",
             "Record the shown total and the charged total in the review or the test. Do not record the full card number.",
         ],
@@ -460,7 +465,8 @@ POLICIES: tuple[Policy, ...] = (
         ],
         evidence=["The test with the two amounts and no card data."],
         references=[
-            "Works with compliance.trial-renewal-notice when the first charge is a trial conversion."
+            "Works with compliance.trial-renewal-notice when the first charge is a trial conversion.",
+            "Strengthened with the renewal next to the buy button rule from: Source: Instagram reel by Bloopy and AI (@bloopyai), 3 December 2026, https://www.instagram.com/reel/DgfuEejyaTn/. The reel lists six pre launch checks: Google Fonts, analytics, signup forms, profile pictures, Stripe checkout, and launch emails. Figures and claims in the reel are the creator's and are not verified here.",
         ],
     ),
     Policy(
@@ -708,6 +714,96 @@ POLICIES: tuple[Policy, ...] = (
         references=[
             "Source: Instagram reel by Omer | AI & Startups (@omerkhaaan), 14 December 2026, https://www.instagram.com/reel/Dg75BdYoAUQ/. The reel's closing checklist: spend caps and rate limits, keyboard and alt text, row level security on every table, consent before texting, and no self triggering functions. Figures and claims in the reel are the creator's and are not verified here.",
             "Related rules depend on the country. Check the rules that apply to the product's users.",
+        ],
+    ),
+    Policy(
+        id="compliance.self-hosted-fonts",
+        family="compliance",
+        summary="Web fonts are hosted by the app itself, not loaded from Google Fonts or another third party font host, so a visitor's IP address is not sent to that third party on page load. This is an engineering check, not a legal conclusion.",
+        applies_when="Web and frontend apps that use web fonts.",
+        application_types=["web", "frontend"],
+        mandatory=[
+            "Search the code, the stylesheets, and the built HTML for fonts.googleapis.com, fonts.gstatic.com, and other third party font hosts.",
+            "Download the font files the licence allows and serve them from the app's own domain or bundle, for example with @font-face and local files or the framework's font loader.",
+            "Remove the third party font links and preconnect hints once the fonts are self hosted.",
+            "Keep the font licence file with the self hosted fonts.",
+        ],
+        recommended=[
+            "Secure coding pattern: use next/font/local in Next.js, or download the woff2 files into public/fonts and declare them with @font-face and font-display: swap.",
+            "Check the browser network panel on each page and confirm no request goes to a third party font host.",
+            "Related: security.third-party-script-integrity covers third party scripts loaded at run time.",
+        ],
+        anti_patterns=[
+            "A link or @import that loads a stylesheet from fonts.googleapis.com.",
+            "A preconnect hint to fonts.gstatic.com left in the page after the fonts were self hosted.",
+        ],
+        verification=[
+            "A search of the source and built output finds no third party font host, and the network panel shows fonts loaded from the app's own domain."
+        ],
+        evidence=["The font host search output and the list of self hosted font files."],
+        references=[
+            "Source: Instagram reel by Bloopy and AI (@bloopyai), 3 December 2026, https://www.instagram.com/reel/DgfuEejyaTn/. The reel lists six pre launch checks: Google Fonts, analytics, signup forms, profile pictures, Stripe checkout, and launch emails. Figures and claims in the reel are the creator's and are not verified here.",
+        ],
+    ),
+    Policy(
+        id="compliance.session-recording-input-masking",
+        family="compliance",
+        summary="Analytics or session recording tools do not record what people type, and any recording is disclosed, so typed personal data and passwords are not captured. This is an engineering check, not a legal conclusion.",
+        applies_when="Web and frontend apps that use analytics, session replay, or screen recording tools.",
+        application_types=["web", "frontend"],
+        mandatory=[
+            "List every analytics, session replay, and heat map tool in the app and whether it can record input, keystrokes, or the screen.",
+            "Mask or block all form inputs in session recording by default, and never record password, payment, or other sensitive fields.",
+            "Turn off session recording unless the product needs it. Where it is used, say so in the privacy notice and follow the consent rules that apply.",
+            "Do not send typed field values to analytics events.",
+        ],
+        recommended=[
+            "Secure coding pattern: enable the recorder's mask all inputs option, add its block class to sensitive fields, and check a recorded session shows masked values.",
+            "Related: compliance.cookie-consent covers consent for non essential tracking, and compliance.privacy-collection-disclosure covers what the privacy policy discloses.",
+        ],
+        anti_patterns=[
+            "A session replay tool that records every keystroke in plain text.",
+            "An analytics event that includes the value a person typed into a form.",
+        ],
+        verification=[
+            "A recorded test session shows typed values masked, and the tool list shows recording off or disclosed."
+        ],
+        evidence=[
+            "The list of recording tools, the masking settings, and a masked session sample."
+        ],
+        references=[
+            "Source: Instagram reel by Bloopy and AI (@bloopyai), 3 December 2026, https://www.instagram.com/reel/DgfuEejyaTn/. The reel lists six pre launch checks: Google Fonts, analytics, signup forms, profile pictures, Stripe checkout, and launch emails. Figures and claims in the reel are the creator's and are not verified here.",
+        ],
+    ),
+    Policy(
+        id="compliance.user-upload-copyright-agent",
+        family="compliance",
+        summary="An app that lets users upload content, such as profile pictures, has a copyright notice and takedown process, including a designated copyright agent where the product serves that market. This is an engineering check, not a legal conclusion.",
+        applies_when="Apps where users upload images, video, audio, or other content, including profile pictures.",
+        application_types=["web", "frontend", "api", "service"],
+        mandatory=[
+            "Detect user upload features, including profile pictures, avatars, and attachments.",
+            "Provide a way for a rights holder to report content that infringes copyright, and a way for the team to remove or disable access to reported content.",
+            "Where the product serves the US market, record whether a designated copyright agent is registered and publish the agent's contact details, for example on a copyright or DMCA page.",
+            "Keep a record of reports and the action taken.",
+        ],
+        recommended=[
+            "Secure coding pattern: a copyright page with the agent contact and a report form, plus an admin action that removes or hides reported content.",
+            "Ask the owner before registering anything or paying a registration fee.",
+            "Related: security.dangerous-upload-types covers upload file types, and infrastructure.public-object-storage covers public buckets.",
+        ],
+        anti_patterns=[
+            "Profile picture uploads with no way to report a stolen image.",
+            "A takedown request that nobody can act on because there is no removal path.",
+        ],
+        verification=[
+            "A review shows the report path, the removal action, and the published agent contact where it applies."
+        ],
+        evidence=[
+            "The copyright page or report path, the removal action, and the agent registration status."
+        ],
+        references=[
+            "Source: Instagram reel by Bloopy and AI (@bloopyai), 3 December 2026, https://www.instagram.com/reel/DgfuEejyaTn/. The reel lists six pre launch checks: Google Fonts, analytics, signup forms, profile pictures, Stripe checkout, and launch emails. Figures and claims in the reel are the creator's and are not verified here.",
         ],
     ),
 )

@@ -9,6 +9,13 @@ Policy catalog `2026.12.4`, 141 policies (was 139). Contract `1.0` is unchanged.
 - Each new or strengthened record cites the reel in its references. The reel's figures and claims are the creator's and are not verified here.
 - Tests for the new and strengthened records are in `tests/unit/test_reel_rules_2026_12_4.py`.
 
+Policy catalog `2026.12.5`, 144 policies (was 141). Contract `1.0` is unchanged. No policy id was removed.
+
+- Three new compliance records from an Instagram reel by Bloopy and AI (@bloopyai), 3 December 2026, https://www.instagram.com/reel/DgfuEejyaTn/: `compliance.self-hosted-fonts`, `compliance.session-recording-input-masking`, and `compliance.user-upload-copyright-agent`.
+- Three existing records strengthened in place from the same reel, with their original rules kept: `compliance.childrens-data` (ask for age on signup), `compliance.price-transparency` (renewal stated next to the buy button), and `compliance.marketing-unsubscribe` (unsubscribe and a real postal address in launch emails).
+- Each new or strengthened record cites the reel in its references. The reel's figures and claims are the creator's and are not verified here.
+- Tests for the new and strengthened records are in `tests/unit/test_reel_rules_DgfuEejyaTn.py`.
+
 Earlier in this release:
 
 Policy catalog `2026.12.3`, 139 policies (was 124). Contract `1.0` is unchanged. No policy id was removed.
