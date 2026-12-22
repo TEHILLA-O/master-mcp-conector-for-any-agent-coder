@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `guardian_route_skills` is the recommended front door for choosing a skill. It scores bundled skills and policy groups with keyword, tag, domain, file-path, stage, and stack matching, then returns only the top 1–3 compact matches. `limit` defaults to 3 and is clamped to 1..3. An empty or unmatched task returns a fallback instead of the library. `guardian_suggest_skills` stays available and still returns skill text when asked.
+- `general.bundled-skills` now tells the agent to call `guardian_route_skills` first, then load only the named skill.
+- Dev lockfile updates `filelock` from 4.2.10 to 4.7.0 so `pip-audit` passes.
+
 Policy catalog `2026.12.7`, 151 policies (was 146). Contract `1.0` is unchanged. No policy id was removed.
 
 - Five new records from The Coding Sloth YouTube video AI Skills That ACTUALLY Stop The Slop, 4 December 2026, https://youtu.be/e4fd9cG3N2Q/: `general.code-slop-cleanup` in `policies/general/engineering.py` (review finished changes for useless comments, unnecessary tests, and lazy any types, and keep design boring and maintainable), `architecture.structural-slop-review` in `policies/assurance.py` (find tangled code and over-fragmented tiny modules, then report and plan with the owner before changing structure), `general.requirements-questions` in `policies/general/engineering.py` (interview the owner when a request is ambiguous, with a recommended default on each question), `general.verify-like-a-user` in `policies/general/engineering.py` (do not accept a done or tests-pass claim alone; keep an app-specific verification procedure and save proof), and `frontend.ui-slop-workflow` in `policies/frontend/ui.py` (the three-step UI polish order: design direction, interface refinement, then purposeful animation; recommended severity).

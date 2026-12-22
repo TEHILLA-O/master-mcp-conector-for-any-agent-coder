@@ -8,6 +8,7 @@ It does not call a language model, edit files, run shell commands, or fetch URLs
 
 | Tool | When |
 | --- | --- |
+| `guardian_route_skills` | First. Returns only the 2–3 most relevant stored skills or policy groups for the task |
 | `guardian_start_task` | Before a non-trivial change |
 | `guardian_get_standards` | When you need the matching rules, not the whole catalog |
 | `guardian_plan_implementation` | Before editing |
@@ -22,6 +23,26 @@ It does not call a language model, edit files, run shell commands, or fetch URLs
 | `guardian_suggest_models` | Before choosing a model. Cheapest adequate tier, no provider call |
 
 Readiness is `VERIFIED`, `BLOCKED`, `PARTIALLY_VERIFIED`, or `UNVERIFIED`. A written summary cannot mark a task verified.
+
+## Skill router
+
+`guardian_route_skills` is the front door when an agent needs a skill or a policy group. It scores the bundled skills in `src/engineering_guardian/skills/library/` and the stored policy groups. It returns at most three compact matches. It does not return skill text or the full catalog.
+
+Scoring is deterministic. A match needs a keyword, tag, domain, name, or specific file-path hint. Stage and stack add score after that. Ties break by score, then signal count, then bundled skill before policy group, then id. `limit` defaults to 3 and is clamped to 1..3. An empty or unmatched task returns no matches and a fallback.
+
+```json
+{
+  "request": {
+    "task": "Polish the landing page so it stops looking AI generated",
+    "stack": "react typescript",
+    "file_paths": ["src/pages/Landing.tsx"],
+    "stage": "implement",
+    "limit": 3
+  }
+}
+```
+
+Call that payload on `guardian_route_skills`. Load a named bundled skill with `guardian_suggest_skills` and `skill_name`. Load a policy group with `guardian_get_standards` using the `task_category` in the match.
 
 ## Run locally
 

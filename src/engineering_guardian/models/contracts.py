@@ -446,3 +446,40 @@ class SuggestSkillsResult(ResponseMeta):
     available: list[str]
     not_copied: list[str]
     limitations: list[str]
+
+
+class RouteSkillsRequest(APIModel):
+    """Ask which stored skills and policy groups fit a task. Guardian does not run them."""
+
+    task: str = Field(default="", max_length=_TEXT)
+    stack: str = Field(default="", max_length=400)
+    file_paths: list[str] = Field(default_factory=list, max_length=40)
+    stage: str = Field(default="", max_length=80)
+    limit: int = Field(default=3)
+
+
+class RoutedSkillLoad(APIModel):
+    tool: str
+    arguments: dict[str, str]
+    instruction: str
+
+
+class RoutedSkillMatch(APIModel):
+    id: str
+    name: str
+    kind: str
+    area: str
+    score: int
+    reasons: list[str]
+    summary: str
+    when_to_use: str
+    related_policies: list[str]
+    load: RoutedSkillLoad
+
+
+class RouteSkillsResult(ResponseMeta):
+    matches: list[RoutedSkillMatch]
+    matched: bool
+    limit: int
+    fallback: str | None = None
+    limitations: list[str]

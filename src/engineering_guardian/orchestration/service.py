@@ -51,6 +51,8 @@ from engineering_guardian.models.contracts import (
     QualityGateResult,
     ReviewInput,
     ReviewResult,
+    RouteSkillsRequest,
+    RouteSkillsResult,
     SkillProposal,
     SkillRequest,
     StandardsQuery,
@@ -102,6 +104,7 @@ from engineering_guardian.reporting.redaction import Redactor, instruction_overr
 from engineering_guardian.security.boundaries import scan_untrusted
 from engineering_guardian.skills.generator import propose_skill
 from engineering_guardian.skills.library_catalog import suggest_skills as suggest_bundled_skills
+from engineering_guardian.skills.router import route_skills as route_stored_skills
 from engineering_guardian.verification.gates import (
     GateQuery,
     evaluate_gates,
@@ -671,6 +674,9 @@ class GuardianService:
 
     def suggest_skills(self, request: SuggestSkillsRequest) -> SuggestSkillsResult:
         return suggest_bundled_skills(request)
+
+    def route_skills(self, request: RouteSkillsRequest) -> RouteSkillsResult:
+        return route_stored_skills(request)
 
     def _detail(self, policy: Policy, detail: DetailLevel) -> PolicyDetail:
         mandatory = policy.mandatory if detail is DetailLevel.FULL else policy.mandatory[:6]

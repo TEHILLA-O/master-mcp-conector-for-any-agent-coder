@@ -135,6 +135,7 @@ async def test_in_memory_client_lists_and_calls_tools() -> None:
             "guardian_review_reliability",
             "guardian_review_security",
             "guardian_review_ui",
+            "guardian_route_skills",
             "guardian_start_task",
             "guardian_suggest_models",
             "guardian_suggest_skills",
@@ -149,6 +150,37 @@ async def test_in_memory_client_lists_and_calls_tools() -> None:
         assert result.structured_content["task_category"] == "feature"
         invalid = await client.call_tool("guardian_start_task", {"task": {"description": ""}})
         assert invalid.is_error is True
+        assert "request" in schemas["guardian_route_skills"]["properties"]
+        routed = await client.call_tool(
+            "guardian_route_skills",
+            {
+                "request": {
+                    "task": "Polish the landing page so it stops looking AI generated",
+                    "stack": "react typescript",
+                    "file_paths": ["src/pages/Landing.tsx"],
+                    "stage": "implement",
+                    "limit": 3,
+                }
+            },
+        )
+        assert routed.is_error is False
+        assert routed.structured_content is not None
+        body = routed.structured_content
+        assert body["matched"] is True
+        assert 1 <= len(body["matches"]) <= 3
+        assert body["limit"] == 3
+        first = body["matches"][0]
+        assert {"id", "name", "kind", "score", "reasons", "summary", "when_to_use", "load"} <= set(
+            first
+        )
+        assert first["load"]["tool"]
+        assert "content" not in first
+        empty = await client.call_tool("guardian_route_skills", {"request": {"task": ""}})
+        assert empty.is_error is False
+        assert empty.structured_content is not None
+        assert empty.structured_content["matches"] == []
+        assert empty.structured_content["matched"] is False
+        assert empty.structured_content["fallback"]
 
 
 def _free_port() -> int:
