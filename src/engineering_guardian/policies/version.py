@@ -1,4 +1,4 @@
 """Policy catalog version. Bump when mandatory requirements change."""
 
-POLICY_VERSION = "2026.12.6"
-PREVIOUS_POLICY_VERSION = "2026.12.5"
+POLICY_VERSION = "2026.12.7"
+PREVIOUS_POLICY_VERSION = "2026.12.6"

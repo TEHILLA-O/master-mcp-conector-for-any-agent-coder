@@ -1,6 +1,6 @@
 # Coverage matrix
 
-Catalog `2026.12.6`. This maps each named framework item to the policy ids that carry the check. A policy is a record the coding agent applies. It is not a certification, a scan, or a legal conclusion.
+Catalog `2026.12.7`. This maps each named framework item to the policy ids that carry the check. A policy is a record the coding agent applies. It is not a certification, a scan, or a legal conclusion.
 
 ## OWASP Top 10 2021
 
@@ -261,3 +261,15 @@ Source: Instagram reel by Ryan Naghibzadeh - App Marketing & Growth (@ryannaghib
 | 11. Copy your whole code: no original source in the browser | `security.source-map-exposure` (strengthened), related `security.exposed-git-directory` |
 | 12. Database password in error: no debug error pages with credentials | `general.api` (strengthened), related `security.api-inventory` |
 | 13. Download every photo: user upload buckets are private | `infrastructure.public-object-storage` (strengthened), related `security.supabase-storage-policies` |
+
+## Anti-slop checks added in catalog 2026.12.7 (YouTube e4fd9cG3N2Q)
+
+Source: YouTube video by The Coding Sloth, 4 December 2026, https://youtu.be/e4fd9cG3N2Q/, titled AI Skills That ACTUALLY Stop The Slop.
+
+| Check from the video | Policy id |
+| --- | --- |
+| Code slop: useless comments, unnecessary tests, lazy any types, spaghetti growth, poor design accepted because it works | `general.code-slop-cleanup` (new), related `general.quality` and `backend.typescript` |
+| Structural slop: tangled code and over-fragmented tiny modules | `architecture.structural-slop-review` (new), related `architecture.boundaries` |
+| Human slop: ambiguous requests built without interviewing the owner | `general.requirements-questions` (new) |
+| Trust-me slop: done or tests pass accepted without user-like proof | `general.verify-like-a-user` (new), related `general.testing` |
+| UI slop: generic design, skipped refinement, and unnecessary animation | `frontend.ui-slop-workflow` (new, recommended), related `frontend.visual-craft-and-antipatterns`, `frontend.design-engineering`, and `general.bundled-skills` |
