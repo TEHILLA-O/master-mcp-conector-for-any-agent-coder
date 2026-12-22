@@ -133,7 +133,7 @@ POLICIES: tuple[Policy, ...] = (
         summary="Guardian recommends a bundled shared skill when it helps the task, and the policy stays the check.",
         applies_when="Tasks where a copied shared skill adds design, motion, visual, or copy guidance.",
         mandatory=[
-            "Call guardian_suggest_skills with the task description to see which bundled skill fits.",
+            "Call guardian_route_skills with the task description first. Load only the named bundled skill with guardian_suggest_skills.",
             "Use heydamir-unslop when a UI, landing page, or dashboard looks AI generated or frontend.visual-craft-and-antipatterns flags it.",
             "Use emil-design-eng when a UI task touches motion, interaction states, easing, or reduced motion.",
             "Use creative-design when a task creates or reviews hero images, visuals, or creative direction.",

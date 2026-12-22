@@ -9,6 +9,7 @@ Engineering Guardian is a stateless MCP server. The coding agent reasons about t
 - **Auth boundary.** `TokenVerifier` plus `AuthSettings` installs the SDK bearer middleware on `/mcp`. `/health` is a custom route, which the SDK leaves public. A static bearer token is the first verifier. Replacing it with JWT or introspection does not require tool changes. `validate_token_resource` is on, and the static verifier sets `AccessToken.resource` to the MCP URL.
 - **No database.** Project context arrives on each call. Source and diffs are not stored.
 - **Policy data, not prompts.** Policies are versioned Python records (`2026.12.7`). Selection is an intersection of language, framework, application type, deployment, category, sensitivity, and risk. `selector_mode="any"` is used where a control applies to more than one of those dimensions. The catalog is not returned whole. Conflicts are reported. A call does not rewrite a policy. The framework map is [coverage](coverage-matrix.md).
+- **Skill router.** `guardian_route_skills` scores bundled skills and policy groups with deterministic keyword, tag, domain, path, stage, and stack matching. It returns only the top 1–3 compact matches. It does not dump the library or call a language model.
 - **Evidence is classified.** A tool exit code or SARIF result is a deterministic record. A sentence from the agent is an assertion. A hash does not prove a command ran. Details are in [assurance](assurance.md).
 - **Reviews are heuristic.** Pattern checks run on the submitted text. They cite a file and line. They do not open the workspace, and they do not claim a clean scan is a proof of safety.
 - **Measurements and screenshots.** Performance numbers are accepted only when the caller supplies them. Screenshot fields are references. `visual_inspection_performed` stays false.
@@ -23,7 +24,7 @@ Engineering Guardian is a stateless MCP server. The coding agent reasons about t
 | Policy | `policies/` | Models |
 | Planning and reviews | `orchestration/`, `analyzers/` | Policy registry |
 | Gates | `verification/` | Evidence models |
-| Skills | `skills/generator.py` | Redaction |
+| Skills | `skills/generator.py`, `skills/library_catalog.py`, `skills/router.py` | Redaction, bundled library |
 | HTTP limits and logs | `observability/` | Settings |
 
 Tool functions validate arguments and call `GuardianService`. They do not contain policy text.

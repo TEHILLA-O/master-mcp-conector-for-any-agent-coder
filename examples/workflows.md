@@ -2,6 +2,24 @@
 
 These use the fixtures in `tests/fixtures/scenarios.py`. Guardian does not run the product tests or the browser. The coding agent does.
 
+## Skill router
+
+Call `guardian_route_skills` before loading a skill or the policy catalog:
+
+```json
+{
+  "request": {
+    "task": "Review the login form for SQL injection and SSRF",
+    "stack": "python fastapi",
+    "file_paths": ["src/auth/login.py"],
+    "stage": "review",
+    "limit": 3
+  }
+}
+```
+
+The result lists at most three matches. A security task returns `policy.security` with compact policy ids such as `security.ssrf`, and tells the agent to call `guardian_get_standards` and `guardian_review_security`. A UI polish task returns bundled skills such as `heydamir-unslop`, and tells the agent to call `guardian_suggest_skills` with that `skill_name`. An unmatched task returns no matches.
+
 ## A. FastAPI route
 
 1. `guardian_start_task` classifies the SQL-and-loop task as `security` and selects the FastAPI, Python, PostgreSQL, and Docker policies.

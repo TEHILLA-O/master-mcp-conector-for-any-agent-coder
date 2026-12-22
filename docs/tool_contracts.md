@@ -4,6 +4,7 @@ All tools accept one object argument and return a model with `contract_version`,
 
 | Tool | Call it when | Argument | Result |
 | --- | --- | --- | --- |
+| `guardian_route_skills` | First, before loading skills or the policy catalog | `RouteSkillsRequest` | At most three matches: id, score, reasons, when to use, related policy ids, and the load tool. Empty or unmatched tasks return `matched: false` and a fallback |
 | `guardian_start_task` | A task is about to start | `TaskContext` | Category, policies, phases, gates, next action |
 | `guardian_get_standards` | You need the matching rules | `StandardsQuery` | A subset of the catalog |
 | `guardian_plan_implementation` | Before editing | `TaskContext` | Approach, alternatives, constraints, definition of done, primitives rule, and design-engineering rules when the task builds UI |
@@ -27,6 +28,9 @@ All tools accept one object argument and return a model with `contract_version`,
 | `guardian_propose_policy_change` | A policy edit is proposed | `PolicyProposalRequest` | A proposal with `applied: false` |
 | `guardian_disclose_payload` | Before sending code to the remote server | `DisclosureRequest` | Field names and sizes, not file bodies |
 | `guardian_suggest_models` | Before selecting a model | `SuggestModelsRequest` | Tiers, a non-premium default, `requires_authorization` on premium rows, and policy `general.model-cost-authorization`. No provider call. The caller chooses |
+| `guardian_suggest_skills` | After the router named a bundled skill, or to load skill text | `SuggestSkillsRequest` | Matching bundled skills. `detail=full` includes skill text. Prefer `guardian_route_skills` first |
+
+`RouteSkillsRequest.task` is the task description. Optional hints are `stack`, `file_paths`, `stage`, and `limit`. `limit` defaults to 3 and is clamped to 1..3.
 
 `ReviewInput.files` and `diff` are the only code Guardian sees. `screenshots` are references. `measurements` are the caller's numbers.
 
