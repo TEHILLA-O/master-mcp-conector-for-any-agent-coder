@@ -98,6 +98,36 @@ POLICIES: tuple[Policy, ...] = (
         references=["The project's architecture note, when it has one."],
     ),
     Policy(
+        id="architecture.structural-slop-review",
+        family="architecture",
+        summary="Find tangled code and over-fragmented tiny modules, then report the findings and plan the refactor with the owner before changing structure.",
+        applies_when="The task category is architecture, or a review of a growing codebase.",
+        categories=["architecture"],
+        mandatory=[
+            "Detect tangled code, where a change in one area leaks into another.",
+            "Detect over-fragmented tiny modules, where understanding one thing means opening many files.",
+            "Report findings before modifying code: the problem, the proposed fix, the before and after structure, and which fix to tackle first.",
+            "Plan the refactor with the owner before changing the structure.",
+        ],
+        recommended=[
+            "Related: architecture.boundaries keeps the module boundaries the system already relies on enforceable.",
+        ],
+        anti_patterns=[
+            "Refactoring structure before the findings report is written.",
+            "A change in one module that forces edits in unrelated modules.",
+            "A feature split across so many tiny files that one behavior cannot be read in one place.",
+        ],
+        verification=[
+            "A findings report with the problem, the proposed fix, the before and after structure, and the first fix to tackle.",
+            "The owner's plan for the refactor, recorded before the structural change.",
+        ],
+        evidence=["The findings report and the refactor plan agreed with the owner."],
+        references=[
+            "Inspired by Matt Pocock's improve-codebase-architecture skill (https://skills.sh/mattpocock/skills/improve-codebase-architecture).",
+            "Source: YouTube video by The Coding Sloth, 4 December 2026, https://youtu.be/e4fd9cG3N2Q, titled AI Skills That ACTUALLY Stop The Slop. Figures and claims in the video are the creator's and are not verified here.",
+        ],
+    ),
+    Policy(
         id="frontend.design",
         family="frontend",
         summary="Visual decisions follow the product, the audience, and evidence from a browser.",

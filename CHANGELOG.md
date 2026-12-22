@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+Policy catalog `2026.12.7`, 151 policies (was 146). Contract `1.0` is unchanged. No policy id was removed.
+
+- Five new records from The Coding Sloth YouTube video AI Skills That ACTUALLY Stop The Slop, 4 December 2026, https://youtu.be/e4fd9cG3N2Q/: `general.code-slop-cleanup` in `policies/general/engineering.py` (review finished changes for useless comments, unnecessary tests, and lazy any types, and keep design boring and maintainable), `architecture.structural-slop-review` in `policies/assurance.py` (find tangled code and over-fragmented tiny modules, then report and plan with the owner before changing structure), `general.requirements-questions` in `policies/general/engineering.py` (interview the owner when a request is ambiguous, with a recommended default on each question), `general.verify-like-a-user` in `policies/general/engineering.py` (do not accept a done or tests-pass claim alone; keep an app-specific verification procedure and save proof), and `frontend.ui-slop-workflow` in `policies/frontend/ui.py` (the three-step UI polish order: design direction, interface refinement, then purposeful animation; recommended severity).
+- Each new record cites the video in its references and names related existing policies on a Related line instead of duplicating them: `general.quality` and `backend.typescript`; `architecture.boundaries`; `general.testing`; `frontend.visual-craft-and-antipatterns`, `frontend.design-engineering`, and `general.bundled-skills`.
+- The video's figures and claims are the creator's and are not verified here.
+- Tests for the five new records are in `tests/unit/test_youtube_rules_e4fd9cG3N2Q.py`.
+
 Policy catalog `2026.12.6`, 146 policies (was 144). Contract `1.0` is unchanged. No policy id was removed.
 
 - Two new records from an Instagram reel by Ryan Naghibzadeh - App Marketing & Growth (@ryannaghib), 24 November 2026, https://www.instagram.com/reel/DgHE7O6Omft/, titled What a hacker tries next on your vibe coded app, Part 2: `security.refund-revokes-entitlement` in `policies/compliance/consumer.py` (a refund or revoked purchase removes the paid access, including app store refunds) and `compliance.upload-location-metadata` in the same file (strip GPS and device metadata from uploaded photos before others can see them).

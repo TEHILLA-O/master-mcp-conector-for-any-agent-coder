@@ -324,4 +324,38 @@ POLICIES: tuple[Policy, ...] = (
             "MDN: View Transition API, font-variant-numeric, text-wrap, env() safe area insets",
         ],
     ),
+    Policy(
+        id="frontend.ui-slop-workflow",
+        family="frontend",
+        summary="UI polish follows a three-step order: a distinct design direction, interface refinement, then purposeful animation. These steps are recommended, not a failing check.",
+        applies_when="User-facing web, frontend, or React work, including landing pages, dashboards, and visual polish.",
+        application_types=["web", "frontend"],
+        frameworks=["react"],
+        categories=["ui"],
+        selector_mode="any",
+        mandatory=[
+            "When polishing user-facing UI, follow the three-step order: design direction, then interface refinement, then purposeful animation.",
+        ],
+        recommended=[
+            "Step 1: establish a distinct design direction and flag generic UI slop, such as purple gradients and default fonts.",
+            "Step 2: refine accessibility, layout, copy, typography, colour, polish, and motion.",
+            "Step 3: apply only purposeful animations and remove unnecessary ones.",
+            "Related: frontend.visual-craft-and-antipatterns covers visual anti patterns, frontend.design-engineering covers motion rules, and general.bundled-skills recommends the matching shared skills.",
+        ],
+        anti_patterns=[
+            "A purple gradient and a default font used as the design direction.",
+            "Animation added before the layout, copy, and accessibility are refined.",
+            "Decorative motion kept because it was already there.",
+        ],
+        verification=[
+            "A review note that records the design direction, the refinement findings, and which animations were kept or removed.",
+        ],
+        evidence=[
+            "The three-step review notes. Guardian does not see pixels.",
+        ],
+        references=[
+            "Inspired by Impeccable (https://impeccable.style/), Better Interface Skills (https://github.com/jakubkrehel/skills), and Emil Kowalski's animation skills (https://github.com/emilkowalski/skills).",
+            "Source: YouTube video by The Coding Sloth, 4 December 2026, https://youtu.be/e4fd9cG3N2Q, titled AI Skills That ACTUALLY Stop The Slop. Figures and claims in the video are the creator's and are not verified here.",
+        ],
+    ),
 )

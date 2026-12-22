@@ -155,4 +155,92 @@ POLICIES: tuple[Policy, ...] = (
             "No shared skill covers security or legal checks. Those stay in the security and compliance policies.",
         ],
     ),
+    Policy(
+        id="general.code-slop-cleanup",
+        family="general",
+        summary="Finished changes are reviewed for code slop: useless comments, unnecessary tests, lazy any types, spaghetti growth, and hacky design.",
+        applies_when="Every task that changes code.",
+        mandatory=[
+            "Review the finished change for useless comments, unnecessary tests, and lazy any types.",
+            "Do not allow random spaghetti growth in existing code.",
+            "Clean up poor design. Do not accept code merely because it works.",
+            "Prefer direct, boring, maintainable code over hacky or magical code.",
+            "Run the cleanup review afterwards in a separate conversation.",
+            "Enforce recurring rules with lint checks that report the exact file and line.",
+        ],
+        recommended=[
+            "Related: general.quality covers small, typed, reviewable changes, and backend.typescript covers blanket any and ts-ignore.",
+        ],
+        anti_patterns=[
+            "A comment that restates the next line.",
+            "A test that exists only to raise a coverage number.",
+            "An any type used to skip a type error.",
+            "A working change that leaves tangled or magical code in place.",
+        ],
+        verification=[
+            "A cleanup review of the finished diff, run after the change in a separate conversation.",
+            "Lint output that names the file and line for each remaining slop pattern.",
+        ],
+        evidence=["The cleanup review notes and the lint output with file and line."],
+        references=[
+            "Inspired by Cursor deslop (https://skills.sh/cursor/plugins/deslop), thermo-nuclear code quality review (https://skills.sh/cursor/plugins/thermo-nuclear-code-quality-review), and Cloudflare oxlint-config (https://skills.sh/cloudflare/oxlint-config/migrate-oxlint-config).",
+            "Source: YouTube video by The Coding Sloth, 4 December 2026, https://youtu.be/e4fd9cG3N2Q, titled AI Skills That ACTUALLY Stop The Slop. Figures and claims in the video are the creator's and are not verified here.",
+        ],
+    ),
+    Policy(
+        id="general.requirements-questions",
+        family="general",
+        summary="When a request is ambiguous or underspecified, interview the owner before building, with a recommended default on each question.",
+        applies_when="Every task whose request is ambiguous or underspecified.",
+        mandatory=[
+            "When a request is ambiguous or underspecified, interview the owner before building.",
+            "Provide a recommended default answer with each question.",
+            "Surface edge cases or considerations the owner may not have thought of.",
+        ],
+        recommended=[
+            "Let the owner accept a recommended default with a short yes, then record the answers before implementation starts.",
+        ],
+        anti_patterns=[
+            "Guessing the missing requirements and shipping the guess.",
+            "A question with no recommended default.",
+            "Starting the build while open questions remain unanswered.",
+        ],
+        verification=[
+            "The question list, each recommended default, and the owner's answers, recorded before the change.",
+        ],
+        evidence=["The interview notes with questions, recommended defaults, and answers."],
+        references=[
+            "Inspired by Matt Pocock's grill-me skill (https://skills.sh/mattpocock/skills/grill-me).",
+            "Source: YouTube video by The Coding Sloth, 4 December 2026, https://youtu.be/e4fd9cG3N2Q, titled AI Skills That ACTUALLY Stop The Slop. Figures and claims in the video are the creator's and are not verified here.",
+        ],
+    ),
+    Policy(
+        id="general.verify-like-a-user",
+        family="general",
+        summary="An agent's done or tests-pass claim is not enough. Verify the app the way a real user would, and save proof.",
+        applies_when="Every task that changes user-facing or runnable behavior.",
+        mandatory=[
+            "Do not accept an agent's done or tests pass claim alone.",
+            "Maintain an app-specific verification procedure covering how to start the app, exercise it like a real user, and save verifiable proof after each change.",
+        ],
+        recommended=[
+            "Related: general.testing records real check results and keeps failing checks visible.",
+            "Create the app-specific verification procedure once, then reuse it after every change.",
+        ],
+        anti_patterns=[
+            "A done claim with no saved proof.",
+            "Tests pass used as the only evidence that the app works.",
+            "A verification note that does not say how the app was started or exercised.",
+        ],
+        verification=[
+            "Start the app with the recorded procedure, exercise the changed flow like a real user, and save the proof.",
+        ],
+        evidence=[
+            "The app-specific verification procedure and the saved proof from the user-like pass.",
+        ],
+        references=[
+            "Inspired by Lauren Tan's create-verification-skill (https://skills.sh/cursor/plugins/create-verification-skill).",
+            "Source: YouTube video by The Coding Sloth, 4 December 2026, https://youtu.be/e4fd9cG3N2Q, titled AI Skills That ACTUALLY Stop The Slop. Figures and claims in the video are the creator's and are not verified here.",
+        ],
+    ),
 )

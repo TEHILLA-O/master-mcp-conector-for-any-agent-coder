@@ -164,6 +164,21 @@ _RECORDS = {
             "2026.11.1 evidence protocol required at HIGH and CRITICAL",
         ),
     ),
+    "frontend.ui-slop-workflow": PolicyRecord(
+        policy_id="frontend.ui-slop-workflow",
+        owner="engineering-guardian",
+        severity="RECOMMENDED",
+        scope="User-facing web, frontend, and React visual polish.",
+        activation="When policy selection includes this id.",
+        verification="A three-step review note covering design direction, refinement, and purposeful animation.",
+        references=(
+            "Impeccable, https://impeccable.style/",
+            "Better Interface Skills, https://github.com/jakubkrehel/skills",
+            "Emil Kowalski skills, https://github.com/emilkowalski/skills",
+        ),
+        compatibility="",
+        history=("2026.12.7 UI slop workflow added from The Coding Sloth video e4fd9cG3N2Q",),
+    ),
     "frontend.design-engineering": PolicyRecord(
         policy_id="frontend.design-engineering",
         owner="engineering-guardian",

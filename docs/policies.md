@@ -1,6 +1,6 @@
 # Policies
 
-Catalog version: `2026.12.6`. Contract version: `1.0`. The previous catalog is `2026.12.5`.
+Catalog version: `2026.12.7`. Contract version: `1.0`. The previous catalog is `2026.12.6`.
 
 `guardian_get_standards` returns the records whose selectors match the request. Empty selector lists mean "no constraint". `selector_mode` is `all` unless a record says `any`.
 
@@ -10,15 +10,15 @@ Summary detail returns id, summary, when it applies, and up to six mandatory rul
 
 | Family | Ids |
 | --- | --- |
-| General | `general.quality`, `general.testing`, `general.api`, `general.model-cost-authorization` |
+| General | `general.quality`, `general.testing`, `general.api`, `general.model-cost-authorization`, `general.bundled-skills`, `general.code-slop-cleanup`, `general.requirements-questions`, `general.verify-like-a-user` |
 | Security | `security.supply-chain`, `security.application`, `security.backend`, `security.identity`, `security.data`, `security.sensitive-data`, `security.infrastructure`, `security.mcp`, plus the resource, abuse, and gap records in `policies/security/controls.py` |
 | Backend | `backend.python`, `backend.fastapi`, `backend.typescript`, `backend.javascript`, plus the loop and exhaustion records in `policies/backend/stacks.py` |
-| Frontend | `frontend.react`, `frontend.ui`, `frontend.design-engineering`, `frontend.visual-craft-and-antipatterns`, `frontend.ui-support-patterns` |
+| Frontend | `frontend.react`, `frontend.ui`, `frontend.design-engineering`, `frontend.visual-craft-and-antipatterns`, `frontend.ui-support-patterns`, `frontend.ui-slop-workflow` |
 | Performance | `performance.backend`, `performance.api`, `performance.frontend`, `performance.homepage-post-pagination` |
 | Infrastructure | `infrastructure.docker`, `infrastructure.kubernetes`, `infrastructure.postgresql`, `infrastructure.autoscaling-cost-cap`, `infrastructure.public-object-storage`, `infrastructure.iam-least-privilege` |
 | Reliability | `reliability.operations`, `reliability.model-grounding` |
 | Evolution | `evolution.api`, `evolution.data` |
-| Architecture | `architecture.boundaries` |
+| Architecture | `architecture.boundaries`, `architecture.structural-slop-review` |
 | Design | `frontend.design` |
 | Privacy | `privacy.transmission` |
 | Compliance | The consumer-protection records in `policies/compliance/consumer.py` |
@@ -34,6 +34,8 @@ Catalog `2026.12.4` adds the launch cost and launch safety rules from an Instagr
 Catalog `2026.12.5` adds the pre launch checks from an Instagram reel by Bloopy and AI (@bloopyai), 3 December 2026, https://www.instagram.com/reel/DgfuEejyaTn/. Three records are new: `compliance.self-hosted-fonts` (host fonts yourself), `compliance.session-recording-input-masking` (analytics must not record what people type), and `compliance.user-upload-copyright-agent` (copyright reports and a designated agent for user uploads). Three existing records are strengthened in place, with their original rules kept: `compliance.childrens-data` (ask for age on signup), `compliance.price-transparency` (say it renews, and how often, next to the buy button), and `compliance.marketing-unsubscribe` (unsubscribe and a real postal address in launch and waitlist emails). Each cites the reel in its references. The reel's figures and claims are the creator's and are not verified here.
 
 Catalog `2026.12.6` adds the vulnerability checks from an Instagram reel by Ryan Naghibzadeh - App Marketing & Growth (@ryannaghib), 24 November 2026, https://www.instagram.com/reel/DgHE7O6Omft/. Two records are new: `security.refund-revokes-entitlement` (a refund removes the paid access) and `compliance.upload-location-metadata` (strip location metadata from uploaded photos). Ten records are strengthened in place: `security.account-enumeration`, `security.direct-view-access-control`, `security.client-trusted-pricing`, `security.account-takeover`, `security.vector-store-isolation`, `compliance.promised-deletion`, `security.email-sender-authentication`, `security.source-map-exposure`, `general.api`, and `infrastructure.public-object-storage`. The mapping is in [coverage](coverage-matrix.md).
+
+Catalog `2026.12.7` adds five anti-slop records from The Coding Sloth YouTube video AI Skills That ACTUALLY Stop The Slop, 4 December 2026, https://youtu.be/e4fd9cG3N2Q/. Five records are new: `general.code-slop-cleanup` (review finished changes for useless comments, unnecessary tests, and lazy any types), `architecture.structural-slop-review` (tangled code and over-fragmented tiny modules, reported before any structural change), `general.requirements-questions` (interview the owner when a request is ambiguous, with a recommended default on each question), `general.verify-like-a-user` (do not accept a done or tests-pass claim alone), and `frontend.ui-slop-workflow` (the three-step UI polish order; recommended severity). Each cites the video and names related existing policies on a Related line. The mapping is in [coverage](coverage-matrix.md).
 
 Unknown languages or frameworks produce a note and the general records. They do not silently inherit a stack policy.
 
