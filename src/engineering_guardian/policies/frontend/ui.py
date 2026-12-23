@@ -164,9 +164,12 @@ POLICIES: tuple[Policy, ...] = (
             "Every view has a loading state, an empty state, and an error state when data can be absent or fail.",
             "Destructive actions require confirmation or undo.",
             "Keyboard users can reach and operate every new control, and focus remains visible.",
+            "Keyboard users can reach every control with Tab and Shift+Tab. Focus stays visible. Escape closes dialogs. Focus is not trapped except in a modal that returns focus on close.",
             'Every image has an alt attribute: alt text that describes the image, or alt="" when it is decorative.',
+            'Informative images have meaningful alt text. Decorative images use alt="".',
             "Layout is checked at 375, 768, 1280, and 1440 pixel widths, including overflow, tables, menus, and dialogs.",
             "Target WCAG 2.2 AA: contrast, names, semantic structure, and accessible errors.",
+            "Text contrast meets WCAG AA: at least 4.5:1 for normal text and 3:1 for large text and UI components.",
         ],
         recommended=[
             "Honor prefers-reduced-motion for non-essential animation.",
@@ -177,6 +180,8 @@ POLICIES: tuple[Policy, ...] = (
             "Color as the only signal for status.",
             "A control with no accessible name.",
             "Declaring the design correct because the component compiled.",
+            "A dialog that cannot be closed with Escape, or a keyboard trap with no way out.",
+            "Body text below 4.5:1 contrast, or a UI component below 3:1 contrast.",
         ],
         verification=[
             "Coding agent captures screenshots and runs an accessibility checker. Guardian does not see pixels.",

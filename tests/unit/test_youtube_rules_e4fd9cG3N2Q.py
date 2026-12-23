@@ -27,8 +27,8 @@ def _text(policy_id: str) -> str:
 
 
 def test_catalog_version_and_count() -> None:
-    assert POLICY_VERSION == "2026.12.8"
-    assert len(PolicyRegistry.load()) == 151
+    assert POLICY_VERSION == "2026.12.9"
+    assert len(PolicyRegistry.load()) == 157
 
 
 def test_new_records_cite_the_video() -> None:

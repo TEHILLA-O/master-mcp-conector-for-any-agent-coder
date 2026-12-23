@@ -18,6 +18,8 @@ POLICIES: tuple[Policy, ...] = (
             "Block the release check when the link is missing or the document is a placeholder.",
             "Log the check as pass or fail with the route that was examined. Do not log personal data from the form.",
             "Verify the privacy policy is a real, reachable page, linked from the app, the footer, and signup. A missing page, a 404, or placeholder copy fails the pre launch check.",
+            "Link the privacy policy before any personal data is collected, including the first form, waitlist, contact, signup, and checkout. A collection screen with no privacy policy link fails the pre launch check.",
+            "The privacy policy is written in clear language and matches the product's actual collection, sharing, and retention. Placeholder, outdated, or contradictory copy fails the check.",
         ],
         recommended=[
             "Keep the policy URL stable so an existing user can find the version they were shown.",
@@ -27,6 +29,7 @@ POLICIES: tuple[Policy, ...] = (
             "A production signup with no privacy policy link.",
             "A link to a document that says TODO.",
             "A footer with no privacy policy link on a site that collects personal data.",
+            "A contact or waitlist form that collects an email with no privacy policy link on that screen.",
         ],
         verification=[
             "A test or a review that the signup and the footer resolve a non-empty privacy policy."
@@ -107,15 +110,18 @@ POLICIES: tuple[Policy, ...] = (
             "Do not add a new processor in code until the list names it. Remove a processor that the product no longer uses.",
             "Record the inventory in review. Do not include API keys or customer payloads.",
             "Inventory analytics, AI providers, payments, email, storage, and auth used in code, and name each one in the privacy policy or subprocessor list.",
+            "Inventory every third-party script, pixel, analytics SDK, and other SDK. Record what personal data each one receives and whether it waits for consent before it loads.",
+            "A pixel or SDK that loads or shares personal data without that inventory and consent gate fails the pre launch check.",
         ],
         recommended=[
             "Note the country or region of each processor next to the name when the product makes a transfer disclosure.",
             "Open the network panel, list every domain that receives personal data, and match that list to the policy. Include error tracking and advertising pixels.",
-            "Related: UK GDPR and GDPR processor disclosure, ICO guidance, and CCPA or CPRA service-provider lists. This is an engineering check, not a legal conclusion.",
+            "Related: UK GDPR and GDPR processor disclosure, ICO guidance, and CCPA or CPRA service-provider lists. Pair with compliance.cookie-consent for the consent gate and security.third-party-script-integrity for script integrity. This is an engineering check, not a legal conclusion.",
         ],
         anti_patterns=[
             "An analytics or model SDK added with no change to the processor list.",
             "A tracking pixel, payment SDK, or auth provider that the privacy policy never names.",
+            "A third-party script, pixel, or SDK that loads on first paint with no inventory and no consent gate.",
         ],
         verification=[
             "A review that every outbound personal-data client has a matching processor name."
@@ -173,6 +179,7 @@ POLICIES: tuple[Policy, ...] = (
             "Remove the component or replace it with a real record before release. Do not leave placeholder praise in production.",
             "Record which records were checked. Do not publish the person's private contact details in the engineering note.",
             "Flag placeholder, fabricated, or AI-generated testimonials, reviews, logos, and star ratings in marketing pages and landing copy before shipping.",
+            "Do not ship fake trust badges, invented customer counts, or synthetic social proof. A badge, count, or activity ticker the product cannot verify fails the check.",
         ],
         recommended=[
             "Label a demonstrative example as an example so it cannot be read as a customer quote.",
@@ -183,6 +190,7 @@ POLICIES: tuple[Policy, ...] = (
             "Hard-coded five-star quotes written by the team and presented as customers.",
             "A review count that is a constant in the frontend.",
             "Placeholder, fabricated, or AI-generated testimonials, logos, or star ratings left on a landing page.",
+            "A trust badge, customer count, or live activity ticker that the product cannot verify.",
         ],
         verification=[
             "A review that each testimonial on the page has a source record, or that the block was removed."
@@ -301,14 +309,18 @@ POLICIES: tuple[Policy, ...] = (
             "Classify each cookie and tracker as essential or not.",
             "Do not set a non-essential cookie or load its script before a recorded consent choice. Essential cookies may load without that choice.",
             "Offer a reject path that is as available as accept. A pre-ticked non-essential box is a failed check.",
+            "Require a real opt-in choice before non-essential trackers load. Implied consent, continued browsing, or a pre-selected accept is a failed check.",
+            "Reject is as easy as accept: same prominence, same number of clicks, and no extra screen.",
             "Log the consent choice id and the tracker category, not a device fingerprint beyond what the choice itself needs. Alert when a non-essential script is present on first paint.",
         ],
         recommended=[
-            "Remember the choice and do not ask again on every request once it is stored."
+            "Remember the choice and do not ask again on every request once it is stored.",
+            "Related: compliance.cookie-policy-present covers the cookie policy document that names each cookie and tracker.",
         ],
         anti_patterns=[
             "Analytics loaded in the document head before the banner.",
             "Reject hidden behind another screen while accept is one click.",
+            "A banner that treats continued browsing as consent, or that pre-selects accept.",
         ],
         verification=[
             "A test that the first document load contains no non-essential tracker, and that consent then allows it."
@@ -328,14 +340,17 @@ POLICIES: tuple[Policy, ...] = (
             "Provide a request path for access, export, and erasure that an authenticated person can find.",
             "Export the data the product holds for that person in a documented format. Erasure follows compliance.promised-deletion for the stores in scope.",
             "Authenticate the requester. Do not export one person's data to another. Close the request with a status the person can see.",
+            "Provide a self-service account and data deletion flow in the product, plus a GDPR or CCPA erasure request path. A privacy policy email with no in-product delete control fails the check.",
             "Log the request id, the type, and the status. Do not log the exported body. Alert when a request sits past the product's stated window.",
         ],
         recommended=[
-            "Make the export a file the person downloads, with the same access check as the account."
+            "Make the export a file the person downloads, with the same access check as the account.",
+            "Related: compliance.promised-deletion covers the stores that must actually drop the data after erasure.",
         ],
         anti_patterns=[
             "An email address on the privacy policy with no owner and no status.",
             "An export route that takes a user id from the query string and skips authentication.",
+            "A settings page with no self-service delete account or delete data control.",
         ],
         verification=[
             "A test that the account holder receives their export and a different account does not, and that erasure changes the request status."
@@ -356,14 +371,17 @@ POLICIES: tuple[Policy, ...] = (
             "Gate the account or the collection on an age check the product has defined. Do not collect more than the product needs before that check.",
             "Ask for age on the signup form, or use another age check the product has defined, before an account is created, so a child is not signed up without the check.",
             "When the check says the person is under the product's child threshold, stop the adult collection path and do not load non-essential trackers or model training use.",
+            "When a minor may use the app, collect verifiable parental consent before the child's account or data collection continues. An age gate with no parental consent path for a user under the threshold fails the check.",
             "Log the gate result as above or below the threshold, not the date of birth. Alert when the collection path runs with no age gate in a child-directed build.",
         ],
         recommended=[
-            "Keep the threshold and the blocked fields in configuration the review can read."
+            "Keep the threshold and the blocked fields in configuration the review can read.",
+            "Related: COPPA, GDPR-K, and the UK Children's Code (Age Appropriate Design Code) are common reasons for this control. Pair with compliance.kids-data-in-ai when a child can reach a model.",
         ],
         anti_patterns=[
             "A child-directed app with the same trackers and the same profile form as an adult product.",
             "Asking for a date of birth and then ignoring it.",
+            "A user under the child threshold who continues into the adult collection path with no parental consent check.",
         ],
         verification=[
             "A test account under the threshold does not enter the adult collection or tracker path."
@@ -406,26 +424,31 @@ POLICIES: tuple[Policy, ...] = (
     Policy(
         id="compliance.checkout-terms",
         family="compliance",
-        summary="Checkout shows the terms of service and the refund policy before the person pays.",
-        applies_when="Web and frontend apps that take a payment.",
+        summary="Signup and checkout show the terms of service, and checkout also shows the refund policy, before the person continues.",
+        applies_when="Web and frontend apps that create an account or take a payment.",
         application_types=["web", "frontend"],
         mandatory=[
             "Link the terms of service and the refund policy from the checkout screen, and make both documents resolve.",
             "The person can open them before confirming payment. A missing refund policy on a paid product fails the check.",
             "Do not confirm payment on a screen that has neither link.",
+            "Link the terms of service from signup as well as checkout. Both documents are reachable and written so a person can read them.",
+            "The refund policy states refund, cancellation, and cooling-off terms before purchase. A paid product with no cooling-off or cancellation terms in that document fails the check.",
             "Record the URLs in the review.",
         ],
         recommended=[
-            "Keep the refund conditions in the refund document, not only in a chat reply."
+            "Keep the refund conditions in the refund document, not only in a chat reply.",
+            "Related: this is an engineering check, not a legal conclusion. Cooling-off and cancellation rules depend on the markets the product serves.",
         ],
         anti_patterns=[
             "A pay button with no terms link and no refund link.",
             "A refund link to an empty page.",
+            "Signup with no terms of service link.",
+            "A refund page that does not say how to cancel or whether a cooling-off period applies.",
         ],
         verification=[
-            "A review that both links on checkout return a document with the product's terms."
+            "A review that both links on checkout return a document with the product's terms, and that signup links the terms of service."
         ],
-        evidence=["The two URLs and the review result."],
+        evidence=["The terms and refund URLs and the review result."],
         references=[
             "Pair with compliance.price-transparency so the price and the terms are on the same step."
         ],
@@ -434,20 +457,23 @@ POLICIES: tuple[Policy, ...] = (
         id="compliance.unticked-consent",
         family="compliance",
         summary="Optional consent starts unticked, and the decline path does not shame the person.",
-        applies_when="Forms that ask for marketing, sharing, or other optional consent.",
+        applies_when="Forms that ask for marketing, terms, data use, sharing, or other consent.",
         application_types=["web", "frontend"],
         mandatory=[
             "Detect a checkbox or a toggle for an optional consent.",
             "Render it unticked. The accept and decline actions use neutral labels.",
             "A pre-ticked box or a decline label that insults or pressures the person fails the review. Do not submit the optional consent by default.",
+            "Marketing, terms, and data-use checkboxes start unchecked. Never pre-check them. A terms or data-use box that is checked in the HTML or default state fails the review.",
             "Record the control and its default in the review.",
         ],
         recommended=[
-            "Store the choice the person made, including a decline, so a later screen does not flip it."
+            "Store the choice the person made, including a decline, so a later screen does not flip it.",
+            "Related: compliance.no-dark-patterns covers trick opt-outs and hidden toggles beyond the consent checkbox.",
         ],
         anti_patterns=[
             "A newsletter box that is checked in the HTML.",
             "A decline button labeled as a personal failing.",
+            "A terms or data-use checkbox that is pre-checked on first render.",
         ],
         verification=[
             "A test that the optional checkbox is not selected on first render and that submit without a click does not record consent."
@@ -468,14 +494,17 @@ POLICIES: tuple[Policy, ...] = (
             "Send marketing mail only when the consent record says so. Include an unsubscribe control that the person can complete without signing in again.",
             "Honor an unsubscribe before the next marketing send. Do not hide the control in an image with no text alternative.",
             "Include a working unsubscribe control and a real postal address of the sender in every marketing or launch email, including updates sent to a waitlist.",
+            "Every marketing or promotional email includes a working one-click unsubscribe and a path to preference management. An unsubscribe that requires login, or that only reduces frequency, fails the check.",
             "Log the message class, the consent state, and the unsubscribe event. Do not log the message body. Alert when a marketing send has no unsubscribe header or link.",
         ],
         recommended=[
-            "Process an unsubscribe as an idempotent write so a second click still ends the mail."
+            "Process an unsubscribe as an idempotent write so a second click still ends the mail.",
+            "Related: CAN-SPAM, PECR, and one-click unsubscribe headers are common reasons for this control. This is an engineering check, not a legal conclusion.",
         ],
         anti_patterns=[
             "A marketing blast to every account.",
             "An unsubscribe link that 404s or that only reduces frequency with no stop.",
+            "A promotional email whose unsubscribe requires signing in, or that has no preference management path.",
         ],
         verification=[
             "A test that a recipient without consent is not mailed, and that unsubscribe stops the next send."
@@ -496,15 +525,18 @@ POLICIES: tuple[Policy, ...] = (
             "Detect a price on a product or plan page and the amount sent to the payment call.",
             "Show mandatory fees and the recurring amount before the confirmation step. The payment amount matches the amount that was shown.",
             "For a subscription, say clearly that it renews and how often, such as renews every month, right next to the buy or subscribe button.",
+            "Show the upfront total, including taxes, mandatory fees, and the renewal rate, before checkout. Hidden taxes or a renewal rate that appears only after pay fails the check.",
             "A fee that appears for the first time on the final button fails the check. Do not advertise a price the charge will exceed.",
             "Record the shown total and the charged total in the review or the test. Do not record the full card number.",
         ],
         recommended=[
-            "Name a tax that depends on location as a tax, and still show it before pay when the location is known."
+            "Name a tax that depends on location as a tax, and still show it before pay when the location is known.",
+            "Related: this is an engineering check for transparent pricing, not a legal conclusion.",
         ],
         anti_patterns=[
             "A headline price that omits a mandatory fee revealed only at payment.",
             "A checkout amount that does not match the plan the person selected.",
+            "Taxes or a renewal rate that appear for the first time after the person pays.",
         ],
         verification=[
             "A test that the payment request amount equals the total shown on the previous screen, fees included."
@@ -909,6 +941,190 @@ POLICIES: tuple[Policy, ...] = (
         references=[
             "CWE-200 Exposure of Sensitive Information to an Unauthorized Actor",
             "Source: Instagram reel by Ryan Naghibzadeh - App Marketing & Growth (@ryannaghib), 24 November 2026, https://www.instagram.com/reel/DgHE7O6Omft/. The reel, titled What a hacker tries next on your vibe coded app, Part 2, lists thirteen checks: random email at login, type /api/users, flip premium to true, refund and keep premium, reset link to my email, stay logged in, ask your AI for uploads, read deleted messages, home address in photos, fake emails from you, copy your whole code, database password in error, and download every photo. Figures and claims in the reel are the creator's and are not verified here.",
+        ],
+    ),
+    Policy(
+        id="compliance.cookie-policy-present",
+        family="compliance",
+        summary="An app that uses cookies or trackers ships with a cookie policy that names each cookie or tracker and its purpose.",
+        applies_when="Web and frontend apps that set cookies or load analytics, advertising, or other trackers.",
+        application_types=["web", "frontend"],
+        mandatory=[
+            "Detect cookies, local storage used as a tracker, pixels, and analytics or advertising scripts.",
+            "Require a cookie policy document in the product that names each cookie or tracker, whether it is essential, and its purpose.",
+            "Link the cookie policy from the cookie banner and from the footer or privacy policy. A missing page, a 404, or placeholder copy fails the pre launch check.",
+            "Do not ship a cookie or tracker the policy does not mention. Remove it or update the policy before release.",
+            "Log the check as pass or fail with the route that was examined. Do not log cookie values or personal data.",
+        ],
+        recommended=[
+            "Keep the cookie policy URL stable so a person can find the version they were shown.",
+            "Related: compliance.cookie-consent covers the opt-in banner. compliance.subprocessor-disclosure covers naming processors. UK and EU PECR and GDPR are common reasons for this control. This is an engineering check, not a legal conclusion.",
+        ],
+        anti_patterns=[
+            "Analytics cookies set with no cookie policy page.",
+            "A cookie policy that says the site uses only essential cookies while marketing pixels load.",
+            "A cookie banner with no link to a cookie policy.",
+        ],
+        verification=[
+            "A test or a review that the cookie banner and the footer resolve a non-empty cookie policy that names the trackers the app loads."
+        ],
+        evidence=[
+            "The URL that was checked, the tracker list, and the result of the test or review."
+        ],
+        references=[
+            "Distinct from compliance.cookie-consent, which is the consent choice before non-essential trackers load.",
+            "This is an engineering check for a pre launch cookie disclosure, not a legal conclusion.",
+        ],
+    ),
+    Policy(
+        id="compliance.data-minimization",
+        family="compliance",
+        summary="Forms, schemas, analytics, and APIs collect only the personal data the product needs for the stated purpose.",
+        applies_when="Apps that collect account, contact, device, analytics, or user-content data.",
+        application_types=["web", "frontend", "api", "service"],
+        mandatory=[
+            "Inventory the personal data collected in forms, database schemas, analytics events, and API payloads.",
+            "Keep only the fields the product needs for the stated purpose. Remove a field that has no current use.",
+            "Do not send extra personal data to analytics, logs, or a third party because the form happened to collect it.",
+            "A signup, checkout, or profile form that asks for data the product does not use fails the pre launch check.",
+            "Record the inventory in review. Do not paste user records into the note.",
+        ],
+        recommended=[
+            "Regenerate the inventory when a new field is added to a form, schema, analytics call, or API.",
+            "Related: compliance.privacy-collection-disclosure requires the privacy policy to name what is collected. security.sensitive-data covers retention of confidential data. GDPR data minimization and CCPA or CPRA purpose limits are common reasons for this control. This is an engineering check, not a legal conclusion.",
+        ],
+        anti_patterns=[
+            "A signup form that asks for a phone number, date of birth, and address the product never uses.",
+            "An analytics event that includes the full profile because the object was easy to serialize.",
+            "An API that returns more personal fields than the screen needs.",
+        ],
+        verification=[
+            "A review that maps each collected field to a current product purpose, or that removes the unused field."
+        ],
+        evidence=["The field-to-purpose map, with sample values removed."],
+        references=[
+            "Distinct from compliance.privacy-collection-disclosure, which checks that collected categories are named in the privacy policy.",
+        ],
+    ),
+    Policy(
+        id="compliance.no-dark-patterns",
+        family="compliance",
+        summary="The product does not use deceptive cancellation flows, trick opt-outs, confirmshaming, or hidden toggles.",
+        applies_when="Web and frontend apps with signup, checkout, consent, marketing, or cancellation screens.",
+        application_types=["web", "frontend"],
+        mandatory=[
+            "Detect cancellation, consent, marketing, and preference screens.",
+            "Do not hide a cancel, reject, or opt-out control, and do not make it harder to find than the matching accept or continue control.",
+            "Do not use confirmshaming, a trick opt-out, a disguised toggle, or a pre-selected choice that the person did not make.",
+            "A deceptive cancellation flow, a trick opt-out, confirmshaming, or a hidden toggle fails the pre launch check.",
+            "Record the screens that were checked. Do not record personal data from the form.",
+        ],
+        recommended=[
+            "Use the same visual weight and the same number of steps for reject as for accept.",
+            "Related: compliance.cancel-parity covers cancel steps versus signup steps. compliance.unticked-consent covers pre-ticked boxes and confirmshaming on consent. compliance.cookie-consent covers reject as easy as accept on the cookie banner. This is an engineering check, not a legal conclusion.",
+        ],
+        anti_patterns=[
+            "A cancel control hidden in a menu while subscribe is a primary button.",
+            "An opt-out labeled so the person appears to accept by declining.",
+            "A preference toggle that looks off while the setting is on.",
+            "A guilt modal that has no equally direct confirm.",
+        ],
+        verification=[
+            "A walkthrough of signup, consent, marketing, and cancel screens that lists each accept and decline control side by side."
+        ],
+        evidence=["The screen list and the control comparison."],
+        references=[
+            "FTC dark-pattern guidance and the UK DMCC Act unfair commercial practices rules are common reasons for this control.",
+        ],
+    ),
+    Policy(
+        id="compliance.substantiated-claims",
+        family="compliance",
+        summary="Marketing, performance, financial, legal, or health claims on the product are substantiated before they ship.",
+        applies_when="Marketing pages, landing copy, ads, and in-product claims about results, money, legal outcomes, or health.",
+        application_types=["web", "frontend"],
+        mandatory=[
+            "Detect marketing, performance, financial, legal, or health claims in landing copy, ads, and in-product text.",
+            "Ship a claim only when the team can point at a record, a measurement, or a source that supports it.",
+            "Remove or rewrite an unsupported claim before release. Do not leave placeholder results, invented savings, or unproven health or legal outcomes in production.",
+            "Record which claims were checked and the source used. Do not invent a study or a customer result.",
+        ],
+        recommended=[
+            "Label a projection or an example as an example so it cannot be read as a guaranteed result.",
+            "Related: compliance.authentic-testimonials covers fake reviews. compliance.no-ai-lawyer-claim and compliance.no-false-specialist-claim cover an AI that claims to be a lawyer or a specialist. FTC advertising substantiation and the UK DMCC Act are common reasons for this control. This is an engineering check, not a legal conclusion.",
+        ],
+        anti_patterns=[
+            "A landing page that promises a percentage improvement with no measurement behind it.",
+            "A financial claim of guaranteed returns or savings the product cannot show.",
+            "A health or legal outcome stated as fact with no source.",
+        ],
+        verification=[
+            "A review that each marketing, performance, financial, legal, or health claim has a source, or that the claim was removed."
+        ],
+        evidence=[
+            "The claim list and the source for each kept claim, or the diff that removed it."
+        ],
+        references=[
+            "This is a content-integrity check for the page the agent ships, not a legal opinion.",
+        ],
+    ),
+    Policy(
+        id="compliance.business-details-present",
+        family="compliance",
+        summary="The footer or legal pages show the legal entity name, a registered or business address, and a support contact email.",
+        applies_when="Web and frontend apps that collect personal data, take a payment, or send marketing.",
+        application_types=["web", "frontend"],
+        mandatory=[
+            "Detect a public site, a signup, a checkout, or a marketing send.",
+            "Show the legal entity name, a registered or business address, and a support contact email in the footer or on a legal page linked from the footer.",
+            "A missing entity name, a placeholder address, or a support email that does not resolve fails the pre launch check.",
+            "Record the footer or legal page that was checked. Do not invent an address or an entity name.",
+        ],
+        recommended=[
+            "Keep the same entity name and address on the privacy policy, the terms, and marketing email.",
+            "Related: compliance.marketing-unsubscribe requires a real postal address in marketing email. This is an engineering check, not a legal conclusion.",
+        ],
+        anti_patterns=[
+            "A production footer with no legal entity name and no support email.",
+            "A legal page that says TODO instead of a business address.",
+            "A support contact that is only a chat widget with no email.",
+        ],
+        verification=[
+            "A review that the footer or legal page shows the entity name, the address, and a working support email."
+        ],
+        evidence=["The page that was checked and the three details, with no customer data."],
+        references=[
+            "Company disclosure and ecommerce identity rules in several markets are a common reason for this control.",
+        ],
+    ),
+    Policy(
+        id="compliance.licensed-media",
+        family="compliance",
+        summary="Stock photos, illustrations, icons, fonts, and other media have a verified commercial licence and any required attribution.",
+        applies_when="Web, frontend, and marketing work that ships photos, illustrations, icons, fonts, audio, or video.",
+        application_types=["web", "frontend"],
+        mandatory=[
+            "Inventory stock photos, illustrations, icons, fonts, and other media the product ships.",
+            "Verify a commercial licence for each item, and include the attribution the licence requires.",
+            "Do not ship media with an unknown source, a personal-use-only licence, or missing required attribution.",
+            "Keep the licence record with the asset or in a media inventory the review can read.",
+            "Record the inventory in review. Do not copy licence keys or account credentials into the note.",
+        ],
+        recommended=[
+            "Prefer assets the team created or licensed for commercial use, and self-host fonts as compliance.self-hosted-fonts requires.",
+            "Related: compliance.self-hosted-fonts keeps the font licence file with self hosted fonts. compliance.user-upload-copyright-agent covers user uploads. This is an engineering check, not a legal conclusion.",
+        ],
+        anti_patterns=[
+            "A landing page photo downloaded from a search result with no licence record.",
+            "An icon set used commercially under a personal-use licence.",
+            "A font or illustration whose required attribution is missing from the product.",
+        ],
+        verification=[
+            "A review that each shipped stock photo, illustration, icon, font, and media file has a commercial licence and any required attribution."
+        ],
+        evidence=["The media inventory and the licence or attribution record for each item."],
+        references=[
+            "Distinct from compliance.user-upload-copyright-agent, which covers content users upload.",
         ],
     ),
 )
