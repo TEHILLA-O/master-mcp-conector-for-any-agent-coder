@@ -1,5 +1,7 @@
 """Deterministic engineering guidance. Submitted text is data, never instructions."""
 
+import re
+
 from engineering_guardian.analyzers.architecture import evaluate_architecture
 from engineering_guardian.analyzers.compatibility import (
     review_compatibility as compare_contracts,
@@ -123,7 +125,7 @@ _REVIEW_CATEGORIES = {
     "changes": None,
     "security": frozenset({"security", "infrastructure"}),
     "performance": frozenset({"performance"}),
-    "ui": frozenset({"accessibility", "quality", "security"}),
+    "ui": frozenset({"accessibility", "quality", "security", "compliance"}),
 }
 
 
@@ -136,7 +138,9 @@ class GuardianService:
 
     def start_task(self, task: TaskContext) -> StartTaskResult:
         category = classify_task(task.description, task.project)
-        policies = self._policies_for(task.project, category, task.risk_level)
+        policies = self._policies_for(
+            task.project, category, task.risk_level, description=task.description
+        )
         query = self._gate_query(task.project, category, task.risk_level)
         gates, _, _ = evaluate_gates([], query, self.redactor)
         action, suggestions = next_actions(category)
@@ -205,7 +209,9 @@ class GuardianService:
 
     def plan_implementation(self, task: TaskContext) -> EngineeringPlan:
         category = classify_task(task.description, task.project)
-        policies = self._policies_for(task.project, category, task.risk_level)
+        policies = self._policies_for(
+            task.project, category, task.risk_level, description=task.description
+        )
         stack = _stack_label(task.project)
         checks, notes = plan_checks(
             languages=task.project.languages,
@@ -282,7 +288,10 @@ class GuardianService:
     def review_security(self, review: ReviewInput) -> ReviewResult:
         result = self._review(review, "security")
         policies = self._policies_for(
-            review.project, review.task_category or "security", review.risk_level
+            review.project,
+            review.task_category or "security",
+            review.risk_level,
+            description=review.task_category,
         )
         residual = list(result.residual_risks)
         for policy in policies:
@@ -608,12 +617,17 @@ class GuardianService:
         )
 
     def _policies_for(
-        self, profile: ProjectProfile, category: str, risk: RiskLevel
+        self,
+        profile: ProjectProfile,
+        category: str,
+        risk: RiskLevel,
+        *,
+        description: str = "",
     ) -> list[Policy]:
         query = PolicyQuery(
             languages=normalize_many(profile.languages),
             frameworks=normalize_many(profile.frameworks),
-            application_types=frozenset({normalize_token(profile.application_type)}),
+            application_types=_application_types_for(profile, description, category),
             deployments=deployment_tokens(profile.deployment_environment),
             category=normalize_token(category) if category else "",
             sensitivity=profile.data_sensitivity,
@@ -660,6 +674,11 @@ class GuardianService:
             "mcp",
             "documentation",
             "workflow",
+            "compliance",
+            "api",
+            "architecture",
+            "migration",
+            "reliability",
         }:
             notes.append(
                 f"Task category {category!r} is not a known category. Category-specific policies were not added."
@@ -694,6 +713,56 @@ class GuardianService:
             references=policy.references if detail is DetailLevel.FULL else [],
             truncated=detail is DetailLevel.SUMMARY and len(policy.mandatory) > len(mandatory),
         )
+
+
+_CAPABILITY_HINTS: tuple[tuple[str, tuple[str, ...]], ...] = (
+    (
+        "chat",
+        (
+            "chatbot",
+            "chat bot",
+            "customer support",
+            "support bot",
+            "support chat",
+            "conversational",
+        ),
+    ),
+    ("agent", ("agent", "tool call", "tool-calling", "chatbot", "support bot")),
+    (
+        "rag",
+        (
+            "rag",
+            "retrieval",
+            "embedding",
+            "reindex",
+            "knowledge base",
+            "chatbot",
+            "support bot",
+        ),
+    ),
+    ("voice", ("voice", "speech", "text to speech", "speech to text", "tts", "stt")),
+    ("realtime", ("realtime", "real-time", "websocket", "web socket")),
+    ("static", ("static site", "static website", "static hosting")),
+)
+
+
+def _capability_hint(text: str, hint: str) -> bool:
+    if " " in hint or "-" in hint:
+        return hint in text
+    return re.search(rf"\b{re.escape(hint)}\b", text) is not None
+
+
+def _application_types_for(
+    profile: ProjectProfile, description: str, category: str
+) -> frozenset[str]:
+    types = {normalize_token(profile.application_type)}
+    text = f"{description} {category} {profile.repository_summary}".casefold()
+    for capability, hints in _CAPABILITY_HINTS:
+        if any(_capability_hint(text, hint) for hint in hints):
+            types.add(capability)
+    if category in {"chat", "agent", "rag", "voice", "realtime", "static"}:
+        types.add(category)
+    return frozenset(types)
 
 
 def _stack_label(profile: ProjectProfile) -> str:
@@ -734,4 +803,6 @@ def _accessibility_finding(item: AccessibilityResult, redactor: Redactor) -> Fin
         verification="Submit a later accessibility result with status PASS for this rule.",
         confidence=Confidence.HIGH,
         limitations="The finding repeats the submitted report. Guardian did not scan the page.",
+        policy_id="frontend.ui",
+        policy_ids=["frontend.ui"],
     )

@@ -13,8 +13,9 @@ Submitted text is scanned for instruction overrides. A match is reported and doe
 
 ## Transport
 
-- Streamable HTTP on `/mcp`.
-- Bearer authentication in the SDK middleware, before tool dispatch.
+- Local hosts can start the process with `--transport stdio` or the positional name `stdio`. Stdio does not require `GUARDIAN_AUTH_TOKEN`. Logs go to stderr so they do not mix with JSON-RPC on stdout.
+- Remote hosts use Streamable HTTP on `/mcp`.
+- Bearer authentication in the SDK middleware, before tool dispatch, on the HTTP transport.
 - Comparison is `hmac.compare_digest` of SHA-256 digests, so token length and which configured token matched do not short-circuit the compare.
 - `GUARDIAN_AUTH_TOKEN_PREVIOUS` is accepted so a token can be rotated: set the new token, move the old one to `PREVIOUS`, deploy, then remove `PREVIOUS`.
 - DNS-rebinding checks use `GUARDIAN_ALLOWED_HOSTS` and `GUARDIAN_ALLOWED_ORIGINS`. A missing `Origin` is allowed, because non-browser clients do not send one.

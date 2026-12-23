@@ -87,22 +87,29 @@ INSTRUCTIONS = (
 )
 
 
-def build_mcp_server(settings: Settings, metrics: Metrics) -> MCPServer:
+def build_mcp_server(
+    settings: Settings, metrics: Metrics, *, authenticate: bool = True
+) -> MCPServer:
     """Build the protocol server. Authentication is installed on the HTTP app, not in each tool."""
 
     redactor = Redactor(settings.secret_values)
     service = GuardianService(redactor=redactor)
+    auth_kwargs: dict[str, object] = {}
+    if authenticate:
+        auth_kwargs = {
+            "token_verifier": StaticTokenVerifier(settings.secret_values, settings.resource_url),
+            "auth": AuthSettings(
+                issuer_url=AnyHttpUrl(settings.issuer_url),
+                resource_server_url=AnyHttpUrl(settings.resource_url),
+                required_scopes=["guardian:use"],
+                validate_token_resource=True,
+            ),
+        }
     server = MCPServer(
         name="Engineering Guardian",
         instructions=INSTRUCTIONS,
         version=__version__,
-        token_verifier=StaticTokenVerifier(settings.secret_values, settings.resource_url),
-        auth=AuthSettings(
-            issuer_url=AnyHttpUrl(settings.issuer_url),
-            resource_server_url=AnyHttpUrl(settings.resource_url),
-            required_scopes=["guardian:use"],
-            validate_token_resource=True,
-        ),
+        **auth_kwargs,  # type: ignore[arg-type]
     )
     _register_tools(server, service, redactor, settings.tool_timeout_seconds)
 

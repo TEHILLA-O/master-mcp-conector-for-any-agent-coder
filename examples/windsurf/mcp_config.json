@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "engineering-guardian": {
+      "command": "uvx",
+      "args": ["engineering-guardian", "--transport", "stdio"]
+    }
+  }
+}

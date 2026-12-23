@@ -4,7 +4,7 @@ Engineering Guardian is a stateless MCP server. The coding agent reasons about t
 
 ## Decisions
 
-- **SDK.** `mcp` 2.3.0 (`MCPServer`). Transport options are passed to `streamable_http_app()`, not the constructor. The installed package was inspected before the server was written. SSE is not used.
+- **SDK.** `mcp` 2.3.0 (`MCPServer`). Local hosts use `MCPServer.run(transport="stdio")`. Remote hosts use Streamable HTTP. Transport options for HTTP are passed to `streamable_http_app()`, not the constructor. SSE is not used.
 - **Protocol.** SDK 2.3 speaks the 2026-07-28 revision and still answers a 2025-era `initialize`. The server is configured with `stateless_http=True` and `json_response=True`, so a request does not depend on a worker-local session. This was exercised with the official Python Streamable HTTP client. A live Cursor desktop session was not run in this environment.
 - **Auth boundary.** `TokenVerifier` plus `AuthSettings` installs the SDK bearer middleware on `/mcp`. `/health` is a custom route, which the SDK leaves public. A static bearer token is the first verifier. Replacing it with JWT or introspection does not require tool changes. `validate_token_resource` is on, and the static verifier sets `AccessToken.resource` to the MCP URL.
 - **No database.** Project context arrives on each call. Source and diffs are not stored.

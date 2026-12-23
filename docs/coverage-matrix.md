@@ -15,7 +15,7 @@ Catalog `2026.12.9`. This maps each named framework item to the policy ids that 
 | A07 Identification and Authentication Failures | `security.identity`, `security.account-enumeration`, `security.credential-stuffing`, `security.multi-factor-authentication` |
 | A08 Software and Data Integrity Failures | `security.supply-chain`, `security.untrusted-deserialization`, `security.cicd-integrity`, `security.dependency-confusion`, `backend.python` |
 | A09 Security Logging and Monitoring Failures | `security.audit-logging`, `security.data`, `security.sensitive-data` |
-| A10 Server-Side Request Forgery | `security.backend` |
+| A10 Server-Side Request Forgery | `security.ssrf`, `security.backend` |
 
 ## OWASP API Security Top 10 2023
 
@@ -27,7 +27,7 @@ Catalog `2026.12.9`. This maps each named framework item to the policy ids that 
 | API4 Unrestricted Resource Consumption | `security.backend`, `general.api`, `performance.api`, `security.greeting-flood-protection`, `security.image-upload-abuse-protection`, `security.voice-session-abuse-protection`, `security.agent-call-loop-protection`, `security.graphql-query-limits`, `security.archive-bomb-protection`, `security.notification-fanout-limit`, `performance.homepage-post-pagination`, `backend.queue-backpressure`, `backend.export-generation-limit` |
 | API5 Broken Function Level Authorization | `security.function-level-authorization` |
 | API6 Unrestricted Access to Sensitive Business Flows | `security.sensitive-business-flow` |
-| API7 Server-Side Request Forgery | `security.backend` |
+| API7 Server-Side Request Forgery | `security.ssrf`, `security.backend` |
 | API8 Security Misconfiguration | `security.infrastructure`, `infrastructure.docker`, `infrastructure.kubernetes`, `security.application` |
 | API9 Improper Inventory Management | `security.api-inventory` |
 | API10 Unsafe Consumption of APIs | `security.third-party-response-validation`, `general.api`, `security.backend` |

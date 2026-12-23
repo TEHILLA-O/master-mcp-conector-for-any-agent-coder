@@ -35,7 +35,7 @@ POLICIES: tuple[Policy, ...] = (
     ),
     Policy(
         id="general.testing",
-        family="testing",
+        family="general",
         summary="Record real check results and keep failing checks visible.",
         applies_when="Every task that changes behavior.",
         mandatory=[
@@ -63,7 +63,7 @@ POLICIES: tuple[Policy, ...] = (
     ),
     Policy(
         id="general.api",
-        family="api",
+        family="general",
         summary="API contracts are explicit, validated, and safe under malformed input.",
         applies_when="HTTP or RPC services, including MCP tools.",
         application_types=["api", "service", "web", "mcp"],

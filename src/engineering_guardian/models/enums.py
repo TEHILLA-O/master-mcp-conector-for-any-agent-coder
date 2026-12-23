@@ -49,6 +49,12 @@ class ApplicationType(StrEnum):
     CLI = "cli"
     INFRASTRUCTURE = "infrastructure"
     DOCUMENTATION = "documentation"
+    CHAT = "chat"
+    AGENT = "agent"
+    RAG = "rag"
+    VOICE = "voice"
+    REALTIME = "realtime"
+    STATIC = "static"
 
 
 class DataSensitivity(StrEnum):

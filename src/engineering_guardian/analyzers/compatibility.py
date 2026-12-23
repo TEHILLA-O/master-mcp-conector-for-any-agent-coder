@@ -98,4 +98,6 @@ def _migration_finding(sql: str, redactor: Redactor) -> Finding | None:
         confidence=Confidence.HIGH,
         limitations="The SQL text was scanned for drop and truncate statements. Other destructive forms may be absent.",
         origin=FindingOrigin.DETERMINISTIC,
+        policy_id="evolution.data",
+        policy_ids=["evolution.data"],
     )

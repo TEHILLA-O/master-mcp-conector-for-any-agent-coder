@@ -1,6 +1,9 @@
 """ASGI application. Hosting details stay here, out of the engineering services."""
 
+import argparse
 import logging
+import os
+import sys
 
 import uvicorn
 
@@ -22,7 +25,50 @@ def create_app(settings: Settings | None = None) -> GuardianHTTPMiddleware:
     return GuardianHTTPMiddleware(streamable_app(server, resolved), resolved, metrics)
 
 
-def main() -> None:
+def _parse_args(argv: list[str] | None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(prog="engineering-guardian")
+    parser.add_argument(
+        "transport_name",
+        nargs="?",
+        choices=("stdio", "http", "streamable-http"),
+        default=None,
+        help="Optional positional transport. `stdio` starts a local host process.",
+    )
+    parser.add_argument(
+        "--transport",
+        choices=("stdio", "http", "streamable-http"),
+        default=None,
+        help="stdio for a local host process, http for Streamable HTTP with a bearer token.",
+    )
+    return parser.parse_args(argv)
+
+
+def _transport(cli_value: str | None) -> str:
+    raw = (cli_value or os.environ.get("GUARDIAN_TRANSPORT", "http")).strip().casefold()
+    if raw in {"http", "streamable-http", "streamable_http"}:
+        return "http"
+    if raw == "stdio":
+        return "stdio"
+    raise SystemExit(f"Unknown transport {raw!r}. Use stdio or http.")
+
+
+def run_stdio(settings: Settings | None = None) -> None:
+    resolved = settings or load_settings(require_token=False)
+    configure_logging(resolved.log_level, Redactor(resolved.secret_values), stream=sys.stderr)
+    logger.info(
+        "server_starting transport=stdio policy_version=%s",
+        POLICY_VERSION,
+    )
+    server = build_mcp_server(resolved, Metrics(), authenticate=False)
+    server.run(transport="stdio")
+
+
+def main(argv: list[str] | None = None) -> None:
+    args = _parse_args(argv)
+    transport = _transport(args.transport or args.transport_name)
+    if transport == "stdio":
+        run_stdio()
+        return
     settings = load_settings()
     configure_logging(settings.log_level, Redactor(settings.secret_values))
     logger.info(

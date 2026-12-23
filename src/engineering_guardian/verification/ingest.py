@@ -122,4 +122,6 @@ def _statement(request: ToolIngestRequest, redactor: Redactor) -> Finding:
         confidence=Confidence.LOW,
         limitations="Reasoning without tool output stays AI-assisted or unverified.",
         origin=origin,
+        policy_id="general.testing",
+        policy_ids=["general.testing"],
     )

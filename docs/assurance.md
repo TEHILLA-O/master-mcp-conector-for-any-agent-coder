@@ -45,4 +45,4 @@ Responses stay on the matched policies and the submitted diff. Required security
 
 ## What this release did not do
 
-No Railway deploy was repeated for 1.2.0. No Cursor desktop session was driven. No scanner was executed against a third-party repository. The acceptance tests feed fixture SARIF, fixture snapshots, and fixture edges through the same functions the tools call.
+No Railway deploy was repeated for 1.4.0. No Cursor desktop session was driven. No scanner was executed against a third-party repository. The acceptance tests feed fixture SARIF, fixture snapshots, and fixture edges through the same functions the tools call. Catalog rollback for this package is `2026.12.8`.

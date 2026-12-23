@@ -4,6 +4,7 @@ import json
 import logging
 import sys
 from datetime import UTC, datetime
+from typing import TextIO
 
 from engineering_guardian.reporting.redaction import Redactor
 
@@ -35,8 +36,8 @@ class JsonFormatter(logging.Formatter):
         return json.dumps(payload, ensure_ascii=True)
 
 
-def configure_logging(level: str, redactor: Redactor) -> None:
-    handler = logging.StreamHandler(sys.stdout)
+def configure_logging(level: str, redactor: Redactor, *, stream: TextIO | None = None) -> None:
+    handler = logging.StreamHandler(stream if stream is not None else sys.stdout)
     handler.setFormatter(JsonFormatter())
     handler.addFilter(RedactionFilter(redactor))
     root = logging.getLogger()

@@ -88,6 +88,8 @@ def scan_untrusted(sources: list[tuple[str, str]], redactor: Redactor) -> list[F
                         confidence=Confidence.LOW,
                         limitations=_LIMIT,
                         origin=FindingOrigin.UNVERIFIED_SUSPICION,
+                        policy_id="security.mcp",
+                        policy_ids=["security.mcp", "security.prompt-injection"],
                     )
                 )
     return found

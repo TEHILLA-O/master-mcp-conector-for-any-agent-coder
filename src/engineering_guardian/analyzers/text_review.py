@@ -29,6 +29,8 @@ class LineRule:
     verification: str
     confidence: Confidence
     extensions: frozenset[str] | None = None
+    policy_id: str = ""
+    policy_ids: tuple[str, ...] = ()
 
 
 def _rule(
@@ -41,7 +43,10 @@ def _rule(
     verification: str,
     confidence: Confidence = Confidence.HIGH,
     extensions: frozenset[str] | None = None,
+    policy_id: str = "",
+    policy_ids: tuple[str, ...] = (),
 ) -> LineRule:
+    ids = policy_ids or ((policy_id,) if policy_id else ())
     return LineRule(
         rule_id=rule_id,
         severity=severity,
@@ -52,6 +57,8 @@ def _rule(
         verification=verification,
         confidence=confidence,
         extensions=extensions,
+        policy_id=policy_id or (ids[0] if ids else ""),
+        policy_ids=ids,
     )
 
 
@@ -104,10 +111,12 @@ LINE_RULES: tuple[LineRule, ...] = (
         "hardcoded-secret",
         Severity.CRITICAL,
         "security",
-        r"\b(api[_-]?key|secret|password|passwd|token|authorization)\b\s*[:=]\s*['\"][^'\"]{8,}['\"]",
+        r"(?:^|[\s,;{])(?:export\s+)?(?:JWT_SECRET|SECRET_KEY|API_KEY|api[_-]?key|secret(?:[_-]?key)?|password|passwd|token|authorization)\s*[:=]\s*(?:['\"][^'\"]{4,}['\"]|[^\s#'\"]{4,})",
         "A credential appears to be assigned in source.",
         "Read the secret from the environment or a secret manager and rotate the exposed value.",
         "Search the diff for the name and confirm the value is no longer present.",
+        policy_id="security.identity",
+        policy_ids=("security.identity", "security.jwt-secret-strength"),
     ),
     _rule(
         "token-equality",
@@ -330,7 +339,151 @@ LINE_RULES: tuple[LineRule, ...] = (
         confidence=Confidence.MEDIUM,
         extensions=_PY,
     ),
+    _rule(
+        "math-random-token",
+        Severity.HIGH,
+        "security",
+        r"Math\.random\s*\(",
+        "Math.random is not a cryptographic generator for tokens, session ids, or secrets.",
+        "Use crypto.getRandomValues or crypto.randomBytes, or secrets in Python.",
+        "The token path no longer calls Math.random.",
+        extensions=_UI | _CODE,
+        policy_id="security.secure-random-tokens",
+    ),
+    _rule(
+        "jwt-hardcoded-secret",
+        Severity.CRITICAL,
+        "security",
+        r"\b(?:JWT_SECRET|SECRET_KEY|API_KEY)\b\s*[:=]\s*(?:['\"][^'\"]+['\"]|[^\s#'\"]+)",
+        "A JWT, API, or application secret is hardcoded.",
+        "Load the secret from the environment or a secret manager and rotate the exposed value.",
+        "The assignment reads from configuration and the old value is gone.",
+        policy_id="security.jwt-secret-strength",
+        policy_ids=("security.jwt-secret-strength", "security.identity"),
+    ),
+    _rule(
+        "env-unquoted-secret",
+        Severity.CRITICAL,
+        "security",
+        r"^(?:export\s+)?(?:JWT_SECRET|SECRET_KEY|API_KEY|SECRET|PASSWORD|TOKEN)\s*=\s*[^\s#'\"]{4,}\s*$",
+        "An unquoted secret assignment is present, including in a .env-style file.",
+        "Keep secrets out of committed files. Load them from the environment at runtime.",
+        "The committed file no longer contains the secret assignment.",
+        policy_id="security.identity",
+        policy_ids=("security.identity", "security.jwt-secret-strength"),
+    ),
+    _rule(
+        "prototype-pollution",
+        Severity.HIGH,
+        "security",
+        r"__proto__|constructor\s*\.\s*prototype|\[\s*['\"]__proto__['\"]\s*\]",
+        "A prototype key can pollute Object.prototype when it comes from untrusted input.",
+        "Reject __proto__, constructor, and prototype keys. Merge into Object.create(null) or a Map.",
+        "A payload with __proto__ does not add a property to a new plain object.",
+        extensions=_CODE | _UI,
+        policy_id="security.prototype-pollution",
+    ),
+    _rule(
+        "source-map-exposure",
+        Severity.HIGH,
+        "security",
+        r"productionBrowserSourceMaps\s*:\s*true|devtool\s*:\s*['\"](?:source-map|eval-source-map)['\"]|sourceMappingURL\s*=",
+        "Production source maps appear to be published to the browser.",
+        "Set productionBrowserSourceMaps to false, or upload hidden maps and delete them from the deploy folder.",
+        "A request for the production .map file returns 404 or 403.",
+        policy_id="security.source-map-exposure",
+    ),
+    _rule(
+        "ssrf-user-url",
+        Severity.HIGH,
+        "security",
+        r"(?:requests|httpx)\.(?:get|post|put|patch|delete|request|head)\(\s*(?:url|uri|target|request\.|req\.|payload|body|params|args)|(?:fetch|axios(?:\.(?:get|post|put|patch|delete))?)\(\s*(?:url|uri|target|req\.|request\.)",
+        "A user-controlled URL is passed directly to an HTTP client.",
+        "Allowlist the destination, resolve the host, and reject loopback, private, and metadata addresses.",
+        "A request to 169.254.169.254 or a private address is rejected.",
+        extensions=_CODE | _UI,
+        policy_id="security.ssrf",
+    ),
+    _rule(
+        "google-fonts-cdn",
+        Severity.MEDIUM,
+        "compliance",
+        r"fonts\.googleapis\.com|fonts\.gstatic\.com",
+        "Fonts are loaded from a third-party Google Fonts host.",
+        "Self-host the font files and remove the fonts.googleapis.com and fonts.gstatic.com links.",
+        "The source and built HTML contain no third-party font host.",
+        extensions=_UI | frozenset({".html", ".css", ".scss"}),
+        policy_id="compliance.self-hosted-fonts",
+    ),
+    _rule(
+        "prechecked-consent",
+        Severity.MEDIUM,
+        "compliance",
+        r"defaultChecked|checked\s*=\s*\{\s*true\s*\}|checked\s*=\s*['\"]checked['\"]|checked\s*=\s*true\b",
+        "A consent or marketing checkbox appears to start checked.",
+        "Render optional consent unticked. Do not submit marketing or terms consent by default.",
+        "The optional checkbox is not selected on first render.",
+        extensions=_UI,
+        policy_id="compliance.unticked-consent",
+    ),
 )
+
+
+_POLICY_FOR_RULE: dict[str, str] = {
+    "sql-interpolation": "security.backend",
+    "shell-true": "security.backend",
+    "dangerous-eval": "security.untrusted-deserialization",
+    "unsafe-html": "security.application",
+    "hardcoded-secret": "security.identity",
+    "token-equality": "security.timing-safe-comparison",
+    "insecure-tls": "security.backend",
+    "wildcard-cors": "security.application",
+    "weak-hash": "security.password-hashing",
+    "jwt-none": "security.jwt-secret-strength",
+    "browser-token-storage": "security.application",
+    "bare-except": "general.quality",
+    "debug-enabled": "general.api",
+    "select-star": "performance.backend",
+    "missing-img-alt": "frontend.ui",
+    "click-without-keyboard": "frontend.ui",
+    "missing-list-key": "frontend.react",
+    "outline-none": "frontend.ui",
+    "transition-all": "frontend.design-engineering",
+    "scale-from-zero": "frontend.design-engineering",
+    "ease-in-ui": "frontend.design-engineering",
+    "privileged-container": "infrastructure.kubernetes",
+    "latest-image": "infrastructure.docker",
+    "run-as-root": "infrastructure.docker",
+    "host-network": "infrastructure.kubernetes",
+    "private-key": "security.identity",
+    "command-parameter": "security.mcp",
+    "query-in-loop": "performance.backend",
+    "k8s-missing-resources": "infrastructure.kubernetes",
+    "k8s-missing-probes": "infrastructure.kubernetes",
+    "reduced-motion": "frontend.design-engineering",
+    "hover-not-gated": "frontend.design-engineering",
+    "popover-origin-center": "frontend.design-engineering",
+    "ui-motion-duration": "frontend.design-engineering",
+    "math-random-token": "security.secure-random-tokens",
+    "jwt-hardcoded-secret": "security.jwt-secret-strength",
+    "env-unquoted-secret": "security.identity",
+    "prototype-pollution": "security.prototype-pollution",
+    "source-map-exposure": "security.source-map-exposure",
+    "ssrf-user-url": "security.ssrf",
+    "google-fonts-cdn": "compliance.self-hosted-fonts",
+    "prechecked-consent": "compliance.unticked-consent",
+    "csrf-missing": "security.csrf",
+    "recursive-merge": "security.prototype-pollution",
+    "cookie-missing-flags": "security.application",
+    "math-random-context": "security.secure-random-tokens",
+}
+
+_POLICY_IDS_FOR_RULE: dict[str, tuple[str, ...]] = {
+    "hardcoded-secret": ("security.identity", "security.jwt-secret-strength"),
+    "jwt-hardcoded-secret": ("security.jwt-secret-strength", "security.identity"),
+    "env-unquoted-secret": ("security.identity", "security.jwt-secret-strength"),
+    "jwt-none": ("security.jwt-secret-strength", "security.identity"),
+}
 
 
 def _extension(path: str) -> str:
@@ -370,7 +523,17 @@ def _finding(rule: LineRule, path: str, line_number: int, line: str, redactor: R
             if rule.confidence is Confidence.LOW
             else FindingOrigin.DETERMINISTIC
         ),
+        policy_id=rule.policy_id or _POLICY_FOR_RULE.get(rule.rule_id, ""),
+        policy_ids=_finding_policy_ids(rule),
     )
+
+
+def _finding_policy_ids(rule: LineRule) -> list[str]:
+    ids = list(rule.policy_ids or _POLICY_IDS_FOR_RULE.get(rule.rule_id, ()))
+    policy_id = rule.policy_id or _POLICY_FOR_RULE.get(rule.rule_id, "")
+    if policy_id and policy_id not in ids:
+        ids.insert(0, policy_id)
+    return ids
 
 
 def iter_source_lines(path: str, text: str) -> Iterable[tuple[str, int, str]]:
@@ -624,6 +787,180 @@ def _ui_motion_gaps(path: str, text: str, redactor: Redactor) -> list[Finding]:
     return findings
 
 
+_TOKEN_CONTEXT = re.compile(
+    r"token|session|secret|auth|nonce|csrf|password|reset|api[_-]?key|otp|invite|session[_-]?id|\bid\b",
+    re.IGNORECASE,
+)
+_CONSENT_CONTEXT = re.compile(
+    r"consent|marketing|newsletter|subscribe|terms|opt[-_ ]?in|privacy|gdpr",
+    re.IGNORECASE,
+)
+_STATE_CHANGE = re.compile(
+    r"@\w+\.(?:post|put|patch|delete)\b|"
+    r"\.(?:post|put|patch|delete)\(|"
+    r"methods\s*=\s*\[[^\]]*(?:POST|PUT|PATCH|DELETE)|"
+    r"export\s+(?:async\s+)?function\s+(?:POST|PUT|PATCH|DELETE)\b|"
+    r"app\.(?:post|put|patch|delete)\(",
+    re.IGNORECASE,
+)
+_COOKIE_AUTH = re.compile(
+    r"request\.cookies|req\.cookies|cookie|session|set_cookie|credentials:\s*['\"]include['\"]",
+    re.IGNORECASE,
+)
+_CSRF_GUARD = re.compile(
+    r"csrf|xsrf|csrf_token|csrftoken|CSRFProtect|x-csrf|x-xsrf",
+    re.IGNORECASE,
+)
+_COOKIE_SET = re.compile(
+    r"set_cookie\s*\(|\.cookie\s*\(|Set-Cookie|cookies\.set\s*\(",
+    re.IGNORECASE,
+)
+_RECURSIVE_MERGE = re.compile(
+    r"function\s+\w*merge\w*\s*\(|def\s+\w*merge\w*\s*\(|deepmerge|lodash\.merge|_\.merge\(|Object\.assign\(",
+    re.IGNORECASE,
+)
+
+
+def _security_file_gaps(path: str, text: str, redactor: Redactor) -> list[Finding]:
+    findings: list[Finding] = []
+    lines = text.splitlines()
+    if _STATE_CHANGE.search(text) and _COOKIE_AUTH.search(text) and not _CSRF_GUARD.search(text):
+        line_number = next(
+            (index + 1 for index, line in enumerate(lines) if _STATE_CHANGE.search(line)),
+            1,
+        )
+        findings.append(
+            _finding(
+                _rule(
+                    "csrf-missing",
+                    Severity.HIGH,
+                    "security",
+                    r"$^",
+                    "A cookie-authenticated state-changing handler has no CSRF token or protection check.",
+                    "Require a synchronizer token or an equivalent same-origin proof before the handler mutates state.",
+                    "A cross-site request without the token is rejected and writes nothing.",
+                    policy_id="security.csrf",
+                ),
+                path,
+                line_number,
+                lines[line_number - 1] if lines else "state-changing handler",
+                redactor,
+            )
+        )
+    for index, line in enumerate(lines):
+        if _COOKIE_SET.search(line):
+            window = "\n".join(lines[index : index + 6])
+            missing = [
+                flag for flag in ("secure", "httponly", "samesite") if flag not in window.casefold()
+            ]
+            if missing:
+                findings.append(
+                    _finding(
+                        _rule(
+                            "cookie-missing-flags",
+                            Severity.HIGH,
+                            "security",
+                            r"$^",
+                            "A session cookie is set without Secure, HttpOnly, and SameSite.",
+                            "Set Secure, HttpOnly, and an explicit SameSite value on the session cookie.",
+                            "The Set-Cookie header includes Secure, HttpOnly, and SameSite.",
+                            policy_id="security.application",
+                        ),
+                        path,
+                        index + 1,
+                        line,
+                        redactor,
+                    )
+                )
+        if "Math.random" in line:
+            window = "\n".join(lines[max(0, index - 3) : index + 4])
+            if _TOKEN_CONTEXT.search(window) and not _TOKEN_CONTEXT.search(line):
+                findings.append(
+                    _finding(
+                        _rule(
+                            "math-random-context",
+                            Severity.HIGH,
+                            "security",
+                            r"$^",
+                            "Math.random is used near token, session, or authentication code.",
+                            "Use a cryptographic generator for anything that grants access.",
+                            "The token path no longer calls Math.random.",
+                            policy_id="security.secure-random-tokens",
+                        ),
+                        path,
+                        index + 1,
+                        line,
+                        redactor,
+                    )
+                )
+    merge_without_guard = _RECURSIVE_MERGE.search(text) and (
+        "__proto__" in text or "constructor" in text or "for (" in text or "for(" in text
+    )
+    if merge_without_guard and not re.search(
+        r"__proto__|prototype pollution|dangerous.?key", text, re.IGNORECASE
+    ):
+        line_number = next(
+            (index + 1 for index, line in enumerate(lines) if _RECURSIVE_MERGE.search(line)),
+            1,
+        )
+        findings.append(
+            _finding(
+                _rule(
+                    "recursive-merge",
+                    Severity.HIGH,
+                    "security",
+                    r"$^",
+                    "A merge or assign copies keys without an obvious prototype-pollution guard.",
+                    "Reject __proto__, constructor, and prototype when merging untrusted objects.",
+                    "A payload with __proto__ does not add a property to a new plain object.",
+                    Confidence.MEDIUM,
+                    policy_id="security.prototype-pollution",
+                ),
+                path,
+                line_number,
+                lines[line_number - 1] if lines else "merge",
+                redactor,
+            )
+        )
+    return findings
+
+
+def _compliance_file_gaps(path: str, text: str, redactor: Redactor) -> list[Finding]:
+    findings: list[Finding] = []
+    lines = text.splitlines()
+    for index, line in enumerate(lines):
+        window = "\n".join(lines[max(0, index - 2) : index + 4])
+        if not re.search(r"<input\b|type=['\"]checkbox['\"]", window, re.IGNORECASE):
+            continue
+        if not _CONSENT_CONTEXT.search(window):
+            continue
+        if re.search(
+            r"defaultChecked|checked\s*=\s*\{\s*true\s*\}|checked\s*=\s*['\"]checked['\"]",
+            window,
+            re.IGNORECASE,
+        ):
+            findings.append(
+                _finding(
+                    _rule(
+                        "prechecked-consent",
+                        Severity.MEDIUM,
+                        "compliance",
+                        r"$^",
+                        "A marketing or consent checkbox appears to start checked.",
+                        "Render optional consent unticked.",
+                        "The optional checkbox is not selected on first render.",
+                        policy_id="compliance.unticked-consent",
+                    ),
+                    path,
+                    index + 1,
+                    line,
+                    redactor,
+                )
+            )
+            break
+    return findings
+
+
 def review_sources(
     sources: list[tuple[str, str]],
     redactor: Redactor,
@@ -642,6 +979,10 @@ def review_sources(
                 continue
             for file_path, line_number, line in iter_source_lines(path, text):
                 if rule.rule_id == "missing-list-key" and "key=" in line:
+                    continue
+                if rule.rule_id == "math-random-token" and not _TOKEN_CONTEXT.search(line):
+                    continue
+                if rule.rule_id == "prechecked-consent" and not _CONSENT_CONTEXT.search(line):
                     continue
                 if rule.pattern.search(line):
                     item = _finding(rule, file_path, line_number, line, redactor)
@@ -662,6 +1003,16 @@ def review_sources(
             for item in _ui_motion_gaps(path, text, redactor):
                 if categories is not None and item.category not in categories:
                     continue
+                if item.id not in seen:
+                    seen.add(item.id)
+                    found.append(item)
+        if categories is None or "security" in categories:
+            for item in _security_file_gaps(path, text, redactor):
+                if item.id not in seen:
+                    seen.add(item.id)
+                    found.append(item)
+        if categories is None or "compliance" in categories:
+            for item in _compliance_file_gaps(path, text, redactor):
                 if item.id not in seen:
                     seen.add(item.id)
                     found.append(item)

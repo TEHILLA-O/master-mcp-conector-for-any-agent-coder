@@ -111,6 +111,8 @@ class Finding(APIModel):
     confidence: Confidence
     limitations: str
     origin: FindingOrigin = FindingOrigin.DETERMINISTIC
+    policy_id: str = ""
+    policy_ids: list[str] = Field(default_factory=list)
 
 
 class Alternative(APIModel):

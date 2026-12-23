@@ -146,6 +146,8 @@ def _violation(rule: _Rule, importer: str, imported: str, redactor: Redactor) ->
         confidence=Confidence.HIGH,
         limitations=_LIMIT,
         origin=FindingOrigin.DETERMINISTIC,
+        policy_id="architecture.boundaries",
+        policy_ids=["architecture.boundaries"],
     )
 
 
@@ -165,6 +167,8 @@ def _cycle_finding(cycle: str, redactor: Redactor) -> Finding:
         confidence=Confidence.HIGH,
         limitations=_LIMIT,
         origin=FindingOrigin.DETERMINISTIC,
+        policy_id="architecture.boundaries",
+        policy_ids=["architecture.boundaries"],
     )
 
 
