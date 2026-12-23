@@ -129,6 +129,8 @@ def _finding(result: dict[str, object], tool: str, redactor: Redactor) -> Findin
         confidence=Confidence.HIGH,
         limitations="This finding exists only because it was present in the submitted SARIF.",
         origin=FindingOrigin.DETERMINISTIC,
+        policy_id="security.supply-chain",
+        policy_ids=["security.supply-chain"],
     )
 
 

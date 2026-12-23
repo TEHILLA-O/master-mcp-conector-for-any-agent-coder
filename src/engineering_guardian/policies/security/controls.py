@@ -364,8 +364,8 @@ POLICIES: tuple[Policy, ...] = (
         id="security.agent-call-loop-protection",
         family="security",
         summary="Agent and tool call chains stop at a depth and a step cap.",
-        applies_when="Agents, MCP tools, and APIs that can call another model or agent.",
-        application_types=["agent", "mcp", "api", "service"],
+        applies_when="Chat, agents, MCP tools, and APIs that can call another model or agent.",
+        application_types=["chat", "agent", "mcp", "api", "service"],
         mandatory=[
             "Detect recursive or repeated tool calls, including an agent calling itself or another agent, by depth and by a repeated tool signature.",
             "Set a configurable maximum depth and a maximum number of model or tool steps per task.",
@@ -761,8 +761,8 @@ POLICIES: tuple[Policy, ...] = (
         id="security.prompt-injection",
         family="security",
         summary="User text and retrieved text cannot change the tool's privileges or its instructions. Warning if not followed for production apps.",
-        applies_when="RAG, agent, MCP, and API apps that place untrusted text in a model prompt.",
-        application_types=["rag", "agent", "mcp", "api", "service"],
+        applies_when="Chat, RAG, agent, MCP, and API apps that place untrusted text in a model prompt.",
+        application_types=["chat", "rag", "agent", "mcp", "api", "service"],
         mandatory=[
             "Warning if not followed for production apps: placing untrusted text in a prompt that can grant tools, change instructions, or approve actions fails the production readiness review.",
             "Detect untrusted text (the user, a document, a web page, a tool result) that is concatenated into a prompt.",

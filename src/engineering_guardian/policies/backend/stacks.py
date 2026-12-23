@@ -307,8 +307,8 @@ POLICIES: tuple[Policy, ...] = (
         id="backend.rag-reindex-loop-protection",
         family="backend",
         summary="An index write cannot enqueue another full reindex of the same corpus.",
-        applies_when="RAG and search apps that embed or reindex documents.",
-        application_types=["rag", "api", "service"],
+        applies_when="RAG, chat, and search apps that embed or reindex documents.",
+        application_types=["rag", "chat", "api", "service"],
         mandatory=[
             "Detect a pipeline where an embedding write, a document update, or a retrieval cache fill enqueues the same indexing job.",
             "Cap reindex frequency per document and per corpus. Skip a document whose content hash is already indexed at the target generation.",

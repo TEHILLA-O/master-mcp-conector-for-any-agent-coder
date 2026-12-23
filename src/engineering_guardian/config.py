@@ -45,7 +45,12 @@ class Settings(BaseModel):
         return tuple(values)
 
 
-def load_settings(environ: Mapping[str, str] | None = None) -> Settings:
+_STDIO_INTERNAL_TOKEN = "stdio-local-internal-token-not-for-http-use"  # nosec B105
+
+
+def load_settings(
+    environ: Mapping[str, str] | None = None, *, require_token: bool = True
+) -> Settings:
     env = environ if environ is not None else os.environ
     on_railway = _on_railway(env)
     if on_railway:
@@ -62,7 +67,10 @@ def load_settings(environ: Mapping[str, str] | None = None) -> Settings:
         origins = ["http://127.0.0.1:*", "http://localhost:*", "http://[::1]:*"]
     token = env.get("GUARDIAN_AUTH_TOKEN", "")
     previous = env.get("GUARDIAN_AUTH_TOKEN_PREVIOUS", "")
-    _require_token("GUARDIAN_AUTH_TOKEN", token)
+    if require_token or token:
+        _require_token("GUARDIAN_AUTH_TOKEN", token)
+    else:
+        token = _STDIO_INTERNAL_TOKEN
     if previous:
         _require_token("GUARDIAN_AUTH_TOKEN_PREVIOUS", previous)
     if environment == "production":

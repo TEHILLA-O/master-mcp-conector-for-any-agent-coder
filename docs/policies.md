@@ -1,8 +1,14 @@
 # Policies
 
-Catalog version: `2026.12.9`. Contract version: `1.0`. The previous catalog is `2026.12.8`.
+Catalog version: `2026.12.9`. Package version: `1.4.0`. Contract version: `1.0`. The previous catalog is `2026.12.8`. Rollback target for the catalog is `2026.12.8`.
 
 `guardian_get_standards` returns the records whose selectors match the request. Empty selector lists mean "no constraint". `selector_mode` is `all` unless a record says `any`.
+
+`ApplicationType` includes `web`, `api`, `service`, `frontend`, `mcp`, `library`, `cli`, `infrastructure`, `documentation`, `chat`, `agent`, `rag`, `voice`, `realtime`, and `static`. A task description can add those capabilities, so "Build a customer support chatbot" on a `web` profile still matches chat, agent, and RAG policies.
+
+Compliance records are selected when the task category is `compliance`. A plain React feature does not receive the full compliance set.
+
+Review findings carry `policy_id` and `policy_ids` for the catalog records the scanner enforces.
 
 Summary detail returns id, summary, when it applies, and up to six mandatory rules. `detail=full` adds recommended practice, anti-patterns, verification, evidence, and references.
 

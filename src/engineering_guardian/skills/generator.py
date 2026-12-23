@@ -42,10 +42,50 @@ def _slug(name: str) -> str | None:
     return token
 
 
+_HOST_ROOTS = {
+    "cursor": ".cursor/skills",
+    "claude": ".claude/skills",
+    "claude-code": ".claude/skills",
+    "codex": ".codex/skills",
+    "windsurf": ".windsurf/skills",
+}
+
+
 def _host_root(host: str) -> str | None:
-    if host.casefold() in {"cursor", "claude", "claude-code"}:
-        return ".cursor/skills" if host.casefold() == "cursor" else ".claude/skills"
-    return None
+    return _HOST_ROOTS.get(host.casefold())
+
+
+def host_mcp_config(host: str, *, command: str = "uvx") -> dict[str, object]:
+    """Return a host MCP config for a local stdio process."""
+
+    name = host.casefold()
+    if name not in _HOST_ROOTS:
+        raise ValueError("The host must be cursor, claude, claude-code, codex, or windsurf.")
+    if command == "uvx":
+        launch: dict[str, object] = {
+            "command": "uvx",
+            "args": ["engineering-guardian", "--transport", "stdio"],
+        }
+    elif command == "uv":
+        launch = {
+            "command": "uv",
+            "args": ["run", "python", "-m", "engineering_guardian", "--transport", "stdio"],
+        }
+    else:
+        launch = {
+            "command": command,
+            "args": ["--transport", "stdio"],
+        }
+    if name == "codex":
+        return {
+            "mcp_servers": {
+                "engineering-guardian": {
+                    **launch,
+                }
+            }
+        }
+    key = "mcpServers"
+    return {key: {"engineering-guardian": launch}}
 
 
 def _validate(path: str, content: str) -> list[str]:
@@ -143,7 +183,9 @@ def propose_skill(request: SkillRequest, redactor: Redactor) -> SkillProposal:
         )
     if host_root is None:
         return _declined(
-            request, "The host must be cursor or claude. Other skill layouts are not generated."
+            request,
+            "The host must be cursor, claude, claude-code, codex, or windsurf. "
+            "Other skill layouts are not generated.",
         )
     if not repeated and not request.force:
         return _declined(

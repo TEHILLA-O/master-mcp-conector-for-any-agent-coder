@@ -4,11 +4,19 @@
 
 ```bash
 uv sync --extra dev
+# HTTP still needs a token:
 # copy .env.example to .env and set GUARDIAN_AUTH_TOKEN
 uv run python -m engineering_guardian
 ```
 
-The process binds `127.0.0.1` and `PORT` (default 8000) unless `HOST` is set. Check `GET /health`. The MCP endpoint is `POST /mcp` and requires `Authorization: Bearer`.
+Stdio, for Cursor, Claude Code, Codex, or Windsurf on the same machine, does not need a bearer token:
+
+```bash
+uv run python -m engineering_guardian --transport stdio
+uvx engineering-guardian --transport stdio
+```
+
+The HTTP process binds `127.0.0.1` and `PORT` (default 8000) unless `HOST` is set. Check `GET /health`. The MCP endpoint is `POST /mcp` and requires `Authorization: Bearer`.
 
 ```bash
 uv run ruff check src tests
@@ -37,8 +45,16 @@ The rate limit and the metrics on `/health` are per process. They reset on resta
 
 ## Cursor
 
-Use `examples/cursor/mcp.json` for the hosted URL, or `examples/cursor/mcp.local.json` for a server on your machine. Put the token in the environment Cursor interpolates as `${env:GUARDIAN_AUTH_TOKEN}`.
+Use `examples/cursor/mcp.json` for the hosted URL, `examples/cursor/mcp.local.json` for a local HTTP server, or `examples/cursor/mcp.stdio.json` for local stdio. Put the token in the environment Cursor interpolates as `${env:GUARDIAN_AUTH_TOKEN}` when using HTTP.
 
 Copy `examples/cursor/engineering-guardian.mdc` to the consumer project's `.cursor/rules/` if you want the agent to call Guardian at the start, review, and completion of a task.
 
 Cursor's Streamable HTTP client was not driven from the Cursor UI here. The official Python client completed `initialize`, `tools/list`, and `tools/call` against the local server.
+
+## Claude Code, Codex, and Windsurf
+
+- Claude Code: `examples/claude-code/mcp.json`
+- Codex: `examples/codex/config.toml`
+- Windsurf: `examples/windsurf/mcp_config.json`
+
+Those examples start a local stdio process with `uvx engineering-guardian --transport stdio`. From a checkout, use `uv run python -m engineering_guardian --transport stdio` instead.

@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.4.0
+
+Package `1.4.0`. Policy catalog remains `2026.12.9`. Contract `1.0` is unchanged.
+
+- Review findings now carry `policy_id` and `policy_ids`. Deterministic scanners cover secure random tokens, hardcoded and unquoted secrets, CSRF, prototype pollution, source-map exposure, SSRF, Google Fonts CDN links, prechecked consent, and missing session cookie flags.
+- `ApplicationType` accepts `chat`, `agent`, `rag`, `voice`, `realtime`, and `static`. A customer-support chatbot on a `web` profile matches prompt-injection, greeting-flood, agent-call-loop, and RAG reindex policies.
+- Compliance policies are scoped to the `compliance` category, so a plain React feature is not given the full compliance set.
+- Classification and skill routing use word boundaries, recognise compliance, API, architecture, migration, and reliability tasks, and send login, auth, token, CSP, prototype pollution, spend caps, GPS stripping, self-hosted fonts, GraphQL depth, race conditions, `Math.random`, source maps, Terraform IAM, CI pipelines, open redirects, and webhook signatures to the matching policy groups.
+- Local hosts can start `--transport stdio` without a bearer token. Streamable HTTP still requires the token. Examples cover Cursor, Claude Code, Codex, and Windsurf.
+- `general.api` and `general.testing` use family `general`.
+
 ## Unreleased
 
 Policy catalog `2026.12.9`, 157 policies (was 151). Contract `1.0` is unchanged. No policy id was removed.
@@ -37,19 +48,19 @@ Policy catalog `2026.12.6`, 146 policies (was 144). Contract `1.0` is unchanged.
 - Each new or strengthened record cites the reel in its references. The reel's figures and claims are the creator's and are not verified here.
 - Tests for the new and strengthened records are in `tests/unit/test_reel_rules_DgHE7O6Omft.py`.
 
-Policy catalog `2026.12.4`, 141 policies (was 139). Contract `1.0` is unchanged. No policy id was removed.
-
-- Two new records from an Instagram reel by Omer | AI & Startups (@omerkhaaan), 14 December 2026, https://www.instagram.com/reel/Dg75BdYoAUQ/: `infrastructure.spend-caps-and-rate-limits` in `policies/infrastructure/platforms.py` (a hard spend cap and rate limits on billable meters, including static sites and free plans, because a budget alert does not stop spend) and `compliance.text-message-consent` in `policies/compliance/consumer.py` (consent before texting, recorded and checked before a send).
-- Three existing records strengthened in place from the same reel, with their original rules kept: `security.open-database` (row level security on every table a browser or mobile client can query, since the public key is in the client JavaScript), `frontend.ui` (alt text on every image, alongside its existing keyboard rule), and `backend.circular-trigger-protection` (no self triggering functions).
-- Each new or strengthened record cites the reel in its references. The reel's figures and claims are the creator's and are not verified here.
-- Tests for the new and strengthened records are in `tests/unit/test_reel_rules_2026_12_4.py`.
-
 Policy catalog `2026.12.5`, 144 policies (was 141). Contract `1.0` is unchanged. No policy id was removed.
 
 - Three new compliance records from an Instagram reel by Bloopy and AI (@bloopyai), 3 December 2026, https://www.instagram.com/reel/DgfuEejyaTn/: `compliance.self-hosted-fonts`, `compliance.session-recording-input-masking`, and `compliance.user-upload-copyright-agent`.
 - Three existing records strengthened in place from the same reel, with their original rules kept: `compliance.childrens-data` (ask for age on signup), `compliance.price-transparency` (renewal stated next to the buy button), and `compliance.marketing-unsubscribe` (unsubscribe and a real postal address in launch emails).
 - Each new or strengthened record cites the reel in its references. The reel's figures and claims are the creator's and are not verified here.
 - Tests for the new and strengthened records are in `tests/unit/test_reel_rules_DgfuEejyaTn.py`.
+
+Policy catalog `2026.12.4`, 141 policies (was 139). Contract `1.0` is unchanged. No policy id was removed.
+
+- Two new records from an Instagram reel by Omer | AI & Startups (@omerkhaaan), 14 December 2026, https://www.instagram.com/reel/Dg75BdYoAUQ/: `infrastructure.spend-caps-and-rate-limits` in `policies/infrastructure/platforms.py` (a hard spend cap and rate limits on billable meters, including static sites and free plans, because a budget alert does not stop spend) and `compliance.text-message-consent` in `policies/compliance/consumer.py` (consent before texting, recorded and checked before a send).
+- Three existing records strengthened in place from the same reel, with their original rules kept: `security.open-database` (row level security on every table a browser or mobile client can query, since the public key is in the client JavaScript), `frontend.ui` (alt text on every image, alongside its existing keyboard rule), and `backend.circular-trigger-protection` (no self triggering functions).
+- Each new or strengthened record cites the reel in its references. The reel's figures and claims are the creator's and are not verified here.
+- Tests for the new and strengthened records are in `tests/unit/test_reel_rules_2026_12_4.py`.
 
 Earlier in this release:
 

@@ -21,6 +21,20 @@ It does not call a language model, edit files, run shell commands, or fetch URLs
 | `guardian_generate_skill` | When a workflow is repeated and stable |
 | `guardian_complete_task` | At the end, with the evidence |
 | `guardian_suggest_models` | Before choosing a model. Cheapest adequate tier, no provider call |
+| `guardian_suggest_skills` | After the router named a bundled skill, or to load skill text |
+| `guardian_ingest_tool_output` | A tool already ran. Submit SARIF or an exit code |
+| `guardian_compare_regression` | Two revisions have check results |
+| `guardian_check_architecture` | Import edges are known |
+| `guardian_review_compatibility` | An API or migration changed |
+| `guardian_review_reliability` | Failure behavior is in scope |
+| `guardian_review_design` | A UI has product context or browser evidence |
+| `guardian_generate_ci` | A workflow file is wanted. Returns YAML, not a commit |
+| `guardian_compare_benchmark` | Baseline and Guardian scores exist |
+| `guardian_review_policies` | Constraints may disagree |
+| `guardian_propose_policy_change` | A policy edit is proposed. The catalog is not applied |
+| `guardian_disclose_payload` | Before sending code to a remote server |
+
+The server registers 25 tools. Field-level contracts are in [docs/tool_contracts.md](docs/tool_contracts.md).
 
 Readiness is `VERIFIED`, `BLOCKED`, `PARTIALLY_VERIFIED`, or `UNVERIFIED`. A written summary cannot mark a task verified.
 
@@ -53,10 +67,17 @@ uv sync --extra dev
 python -c "import secrets; print(secrets.token_urlsafe(32))"
 ```
 
-Put that token in `.env` as `GUARDIAN_AUTH_TOKEN`. The placeholder in `.env.example` is rejected. Then:
+Put that token in `.env` as `GUARDIAN_AUTH_TOKEN` when you use HTTP. The placeholder in `.env.example` is rejected. Then:
 
 ```bash
 uv run python -m engineering_guardian
+```
+
+Local hosts can skip the token and speak stdio:
+
+```bash
+uv run python -m engineering_guardian --transport stdio
+uvx engineering-guardian --transport stdio
 ```
 
 - `GET http://127.0.0.1:8000/health` is public and contains no secrets.
@@ -69,11 +90,18 @@ uv run pytest
 uv run bandit -c pyproject.toml -r src -q
 ```
 
-## Connect from Cursor
+## Connect from Cursor, Claude Code, Codex, or Windsurf
 
-Local server: `examples/cursor/mcp.local.json`.
+Local stdio:
 
-Hosted server: `examples/cursor/mcp.json`. Set `GUARDIAN_AUTH_TOKEN` in the environment Cursor reads, and replace the URL.
+- Cursor: `examples/cursor/mcp.stdio.json`
+- Claude Code: `examples/claude-code/mcp.json`
+- Codex: `examples/codex/config.toml`
+- Windsurf: `examples/windsurf/mcp_config.json`
+
+Local HTTP server: `examples/cursor/mcp.local.json`.
+
+Hosted server: `examples/cursor/mcp.json`. Set `GUARDIAN_AUTH_TOKEN` in the environment the host reads, and replace the URL.
 
 Copy `examples/cursor/engineering-guardian.mdc` into the consumer project's `.cursor/rules/` so the agent calls Guardian at the start, review, and end of a task.
 
@@ -85,9 +113,9 @@ The official Python MCP client was used against this server's Streamable HTTP en
 
 ## Design
 
-- MCP Python SDK 2.3, Streamable HTTP, stateless JSON responses.
-- Bearer auth is the SDK middleware on `/mcp`, not a check inside each tool. The verifier can be replaced with OAuth later.
-- Policies are versioned records (catalog `2026.12.9`, 157 policies) selected by stack, sensitivity, and risk.
+- MCP Python SDK 2.3, stdio for local hosts, Streamable HTTP with stateless JSON responses for remote hosts.
+- Bearer auth is the SDK middleware on `/mcp`, not a check inside each tool. The verifier can be replaced with OAuth later. Stdio does not use that HTTP token.
+- Policies are versioned records (catalog `2026.12.9`, 157 policies, package `1.4.0`) selected by stack, sensitivity, risk, and task category.
 - Reviews are pattern checks on text you send. Performance numbers and screenshots are never invented.
 - No database. Submitted source is not stored.
 

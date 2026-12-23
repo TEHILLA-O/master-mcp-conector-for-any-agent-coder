@@ -12,6 +12,7 @@ POLICIES: tuple[Policy, ...] = (
         summary="An app that collects or processes personal data ships with a privacy policy the person can open.",
         applies_when="Web, frontend, and API apps that collect or process personal data.",
         application_types=["web", "frontend", "api"],
+        categories=["compliance"],
         mandatory=[
             "Detect a signup, a contact form, an account, or any other collection of personal data.",
             "Require a privacy policy document in the product, linked from signup and from the footer or settings.",
@@ -46,6 +47,7 @@ POLICIES: tuple[Policy, ...] = (
         summary="The privacy policy names the personal data the app actually collects.",
         applies_when="Apps that collect account, contact, device, or user-content data.",
         application_types=["web", "frontend", "api"],
+        categories=["compliance"],
         mandatory=[
             "List the categories the code collects (account identifiers, contact details, content, device data, payment references).",
             "Compare that list with the privacy policy. Every category the code collects is named in the policy.",
@@ -74,6 +76,7 @@ POLICIES: tuple[Policy, ...] = (
         summary="The privacy policy says when user data is sent to an AI or LLM processor.",
         applies_when="Apps that send user content, prompts, or files to a model provider.",
         application_types=["web", "frontend", "api", "agent", "rag"],
+        categories=["compliance"],
         mandatory=[
             "Detect a call that sends user content to a model API or an embedding API.",
             "The privacy policy states that this processing happens, what content is sent, and for what purpose.",
@@ -104,6 +107,7 @@ POLICIES: tuple[Policy, ...] = (
         summary="The privacy policy names the processors that receive personal data.",
         applies_when="Apps that send personal data to analytics, an LLM API, payments, email, storage, or auth.",
         application_types=["web", "frontend", "api", "agent"],
+        categories=["compliance"],
         mandatory=[
             "Inventory third parties that receive personal data: analytics, model APIs, payment, email, hosting, and support tools.",
             "Name each processor in the privacy policy or in a linked subprocessor list.",
@@ -138,6 +142,7 @@ POLICIES: tuple[Policy, ...] = (
         summary="When the product says an upload or an account will be deleted, storage and backups actually drop it.",
         applies_when="Apps that promise deletion of uploads, accounts, or content.",
         application_types=["web", "api", "service"],
+        categories=["compliance"],
         mandatory=[
             "Detect a delete control, a retention setting, or copy that tells the user the data is deleted.",
             "Delete or tombstone the object in the primary store, the derived copies, and object storage. Apply the same rule to backups on a documented cycle the user can read.",
@@ -173,6 +178,7 @@ POLICIES: tuple[Policy, ...] = (
         summary="A testimonial, rating, or review on the site is a real one the product can point at.",
         applies_when="Marketing pages that show testimonials, stars, reviews, or customer logos.",
         application_types=["web", "frontend"],
+        categories=["compliance"],
         mandatory=[
             "Detect a quote, a star rating, or a review count that the product did not load from a review record.",
             "Render a testimonial only from a record the team can trace to a person or a verified source. Fabricated quotes and invented counts are a failed check.",
@@ -207,6 +213,7 @@ POLICIES: tuple[Policy, ...] = (
         summary="Cancelling a subscription takes no more steps than starting it, and the path is not disguised.",
         applies_when="Apps that let a person start a paid subscription.",
         application_types=["web", "frontend", "api"],
+        categories=["compliance"],
         mandatory=[
             "Count the steps to start a paid plan and the steps to cancel it.",
             "The cancel path is available in the product, without a required phone call or a chat that the signup did not require, and it uses the same or fewer steps.",
@@ -238,6 +245,7 @@ POLICIES: tuple[Policy, ...] = (
         summary="A free trial that will charge the person discloses that fact and reminds them before the charge.",
         applies_when="Apps that start a free trial which converts to a paid charge.",
         application_types=["web", "frontend", "api"],
+        categories=["compliance"],
         mandatory=[
             "Detect a trial that stores a payment method and later charges it.",
             "Show the price, the interval, and the date of the first charge before the person starts the trial. State that it renews until they cancel.",
@@ -272,6 +280,7 @@ POLICIES: tuple[Policy, ...] = (
         summary="A chatbot that can meet a self-harm or crisis message has a safe response and a path to human help.",
         applies_when="Chat, agent, and web apps that talk with a person through a model.",
         application_types=["chat", "agent", "web", "api", "rag"],
+        categories=["compliance"],
         mandatory=[
             "Detect a conversational model the end user can message.",
             "On a self-harm or crisis message, stop ordinary advice. Show a short supportive response and signpost a crisis resource the product maintains for that audience.",
@@ -305,6 +314,7 @@ POLICIES: tuple[Policy, ...] = (
         summary="Non-essential trackers wait until the person has made a consent choice.",
         applies_when="Web and frontend apps that load analytics, advertising, or other non-essential trackers.",
         application_types=["web", "frontend"],
+        categories=["compliance"],
         mandatory=[
             "Classify each cookie and tracker as essential or not.",
             "Do not set a non-essential cookie or load its script before a recorded consent choice. Essential cookies may load without that choice.",
@@ -336,6 +346,7 @@ POLICIES: tuple[Policy, ...] = (
         summary="A person can ask for a copy of their data and for erasure, and the app has a path that finishes the request.",
         applies_when="Apps that store personal data about an account holder.",
         application_types=["web", "api", "service"],
+        categories=["compliance"],
         mandatory=[
             "Provide a request path for access, export, and erasure that an authenticated person can find.",
             "Export the data the product holds for that person in a documented format. Erasure follows compliance.promised-deletion for the stores in scope.",
@@ -366,6 +377,7 @@ POLICIES: tuple[Policy, ...] = (
         summary="A product that children can use has an age gate and does not collect a child's data without the required check.",
         applies_when="Apps directed at children or that knowingly collect data from a child.",
         application_types=["web", "frontend", "api"],
+        categories=["compliance"],
         mandatory=[
             "Decide whether the product is directed at children or is a general audience that still asks age.",
             "Gate the account or the collection on an age check the product has defined. Do not collect more than the product needs before that check.",
@@ -399,6 +411,7 @@ POLICIES: tuple[Policy, ...] = (
         summary="A person is told when they are talking to a model, and synthetic content is labeled when the product presents it as media.",
         applies_when="Chatbots and features that show AI-generated text, image, or audio to a person.",
         application_types=["web", "frontend", "chat", "agent"],
+        categories=["compliance"],
         mandatory=[
             "Detect a chat surface or a generated media surface.",
             "Tell the person, in the interface, that they are interacting with an AI system. Label generated media as generated when it could be taken as a recording of a real person or event.",
@@ -427,6 +440,7 @@ POLICIES: tuple[Policy, ...] = (
         summary="Signup and checkout show the terms of service, and checkout also shows the refund policy, before the person continues.",
         applies_when="Web and frontend apps that create an account or take a payment.",
         application_types=["web", "frontend"],
+        categories=["compliance"],
         mandatory=[
             "Link the terms of service and the refund policy from the checkout screen, and make both documents resolve.",
             "The person can open them before confirming payment. A missing refund policy on a paid product fails the check.",
@@ -459,6 +473,7 @@ POLICIES: tuple[Policy, ...] = (
         summary="Optional consent starts unticked, and the decline path does not shame the person.",
         applies_when="Forms that ask for marketing, terms, data use, sharing, or other consent.",
         application_types=["web", "frontend"],
+        categories=["compliance"],
         mandatory=[
             "Detect a checkbox or a toggle for an optional consent.",
             "Render it unticked. The accept and decline actions use neutral labels.",
@@ -489,6 +504,7 @@ POLICIES: tuple[Policy, ...] = (
         summary="A marketing email has a working unsubscribe, and marketing mail is not sent without the consent the product requires.",
         applies_when="Apps that send marketing email.",
         application_types=["web", "api", "service"],
+        categories=["compliance"],
         mandatory=[
             "Separate marketing mail from a transactional message about an account or an order.",
             "Send marketing mail only when the consent record says so. Include an unsubscribe control that the person can complete without signing in again.",
@@ -521,6 +537,7 @@ POLICIES: tuple[Policy, ...] = (
         summary="The price the person pays, including mandatory fees, is shown before the last checkout step.",
         applies_when="Apps that display a price and then charge it.",
         application_types=["web", "frontend", "api"],
+        categories=["compliance"],
         mandatory=[
             "Detect a price on a product or plan page and the amount sent to the payment call.",
             "Show mandatory fees and the recurring amount before the confirmation step. The payment amount matches the amount that was shown.",
@@ -553,6 +570,7 @@ POLICIES: tuple[Policy, ...] = (
         summary="The privacy policy says when personal data is transferred to another country or region.",
         applies_when="Apps that store or process personal data in a region other than the person's, or through a processor located there.",
         application_types=["web", "api", "service"],
+        categories=["compliance"],
         mandatory=[
             "Inventory where the primary store, backups, and named processors keep personal data.",
             "The privacy policy states the regions or the international transfer in language a person can find.",
@@ -579,6 +597,7 @@ POLICIES: tuple[Policy, ...] = (
         summary="A feature that identifies or verifies a person from their face asks for explicit consent first, offers a non biometric alternative, and limits how long face data is kept. Warning if not followed for production apps.",
         applies_when="Apps that run face recognition, face matching, or face based identity checks.",
         application_types=["web", "frontend", "api", "service"],
+        categories=["compliance"],
         mandatory=[
             "Warning if not followed for production apps: a face recognition feature without consent, an alternative, and a retention limit fails the production readiness review.",
             "Detect any library, API, or model that matches a face to an identity or compares faces.",
@@ -602,6 +621,7 @@ POLICIES: tuple[Policy, ...] = (
         summary="A voice AI feature tells the person before it records or transcribes them, and says how recordings are stored and deleted. Warning if not followed for production apps.",
         applies_when="Apps with voice assistants, call bots, voice notes, or speech to text.",
         application_types=["web", "frontend", "api", "service"],
+        categories=["compliance"],
         mandatory=[
             "Warning if not followed for production apps: recording or transcribing a voice without a clear notice before capture fails the production readiness review.",
             "Show or play a notice before recording starts, including when a call begins.",
@@ -623,6 +643,7 @@ POLICIES: tuple[Policy, ...] = (
         summary="A face scan for liveness, filters, or measurement tells the person what is scanned, why, and whether the image leaves the device. Warning if not followed for production apps.",
         applies_when="Apps that scan a face for liveness checks, filters, measurements, or profile photos.",
         application_types=["web", "frontend", "api", "service"],
+        categories=["compliance"],
         mandatory=[
             "Warning if not followed for production apps: a face scan with no explanation of purpose and storage fails the production readiness review.",
             "Explain before the scan what is captured, why, and whether it is processed on the device or sent to a server.",
@@ -647,6 +668,7 @@ POLICIES: tuple[Policy, ...] = (
         summary="A child's data is not sent to an AI model, used for profiling, or kept longer than needed unless the required parental check and disclosure exist. Warning if not followed for production apps.",
         applies_when="Apps children can use that send prompts, files, or profiles to an AI model.",
         application_types=["web", "frontend", "api", "service"],
+        categories=["compliance"],
         mandatory=[
             "Warning if not followed for production apps: sending a child's data to an AI model without the required check and disclosure fails the production readiness review.",
             "Detect whether users under the child threshold can reach an AI feature.",
@@ -669,6 +691,7 @@ POLICIES: tuple[Policy, ...] = (
         summary="An AI product does not keep a child's voice recordings unless it has the required consent and a short, stated retention period. Warning if not followed for production apps.",
         applies_when="Voice AI features that children can use.",
         application_types=["web", "frontend", "api", "service"],
+        categories=["compliance"],
         mandatory=[
             "Warning if not followed for production apps: keeping a child's voice recordings without consent and a stated retention period fails the production readiness review.",
             "Detect whether a voice feature is reachable by users under the child threshold.",
@@ -692,6 +715,7 @@ POLICIES: tuple[Policy, ...] = (
         summary="An AI feature does not claim to be a lawyer or to give legal advice, and points to a qualified professional where legal questions arise. Warning if not followed for production apps.",
         applies_when="AI assistants, chatbots, and generated content that touch legal topics.",
         application_types=["web", "frontend", "api", "service"],
+        categories=["compliance"],
         mandatory=[
             "Warning if not followed for production apps: an AI that presents itself as a lawyer or says its output is legal advice fails the production readiness review.",
             "Review system prompts, UI copy, and marketing for claims such as AI lawyer or legal advice.",
@@ -712,6 +736,7 @@ POLICIES: tuple[Policy, ...] = (
         summary="An AI feature does not claim to be a doctor, therapist, financial adviser, or other specialist when it is not qualified. Warning if not followed for production apps.",
         applies_when="AI assistants and generated content that touch health, mental health, finance, tax, or other specialist topics.",
         application_types=["web", "frontend", "api", "service"],
+        categories=["compliance"],
         mandatory=[
             "Warning if not followed for production apps: an AI that claims to be a qualified specialist it is not fails the production readiness review.",
             "Review prompts, names, avatars, and copy for specialist claims such as doctor, therapist, or adviser.",
@@ -730,6 +755,7 @@ POLICIES: tuple[Policy, ...] = (
         summary="User uploads are not used to train or improve AI models unless the user has been told and has agreed. Warning if not followed for production apps.",
         applies_when="Apps that accept uploads and use AI models.",
         application_types=["web", "frontend", "api", "service"],
+        categories=["compliance"],
         mandatory=[
             "Warning if not followed for production apps: training on user uploads without telling the user and getting agreement fails the production readiness review.",
             "Detect any pipeline that copies uploads into a training, fine tuning, or evaluation dataset.",
@@ -749,6 +775,7 @@ POLICIES: tuple[Policy, ...] = (
         summary="A product does not generate or help make counterfeit money, and does not scrape faces from the web or from users without consent. Requested as fake cash and scraping faces. Warning if not followed for production apps.",
         applies_when="Image generation features, data collection pipelines, and face datasets.",
         application_types=["web", "frontend", "api", "service"],
+        categories=["compliance"],
         mandatory=[
             "Warning if not followed for production apps: a feature that produces counterfeit currency, or that scrapes faces without consent, fails the production readiness review.",
             "Block prompts and outputs that ask for realistic copies of banknotes or coins.",
@@ -772,6 +799,7 @@ POLICIES: tuple[Policy, ...] = (
         summary="Text messages, including launch and waitlist announcements, are sent only to people who gave written consent for texts first, and that consent is recorded. This is an engineering check, not a legal conclusion.",
         applies_when="Apps that send SMS or other text messages to users, waitlists, or marketing lists.",
         application_types=["web", "frontend", "api", "service"],
+        categories=["compliance"],
         mandatory=[
             "Get written consent for text messages before the first text is sent. Do not treat signing up for a waitlist or giving an email address as consent to receive texts.",
             "Store the consent record: who agreed, the phone number, when, and the wording shown.",
@@ -800,6 +828,7 @@ POLICIES: tuple[Policy, ...] = (
         summary="Web fonts are hosted by the app itself, not loaded from Google Fonts or another third party font host, so a visitor's IP address is not sent to that third party on page load. This is an engineering check, not a legal conclusion.",
         applies_when="Web and frontend apps that use web fonts.",
         application_types=["web", "frontend"],
+        categories=["compliance"],
         mandatory=[
             "Search the code, the stylesheets, and the built HTML for fonts.googleapis.com, fonts.gstatic.com, and other third party font hosts.",
             "Download the font files the licence allows and serve them from the app's own domain or bundle, for example with @font-face and local files or the framework's font loader.",
@@ -829,6 +858,7 @@ POLICIES: tuple[Policy, ...] = (
         summary="Analytics or session recording tools do not record what people type, and any recording is disclosed, so typed personal data and passwords are not captured. This is an engineering check, not a legal conclusion.",
         applies_when="Web and frontend apps that use analytics, session replay, or screen recording tools.",
         application_types=["web", "frontend"],
+        categories=["compliance"],
         mandatory=[
             "List every analytics, session replay, and heat map tool in the app and whether it can record input, keystrokes, or the screen.",
             "Mask or block all form inputs in session recording by default, and never record password, payment, or other sensitive fields.",
@@ -859,6 +889,7 @@ POLICIES: tuple[Policy, ...] = (
         summary="An app that lets users upload content, such as profile pictures, has a copyright notice and takedown process, including a designated copyright agent where the product serves that market. This is an engineering check, not a legal conclusion.",
         applies_when="Apps where users upload images, video, audio, or other content, including profile pictures.",
         application_types=["web", "frontend", "api", "service"],
+        categories=["compliance"],
         mandatory=[
             "Detect user upload features, including profile pictures, avatars, and attachments.",
             "Provide a way for a rights holder to report content that infringes copyright, and a way for the team to remove or disable access to reported content.",
@@ -920,6 +951,7 @@ POLICIES: tuple[Policy, ...] = (
         summary="Photos and files that users upload have location and device metadata removed before anyone else can view or download them, so a photo does not reveal a home address.",
         applies_when="Apps that accept photo or file uploads and show them to other users or the public.",
         application_types=["web", "frontend", "api", "service"],
+        categories=["compliance"],
         mandatory=[
             "Detect photo and file upload paths and check whether the stored file keeps EXIF or other metadata, including GPS coordinates.",
             "Strip location and device metadata from uploads on the server before they are stored for sharing or served to anyone other than the owner.",
@@ -949,6 +981,7 @@ POLICIES: tuple[Policy, ...] = (
         summary="An app that uses cookies or trackers ships with a cookie policy that names each cookie or tracker and its purpose.",
         applies_when="Web and frontend apps that set cookies or load analytics, advertising, or other trackers.",
         application_types=["web", "frontend"],
+        categories=["compliance"],
         mandatory=[
             "Detect cookies, local storage used as a tracker, pixels, and analytics or advertising scripts.",
             "Require a cookie policy document in the product that names each cookie or tracker, whether it is essential, and its purpose.",
@@ -982,6 +1015,7 @@ POLICIES: tuple[Policy, ...] = (
         summary="Forms, schemas, analytics, and APIs collect only the personal data the product needs for the stated purpose.",
         applies_when="Apps that collect account, contact, device, analytics, or user-content data.",
         application_types=["web", "frontend", "api", "service"],
+        categories=["compliance"],
         mandatory=[
             "Inventory the personal data collected in forms, database schemas, analytics events, and API payloads.",
             "Keep only the fields the product needs for the stated purpose. Remove a field that has no current use.",
@@ -1012,6 +1046,7 @@ POLICIES: tuple[Policy, ...] = (
         summary="The product does not use deceptive cancellation flows, trick opt-outs, confirmshaming, or hidden toggles.",
         applies_when="Web and frontend apps with signup, checkout, consent, marketing, or cancellation screens.",
         application_types=["web", "frontend"],
+        categories=["compliance"],
         mandatory=[
             "Detect cancellation, consent, marketing, and preference screens.",
             "Do not hide a cancel, reject, or opt-out control, and do not make it harder to find than the matching accept or continue control.",
@@ -1043,6 +1078,7 @@ POLICIES: tuple[Policy, ...] = (
         summary="Marketing, performance, financial, legal, or health claims on the product are substantiated before they ship.",
         applies_when="Marketing pages, landing copy, ads, and in-product claims about results, money, legal outcomes, or health.",
         application_types=["web", "frontend"],
+        categories=["compliance"],
         mandatory=[
             "Detect marketing, performance, financial, legal, or health claims in landing copy, ads, and in-product text.",
             "Ship a claim only when the team can point at a record, a measurement, or a source that supports it.",
@@ -1074,6 +1110,7 @@ POLICIES: tuple[Policy, ...] = (
         summary="The footer or legal pages show the legal entity name, a registered or business address, and a support contact email.",
         applies_when="Web and frontend apps that collect personal data, take a payment, or send marketing.",
         application_types=["web", "frontend"],
+        categories=["compliance"],
         mandatory=[
             "Detect a public site, a signup, a checkout, or a marketing send.",
             "Show the legal entity name, a registered or business address, and a support contact email in the footer or on a legal page linked from the footer.",
@@ -1103,6 +1140,7 @@ POLICIES: tuple[Policy, ...] = (
         summary="Stock photos, illustrations, icons, fonts, and other media have a verified commercial licence and any required attribution.",
         applies_when="Web, frontend, and marketing work that ships photos, illustrations, icons, fonts, audio, or video.",
         application_types=["web", "frontend"],
+        categories=["compliance"],
         mandatory=[
             "Inventory stock photos, illustrations, icons, fonts, and other media the product ships.",
             "Verify a commercial licence for each item, and include the attribution the licence requires.",
