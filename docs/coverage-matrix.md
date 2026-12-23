@@ -1,6 +1,6 @@
 # Coverage matrix
 
-Catalog `2026.12.8`. This maps each named framework item to the policy ids that carry the check. A policy is a record the coding agent applies. It is not a certification, a scan, or a legal conclusion.
+Catalog `2026.12.9`. This maps each named framework item to the policy ids that carry the check. A policy is a record the coding agent applies. It is not a certification, a scan, or a legal conclusion.
 
 ## OWASP Top 10 2021
 
@@ -214,6 +214,12 @@ These are engineering checks for an app the agent builds or reviews. They do not
 | Personal data in logs and analytics | `security.data`, `security.sensitive-data`, `security.application`, `privacy.transmission` |
 | Mandatory fees hidden until the last checkout step | `compliance.price-transparency` |
 | International transfer or residency disclosure | `compliance.transfer-disclosure` |
+| Cookie policy naming cookies, trackers, and purposes | `compliance.cookie-policy-present` |
+| Collect only needed data | `compliance.data-minimization` |
+| Dark patterns, trick opt-outs, and hidden toggles | `compliance.no-dark-patterns` |
+| Unsupported marketing, performance, financial, legal, or health claims | `compliance.substantiated-claims` |
+| Legal entity name, address, and support email | `compliance.business-details-present` |
+| Commercial licences for stock photos, icons, fonts, and media | `compliance.licensed-media` |
 
 `security.application` recommends a CSRF token and a framing policy. Those recommendations were not treated as enough, so `security.csrf` and `security.clickjacking` make the checks mandatory. `security.sensitive-data` requires a retention note for confidential data and does not replace `compliance.promised-deletion`.
 
@@ -290,3 +296,30 @@ Source: Murphmaxxing (@murphmaxxing), 10 ways your vibecoded app is getting sued
 | 8. Cancel harder than signup: self-serve click-to-cancel with no support-only trap | `compliance.cancel-parity` (strengthened) |
 | 9. Trial auto charge with no reminder: pre-charge reminder and billing disclosure | `compliance.trial-renewal-notice` (strengthened), related `compliance.price-transparency` |
 | 10. Chatbot with no self-harm response: crisis detection and a helpline or escalation path | `compliance.crisis-signposting` (strengthened), related `compliance.ai-interaction-disclosure` |
+
+## Pre launch compliance checklist added in catalog 2026.12.9
+
+Twenty legal, privacy, consumer protection, and accessibility checks. Existing records were strengthened in place. New ids were added only where the catalog had no dedicated policy. These are engineering checks, not legal conclusions.
+
+| Check | Policy id |
+| --- | --- |
+| 1. Privacy policy linked before data collection | `compliance.privacy-policy-present` (strengthened) |
+| 2. Terms of service linked at signup and checkout | `compliance.checkout-terms` (strengthened) |
+| 3. Refund, cancellation, and cooling-off terms before purchase | `compliance.checkout-terms` (strengthened) |
+| 4. Cookie policy naming cookies, trackers, and purposes | `compliance.cookie-policy-present` (new), related `compliance.cookie-consent` |
+| 5. Cookie consent banner with reject as easy as accept | `compliance.cookie-consent` (strengthened) |
+| 6. Unchecked opt-in checkboxes for marketing, terms, and data use | `compliance.unticked-consent` (strengthened) |
+| 7. Collect only needed data | `compliance.data-minimization` (new), related `compliance.privacy-collection-disclosure` |
+| 8. Audit third-party scripts, pixels, analytics, and SDKs | `compliance.subprocessor-disclosure` (strengthened), related `compliance.cookie-consent` and `security.third-party-script-integrity` |
+| 9. Remove dark patterns | `compliance.no-dark-patterns` (new), related `compliance.cancel-parity` and `compliance.unticked-consent` |
+| 10. No hidden fees, taxes, or renewal rates | `compliance.price-transparency` (strengthened) |
+| 11. No fake reviews, trust badges, or synthetic social proof | `compliance.authentic-testimonials` (strengthened) |
+| 12. No unsupported marketing, performance, financial, legal, or health claims | `compliance.substantiated-claims` (new) |
+| 13. Meaningful alt text, or empty alt for decorative images | `frontend.ui` (strengthened), related `frontend.react` |
+| 14. WCAG AA contrast 4.5:1 normal text and 3:1 large text and UI | `frontend.ui` (strengthened) |
+| 15. Keyboard navigation, visible focus, Escape, no keyboard traps | `frontend.ui` (strengthened) |
+| 16. Legal entity name, address, and support email | `compliance.business-details-present` (new) |
+| 17. Age gating and verifiable parental consent | `compliance.childrens-data` (strengthened), related `compliance.kids-data-in-ai` |
+| 18. One-click unsubscribe and preference management | `compliance.marketing-unsubscribe` (strengthened) |
+| 19. Commercial licences and attribution for stock media | `compliance.licensed-media` (new), related `compliance.self-hosted-fonts` |
+| 20. Self-service data deletion and GDPR or CCPA erasure path | `compliance.data-subject-requests` (strengthened), related `compliance.promised-deletion` |

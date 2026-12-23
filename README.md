@@ -87,7 +87,7 @@ The official Python MCP client was used against this server's Streamable HTTP en
 
 - MCP Python SDK 2.3, Streamable HTTP, stateless JSON responses.
 - Bearer auth is the SDK middleware on `/mcp`, not a check inside each tool. The verifier can be replaced with OAuth later.
-- Policies are versioned records (catalog `2026.12.8`, 151 policies) selected by stack, sensitivity, and risk.
+- Policies are versioned records (catalog `2026.12.9`, 157 policies) selected by stack, sensitivity, and risk.
 - Reviews are pattern checks on text you send. Performance numbers and screenshots are never invented.
 - No database. Submitted source is not stored.
 
