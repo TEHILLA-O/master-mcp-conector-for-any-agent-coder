@@ -1,6 +1,6 @@
 # Coverage matrix
 
-Catalog `2026.12.7`. This maps each named framework item to the policy ids that carry the check. A policy is a record the coding agent applies. It is not a certification, a scan, or a legal conclusion.
+Catalog `2026.12.8`. This maps each named framework item to the policy ids that carry the check. A policy is a record the coding agent applies. It is not a certification, a scan, or a legal conclusion.
 
 ## OWASP Top 10 2021
 
@@ -273,3 +273,20 @@ Source: YouTube video by The Coding Sloth, 4 December 2026, https://youtu.be/e4f
 | Human slop: ambiguous requests built without interviewing the owner | `general.requirements-questions` (new) |
 | Trust-me slop: done or tests pass accepted without user-like proof | `general.verify-like-a-user` (new), related `general.testing` |
 | UI slop: generic design, skipped refinement, and unnecessary animation | `frontend.ui-slop-workflow` (new, recommended), related `frontend.visual-craft-and-antipatterns`, `frontend.design-engineering`, and `general.bundled-skills` |
+
+## Pre launch legal checks strengthened in catalog 2026.12.8
+
+Source: Murphmaxxing (@murphmaxxing), 10 ways your vibecoded app is getting sued, https://www.murphmaxxing.com/vault/10-ways-to-get-your-app-sued. Each check already had a policy id, so the records were strengthened in place. Figures and claims in the checklist are the creator's and are not verified here.
+
+| Check from the checklist | Policy id |
+| --- | --- |
+| 1. No privacy policy: a real, reachable page linked from the app, footer, and signup | `compliance.privacy-policy-present` (strengthened) |
+| 2. Privacy policy silent on collection: forms, auth, analytics, and database models match the policy | `compliance.privacy-collection-disclosure` (strengthened) |
+| 3. Privacy policy silent on AI: LLM or AI SDK use is stated | `compliance.ai-processing-disclosure` (strengthened), related `compliance.ai-interaction-disclosure` |
+| 4. Unnamed third parties: analytics, AI providers, payments, email, storage, and auth | `compliance.subprocessor-disclosure` (strengthened), related `compliance.transfer-disclosure` |
+| 5. Promised deletion left in storage: purge S3, R2, Supabase, GCS, or Blob objects | `compliance.promised-deletion` (strengthened), related `compliance.data-subject-requests` |
+| 6. Public storage bucket: private user uploads are not public-read or anonymously listable | `infrastructure.public-object-storage` (strengthened), related `security.supabase-storage-policies` |
+| 7. Fake testimonials: placeholder, fabricated, or AI-generated reviews, logos, and star ratings | `compliance.authentic-testimonials` (strengthened) |
+| 8. Cancel harder than signup: self-serve click-to-cancel with no support-only trap | `compliance.cancel-parity` (strengthened) |
+| 9. Trial auto charge with no reminder: pre-charge reminder and billing disclosure | `compliance.trial-renewal-notice` (strengthened), related `compliance.price-transparency` |
+| 10. Chatbot with no self-harm response: crisis detection and a helpline or escalation path | `compliance.crisis-signposting` (strengthened), related `compliance.ai-interaction-disclosure` |

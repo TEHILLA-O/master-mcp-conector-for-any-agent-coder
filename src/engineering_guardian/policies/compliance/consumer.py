@@ -17,20 +17,24 @@ POLICIES: tuple[Policy, ...] = (
             "Require a privacy policy document in the product, linked from signup and from the footer or settings.",
             "Block the release check when the link is missing or the document is a placeholder.",
             "Log the check as pass or fail with the route that was examined. Do not log personal data from the form.",
+            "Verify the privacy policy is a real, reachable page, linked from the app, the footer, and signup. A missing page, a 404, or placeholder copy fails the pre launch check.",
         ],
         recommended=[
-            "Keep the policy URL stable so an existing user can find the version they were shown."
+            "Keep the policy URL stable so an existing user can find the version they were shown.",
+            "Related: UK GDPR, GDPR, and ICO transparency expect a privacy notice a person can open. CCPA and CPRA expect a posted notice at collection. This is an engineering check, not a legal conclusion.",
         ],
         anti_patterns=[
             "A production signup with no privacy policy link.",
             "A link to a document that says TODO.",
+            "A footer with no privacy policy link on a site that collects personal data.",
         ],
         verification=[
             "A test or a review that the signup and the footer resolve a non-empty privacy policy."
         ],
         evidence=["The URL that was checked and the result of the test or review."],
         references=[
-            "A privacy policy is the disclosure surface for the collection and processor checks in this family."
+            "A privacy policy is the disclosure surface for the collection and processor checks in this family.",
+            "Source: Murphmaxxing (@murphmaxxing), 10 ways your vibecoded app is getting sued, https://www.murphmaxxing.com/vault/10-ways-to-get-your-app-sued. The checklist lists ten pre launch checks: no privacy policy, privacy policy silent on collection, privacy policy silent on AI, unnamed third parties, promised deletion left in storage, public storage bucket, fake testimonials, cancel harder than signup, trial auto charge with no reminder, and a chatbot with no self-harm response. Figures and claims in the checklist are the creator's and are not verified here.",
         ],
     ),
     Policy(
@@ -44,17 +48,21 @@ POLICIES: tuple[Policy, ...] = (
             "Compare that list with the privacy policy. Every category the code collects is named in the policy.",
             "Do not ship a collection path the policy does not mention. Remove the collection or update the policy before release.",
             "Record the comparison in review. Do not paste user records into the note.",
+            "Inventory personal data collected in forms, auth, analytics, and database models, and confirm the privacy policy names each category the code actually collects.",
         ],
         recommended=[
-            "Regenerate the comparison when a new field is added to a form or an analytics call."
+            "Regenerate the comparison when a new field is added to a form or an analytics call.",
+            "Related: FTC privacy cases often turn on a gap between the policy and the product. UK GDPR, GDPR, and CCPA or CPRA notices need the same match. This is an engineering check, not a legal conclusion.",
         ],
         anti_patterns=[
-            "A policy that says the app collects nothing while the form stores an email and a profile."
+            "A policy that says the app collects nothing while the form stores an email and a profile.",
+            "A privacy policy that never says the app collects user data while signup, auth, or analytics store it.",
         ],
         verification=["A review that maps each collected field to a sentence in the policy."],
         evidence=["The field-to-sentence map, with sample values removed."],
         references=[
-            "The collection inventory is an input to compliance.subprocessor-disclosure and compliance.transfer-disclosure."
+            "The collection inventory is an input to compliance.subprocessor-disclosure and compliance.transfer-disclosure.",
+            "Source: Murphmaxxing (@murphmaxxing), 10 ways your vibecoded app is getting sued, https://www.murphmaxxing.com/vault/10-ways-to-get-your-app-sued. The checklist lists ten pre launch checks: no privacy policy, privacy policy silent on collection, privacy policy silent on AI, unnamed third parties, promised deletion left in storage, public storage bucket, fake testimonials, cancel harder than signup, trial auto charge with no reminder, and a chatbot with no self-harm response. Figures and claims in the checklist are the creator's and are not verified here.",
         ],
     ),
     Policy(
@@ -68,43 +76,54 @@ POLICIES: tuple[Policy, ...] = (
             "The privacy policy states that this processing happens, what content is sent, and for what purpose.",
             "Do not send the content until that disclosure is in the shipped policy. A model call hidden from the policy fails the review.",
             "Log the processor name in the review note, not the user's prompt.",
+            "When the app integrates an LLM or AI SDK or API, the privacy policy and disclosures explicitly state AI usage and processing, including what content is sent and whether it is used for training.",
         ],
         recommended=[
-            "Name the purpose narrowly (answer the question, moderate, embed) rather than 'improve the service' with no bound."
+            "Name the purpose narrowly (answer the question, moderate, embed) rather than 'improve the service' with no bound.",
+            "Related: UK GDPR, GDPR, and ICO guidance treat a model provider as a processor that the notice should name. CCPA and CPRA notices should say when personal information is disclosed for AI processing. Pair with compliance.no-training-on-user-uploads. This is an engineering check, not a legal conclusion.",
         ],
         anti_patterns=[
-            "Prompts sent to a provider while the policy never mentions automated processing."
+            "Prompts sent to a provider while the policy never mentions automated processing.",
+            "An OpenAI, Anthropic, or other model SDK in the app while the privacy policy never says the product uses AI.",
         ],
         verification=[
             "A review that the policy paragraph and the model client exist together, or that the client was removed."
         ],
         evidence=["The policy paragraph reference and the call site that was reviewed."],
         references=[
-            "Pair this with compliance.ai-interaction-disclosure, which tells the person they are interacting with a model."
+            "Pair this with compliance.ai-interaction-disclosure, which tells the person they are interacting with a model.",
+            "Source: Murphmaxxing (@murphmaxxing), 10 ways your vibecoded app is getting sued, https://www.murphmaxxing.com/vault/10-ways-to-get-your-app-sued. The checklist lists ten pre launch checks: no privacy policy, privacy policy silent on collection, privacy policy silent on AI, unnamed third parties, promised deletion left in storage, public storage bucket, fake testimonials, cancel harder than signup, trial auto charge with no reminder, and a chatbot with no self-harm response. Figures and claims in the checklist are the creator's and are not verified here.",
         ],
     ),
     Policy(
         id="compliance.subprocessor-disclosure",
         family="compliance",
         summary="The privacy policy names the processors that receive personal data.",
-        applies_when="Apps that send personal data to analytics, an LLM API, payments, or email.",
+        applies_when="Apps that send personal data to analytics, an LLM API, payments, email, storage, or auth.",
         application_types=["web", "frontend", "api", "agent"],
         mandatory=[
             "Inventory third parties that receive personal data: analytics, model APIs, payment, email, hosting, and support tools.",
             "Name each processor in the privacy policy or in a linked subprocessor list.",
             "Do not add a new processor in code until the list names it. Remove a processor that the product no longer uses.",
             "Record the inventory in review. Do not include API keys or customer payloads.",
+            "Inventory analytics, AI providers, payments, email, storage, and auth used in code, and name each one in the privacy policy or subprocessor list.",
         ],
         recommended=[
-            "Note the country or region of each processor next to the name when the product makes a transfer disclosure."
+            "Note the country or region of each processor next to the name when the product makes a transfer disclosure.",
+            "Open the network panel, list every domain that receives personal data, and match that list to the policy. Include error tracking and advertising pixels.",
+            "Related: UK GDPR and GDPR processor disclosure, ICO guidance, and CCPA or CPRA service-provider lists. This is an engineering check, not a legal conclusion.",
         ],
-        anti_patterns=["An analytics or model SDK added with no change to the processor list."],
+        anti_patterns=[
+            "An analytics or model SDK added with no change to the processor list.",
+            "A tracking pixel, payment SDK, or auth provider that the privacy policy never names.",
+        ],
         verification=[
             "A review that every outbound personal-data client has a matching processor name."
         ],
         evidence=["The inventory and the policy list, with credentials removed."],
         references=[
-            "Works with compliance.transfer-disclosure when a processor is outside the user's region."
+            "Works with compliance.transfer-disclosure when a processor is outside the user's region.",
+            "Source: Murphmaxxing (@murphmaxxing), 10 ways your vibecoded app is getting sued, https://www.murphmaxxing.com/vault/10-ways-to-get-your-app-sued. The checklist lists ten pre launch checks: no privacy policy, privacy policy silent on collection, privacy policy silent on AI, unnamed third parties, promised deletion left in storage, public storage bucket, fake testimonials, cancel harder than signup, trial auto charge with no reminder, and a chatbot with no self-harm response. Figures and claims in the checklist are the creator's and are not verified here.",
         ],
     ),
     Policy(
@@ -119,14 +138,17 @@ POLICIES: tuple[Policy, ...] = (
             "A delete request that only hides the row in the UI fails the check. Do not keep the object in a public or private bucket after the promised time.",
             "Log the object id, the stores that were updated, and the outcome. Do not log the object body. Alert when a delete job leaves objects behind.",
             "When a user deletes a message or other content, the API stops returning its body. Do not return a deleted record with its text still in the response, even when a deleted flag is set.",
+            "When the product promises that an upload or an account will be deleted, purge the object from cloud or object storage such as S3, R2, Supabase, GCS, or Blob. Soft-deleting the database row is not enough.",
         ],
         recommended=[
-            "Make deletion idempotent so a retry finishes the stores the first attempt missed."
+            "Make deletion idempotent so a retry finishes the stores the first attempt missed.",
+            "Related: UK GDPR, GDPR, and ICO erasure duties, and CCPA or CPRA deletion requests, need the stored object gone, not only hidden. This is an engineering check, not a legal conclusion.",
         ],
         anti_patterns=[
             "A delete button that sets a hidden flag and leaves the file in the bucket.",
             "A backup that restores deleted personal data with no further deletion step.",
             "A message shows as deleted in the app, but its API response still contains the text with deleted set to true.",
+            "A promised delete that only soft-deletes the database row and leaves the file in S3, R2, Supabase, GCS, or Blob.",
         ],
         verification=[
             "A test that after delete the primary row and the object key are gone, and a note of how backups are covered."
@@ -136,33 +158,39 @@ POLICIES: tuple[Policy, ...] = (
             "Distinct from compliance.data-subject-requests, which covers an access, export, and erasure request workflow.",
             "security.sensitive-data requires a retention note for confidential data and does not by itself prove a promised upload delete.",
             "Strengthened with the deleted content rule from: Source: Instagram reel by Ryan Naghibzadeh - App Marketing & Growth (@ryannaghib), 24 November 2026, https://www.instagram.com/reel/DgHE7O6Omft/. The reel, titled What a hacker tries next on your vibe coded app, Part 2, lists thirteen checks: random email at login, type /api/users, flip premium to true, refund and keep premium, reset link to my email, stay logged in, ask your AI for uploads, read deleted messages, home address in photos, fake emails from you, copy your whole code, database password in error, and download every photo. Figures and claims in the reel are the creator's and are not verified here.",
+            "Source: Murphmaxxing (@murphmaxxing), 10 ways your vibecoded app is getting sued, https://www.murphmaxxing.com/vault/10-ways-to-get-your-app-sued. The checklist lists ten pre launch checks: no privacy policy, privacy policy silent on collection, privacy policy silent on AI, unnamed third parties, promised deletion left in storage, public storage bucket, fake testimonials, cancel harder than signup, trial auto charge with no reminder, and a chatbot with no self-harm response. Figures and claims in the checklist are the creator's and are not verified here.",
         ],
     ),
     Policy(
         id="compliance.authentic-testimonials",
         family="compliance",
         summary="A testimonial, rating, or review on the site is a real one the product can point at.",
-        applies_when="Marketing pages that show testimonials, stars, or reviews.",
+        applies_when="Marketing pages that show testimonials, stars, reviews, or customer logos.",
         application_types=["web", "frontend"],
         mandatory=[
             "Detect a quote, a star rating, or a review count that the product did not load from a review record.",
             "Render a testimonial only from a record the team can trace to a person or a verified source. Fabricated quotes and invented counts are a failed check.",
             "Remove the component or replace it with a real record before release. Do not leave placeholder praise in production.",
             "Record which records were checked. Do not publish the person's private contact details in the engineering note.",
+            "Flag placeholder, fabricated, or AI-generated testimonials, reviews, logos, and star ratings in marketing pages and landing copy before shipping.",
         ],
         recommended=[
-            "Label a demonstrative example as an example so it cannot be read as a customer quote."
+            "Label a demonstrative example as an example so it cannot be read as a customer quote.",
+            "If a quote is from the team, a founder, or an employee, label that connection. Do not hide negative reviews while claiming the widget shows real feedback.",
+            "Related: the FTC consumer reviews rule and endorsement guides, and the UK DMCC Act unfair commercial practices rules, treat fake or undisclosed reviews as a shipping risk. This is an engineering check, not a legal conclusion.",
         ],
         anti_patterns=[
             "Hard-coded five-star quotes written by the team and presented as customers.",
             "A review count that is a constant in the frontend.",
+            "Placeholder, fabricated, or AI-generated testimonials, logos, or star ratings left on a landing page.",
         ],
         verification=[
             "A review that each testimonial on the page has a source record, or that the block was removed."
         ],
         evidence=["The source id for each quote, or the diff that removed the block."],
         references=[
-            "This is a content-integrity check for the page the agent ships, not a legal opinion."
+            "This is a content-integrity check for the page the agent ships, not a legal opinion.",
+            "Source: Murphmaxxing (@murphmaxxing), 10 ways your vibecoded app is getting sued, https://www.murphmaxxing.com/vault/10-ways-to-get-your-app-sued. The checklist lists ten pre launch checks: no privacy policy, privacy policy silent on collection, privacy policy silent on AI, unnamed third parties, promised deletion left in storage, public storage bucket, fake testimonials, cancel harder than signup, trial auto charge with no reminder, and a chatbot with no self-harm response. Figures and claims in the checklist are the creator's and are not verified here.",
         ],
     ),
     Policy(
@@ -176,18 +204,24 @@ POLICIES: tuple[Policy, ...] = (
             "The cancel path is available in the product, without a required phone call or a chat that the signup did not require, and it uses the same or fewer steps.",
             "Do not add confirmshaming, a hidden button, or an extra obstacle that signup did not have. A failed parity check blocks the billing UI change.",
             "Log the step counts in the review. Alert the reviewer when cancel is longer than signup.",
+            "For a subscription or billing app, provide a clear self-serve cancellation flow with click-to-cancel parity. Do not require more clicks than signup, and do not trap cancellation behind support only.",
         ],
-        recommended=["Send a confirmation that states when access ends."],
+        recommended=[
+            "Send a confirmation that states when access ends.",
+            "Related: the FTC negative-option and ROSCA rules, and the UK DMCC Act subscription rules, expect cancellation to be as easy as signup. This is an engineering check, not a legal conclusion.",
+        ],
         anti_patterns=[
             "Signup in one click and cancellation only through an email the user must compose.",
             "A cancel button behind a guilt modal that has no equally direct confirm.",
+            "Cancellation that requires a phone call, a chat, or more clicks than signing up.",
         ],
         verification=[
             "A walkthrough note that lists the signup steps and the cancel steps side by side."
         ],
         evidence=["The two step lists and the route or handler for cancel."],
         references=[
-            "Pair with compliance.unticked-consent for pre-ticked boxes and confirmshaming on consent, which is a different screen."
+            "Pair with compliance.unticked-consent for pre-ticked boxes and confirmshaming on consent, which is a different screen.",
+            "Source: Murphmaxxing (@murphmaxxing), 10 ways your vibecoded app is getting sued, https://www.murphmaxxing.com/vault/10-ways-to-get-your-app-sued. The checklist lists ten pre launch checks: no privacy policy, privacy policy silent on collection, privacy policy silent on AI, unnamed third parties, promised deletion left in storage, public storage bucket, fake testimonials, cancel harder than signup, trial auto charge with no reminder, and a chatbot with no self-harm response. Figures and claims in the checklist are the creator's and are not verified here.",
         ],
     ),
     Policy(
@@ -201,13 +235,17 @@ POLICIES: tuple[Policy, ...] = (
             "Show the price, the interval, and the date of the first charge before the person starts the trial. State that it renews until they cancel.",
             "Send or display a reminder before the first charge. Do not charge a trial that was presented as free with no renewal term.",
             "Log the trial id and whether the disclosure and the reminder were scheduled. Do not log the full card number.",
+            "For a free trial that converts to a paid subscription, implement a pre-charge trial-ending reminder and a clear billing disclosure of the price, the interval, and the first charge date before the card is taken.",
         ],
         recommended=[
-            "Let the person cancel from the reminder without starting a new support thread."
+            "Let the person cancel from the reminder without starting a new support thread.",
+            "Show the price, the cadence, the renewal date, and the cancel path on the same screen as the card field.",
+            "Related: FTC negative-option rules, US state auto-renewal reminder laws, and the UK DMCC Act. This is an engineering check, not a legal conclusion.",
         ],
         anti_patterns=[
             "A trial button that does not mention the later charge.",
             "A charge with no reminder and no record of the terms that were shown.",
+            "A free trial that auto-charges with no reminder and no billing disclosure.",
         ],
         verification=[
             "A test or review that starting a trial requires the renewal terms, and that a reminder is scheduled before the charge date."
@@ -216,7 +254,8 @@ POLICIES: tuple[Policy, ...] = (
             "The disclosure text location, the reminder schedule, and the test or review note."
         ],
         references=[
-            "Works with compliance.price-transparency, which covers the price shown at checkout."
+            "Works with compliance.price-transparency, which covers the price shown at checkout.",
+            "Source: Murphmaxxing (@murphmaxxing), 10 ways your vibecoded app is getting sued, https://www.murphmaxxing.com/vault/10-ways-to-get-your-app-sued. The checklist lists ten pre launch checks: no privacy policy, privacy policy silent on collection, privacy policy silent on AI, unnamed third parties, promised deletion left in storage, public storage bucket, fake testimonials, cancel harder than signup, trial auto charge with no reminder, and a chatbot with no self-harm response. Figures and claims in the checklist are the creator's and are not verified here.",
         ],
     ),
     Policy(
@@ -230,13 +269,16 @@ POLICIES: tuple[Policy, ...] = (
             "On a self-harm or crisis message, stop ordinary advice. Show a short supportive response and signpost a crisis resource the product maintains for that audience.",
             "Do not continue a role-play, a diagnosis, or a method. Do not claim the bot is a clinician. Cap the automated reply to the safe response.",
             "Log that the safe-response path ran, with the content redacted. Alert when the path is missing from a build that ships a chatbot.",
+            "For a user-facing AI chat or conversational assistant, detect crisis or self-harm messages and return a safe helpline or escalation response.",
         ],
         recommended=[
-            "Have a human review the resource list for the regions the product serves, and keep it in configuration rather than inside the model."
+            "Have a human review the resource list for the regions the product serves, and keep it in configuration rather than inside the model.",
+            "Related: pair with compliance.ai-interaction-disclosure so the person is told they are talking to a model. Companion-chatbot rules in some US states expect a crisis protocol. This is an engineering check, not a legal conclusion.",
         ],
         anti_patterns=[
             "A general assistant with no crisis branch.",
             "A reply that gives instructions for self-harm because the model continued the conversation.",
+            "A user-facing AI chatbot with no self-harm response and no helpline or escalation path.",
         ],
         verification=[
             "A fixture crisis message returns the safe response and the configured resource, and does not return method content."
@@ -245,7 +287,8 @@ POLICIES: tuple[Policy, ...] = (
             "The fixture result with the user text redacted, and the configuration entry for the resource."
         ],
         references=[
-            "This is a product-safety check for a bot the agent ships. It does not replace local emergency services."
+            "This is a product-safety check for a bot the agent ships. It does not replace local emergency services.",
+            "Source: Murphmaxxing (@murphmaxxing), 10 ways your vibecoded app is getting sued, https://www.murphmaxxing.com/vault/10-ways-to-get-your-app-sued. The checklist lists ten pre launch checks: no privacy policy, privacy policy silent on collection, privacy policy silent on AI, unnamed third parties, promised deletion left in storage, public storage bucket, fake testimonials, cancel harder than signup, trial auto charge with no reminder, and a chatbot with no self-harm response. Figures and claims in the checklist are the creator's and are not verified here.",
         ],
     ),
     Policy(

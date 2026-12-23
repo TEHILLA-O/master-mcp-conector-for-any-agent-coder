@@ -126,12 +126,18 @@ POLICIES: tuple[Policy, ...] = (
             "Refuse a deploy that opens a bucket of private or user data. Remove the public grant rather than documenting it as temporary.",
             "Log the bucket, the principal hash, and the action. Alert when a private bucket becomes public.",
             "A bucket of user uploads is not public, and there is no download all or listing action for uploads that does not check the caller owns them or is allowed to see them.",
+            "Private user uploads and storage buckets are not configured with public-read or anonymous listing access.",
         ],
-        recommended=["Serve private objects through a short-lived signed URL."],
+        recommended=[
+            "Serve private objects through a short-lived signed URL.",
+            "Log out and request a private object URL from a signed-out session. The request fails.",
+            "Related: UK GDPR, GDPR, and CCPA or CPRA treat an anonymously readable user-upload bucket as a disclosure of personal data. Pair with security.supabase-storage-policies. This is an engineering check, not a legal conclusion.",
+        ],
         anti_patterns=[
             "A bucket policy with Principal * on user uploads.",
             "A backup bucket left public so a script can wget it.",
             "A user uploads bucket marked public with a download all button for every file users uploaded.",
+            "A private user-upload bucket with public-read or anonymous listing left on.",
         ],
         verification=[
             "A policy or ACL check that fails when a private bucket allows anonymous read."
@@ -144,6 +150,7 @@ POLICIES: tuple[Policy, ...] = (
             "CWE-732 Incorrect Permission Assignment for Critical Resource",
             "Related: security.supabase-storage-policies is the Supabase specific storage check.",
             "Strengthened with the user uploads bucket rule from: Source: Instagram reel by Ryan Naghibzadeh - App Marketing & Growth (@ryannaghib), 24 November 2026, https://www.instagram.com/reel/DgHE7O6Omft/. The reel, titled What a hacker tries next on your vibe coded app, Part 2, lists thirteen checks: random email at login, type /api/users, flip premium to true, refund and keep premium, reset link to my email, stay logged in, ask your AI for uploads, read deleted messages, home address in photos, fake emails from you, copy your whole code, database password in error, and download every photo. Figures and claims in the reel are the creator's and are not verified here.",
+            "Source: Murphmaxxing (@murphmaxxing), 10 ways your vibecoded app is getting sued, https://www.murphmaxxing.com/vault/10-ways-to-get-your-app-sued. The checklist lists ten pre launch checks: no privacy policy, privacy policy silent on collection, privacy policy silent on AI, unnamed third parties, promised deletion left in storage, public storage bucket, fake testimonials, cancel harder than signup, trial auto charge with no reminder, and a chatbot with no self-harm response. Figures and claims in the checklist are the creator's and are not verified here.",
         ],
     ),
     Policy(

@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+Policy catalog `2026.12.8`, 151 policies (was 151). Contract `1.0` is unchanged. No policy id was added or removed.
+
+- Ten existing pre launch legal and compliance records strengthened in place from Murphmaxxing (@murphmaxxing), 10 ways your vibecoded app is getting sued, https://www.murphmaxxing.com/vault/10-ways-to-get-your-app-sued. Each check already had a record, so the catalog did not add a duplicate id. Original rules were kept.
+- Nine compliance records: `compliance.privacy-policy-present` (a real, reachable privacy policy linked from the app, footer, and signup), `compliance.privacy-collection-disclosure` (forms, auth, analytics, and database models match the policy), `compliance.ai-processing-disclosure` (LLM or AI SDK use is stated, including training use), `compliance.subprocessor-disclosure` (analytics, AI providers, payments, email, storage, and auth are named), `compliance.promised-deletion` (purge S3, R2, Supabase, GCS, or Blob objects; a soft-deleted row is not enough), `compliance.authentic-testimonials` (placeholder, fabricated, or AI-generated testimonials, reviews, logos, and star ratings), `compliance.cancel-parity` (self-serve click-to-cancel with no support-only trap), `compliance.trial-renewal-notice` (pre-charge trial-ending reminder and billing disclosure), and `compliance.crisis-signposting` (crisis or self-harm detection and a helpline or escalation response).
+- One infrastructure record: `infrastructure.public-object-storage` (private user-upload buckets are not public-read or anonymously listable).
+- Each strengthened record cites the checklist. UK GDPR, GDPR, ICO, DMCC Act, FTC, and CCPA/CPRA are named as context. The checks remain engineering checks, not legal conclusions. Figures and claims in the checklist are the creator's and are not verified here.
+- `guardian_route_skills` compliance keywords now include testimonial, subscription, free trial, chatbot, self-harm, pre launch, CCPA, and lawsuit.
+- Tests for the strengthened records are in `tests/unit/test_prelaunch_legal_checks_2026_12_8.py`.
+
+
 - `guardian_route_skills` is the recommended front door for choosing a skill. It scores bundled skills and policy groups with keyword, tag, domain, file-path, stage, and stack matching, then returns only the top 1–3 compact matches. `limit` defaults to 3 and is clamped to 1..3. An empty or unmatched task returns a fallback instead of the library. `guardian_suggest_skills` stays available and still returns skill text when asked.
 - `general.bundled-skills` now tells the agent to call `guardian_route_skills` first, then load only the named skill.
 - Dev lockfile updates `filelock` from 4.2.10 to 4.7.0 so `pip-audit` passes.
