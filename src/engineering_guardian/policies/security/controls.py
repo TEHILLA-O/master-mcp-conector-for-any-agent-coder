@@ -2056,7 +2056,9 @@ POLICIES: tuple[Policy, ...] = (
         verification=[
             "A production or staging check that the known seed admin cannot sign in, and a review that seed scripts do not run against production.",
         ],
-        evidence=["The seed script, the production account list with secrets removed, and the sign-in refusal."],
+        evidence=[
+            "The seed script, the production account list with secrets removed, and the sign-in refusal."
+        ],
         references=[
             "OWASP Top 10 2021 A07 Identification and Authentication Failures",
             "CWE-798 Use of Hard-coded Credentials",
@@ -2120,7 +2122,9 @@ POLICIES: tuple[Policy, ...] = (
         verification=[
             "A test that the attempt after the cap is rejected, that an expired code fails, and that a used code cannot be reused.",
         ],
-        evidence=["The attempt cap, the TTL, the lockout rule, and the tests, with codes absent from the log."],
+        evidence=[
+            "The attempt cap, the TTL, the lockout rule, and the tests, with codes absent from the log."
+        ],
         references=[
             "OWASP Cheat Sheet: Authentication",
             "CWE-307 Improper Restriction of Excessive Authentication Attempts",
