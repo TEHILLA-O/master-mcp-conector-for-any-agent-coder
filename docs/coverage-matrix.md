@@ -1,6 +1,6 @@
 # Coverage matrix
 
-Catalog `2026.12.9`. This maps each named framework item to the policy ids that carry the check. A policy is a record the coding agent applies. It is not a certification, a scan, or a legal conclusion.
+Catalog `2026.12.10`. This maps each named framework item to the policy ids that carry the check. A policy is a record the coding agent applies. It is not a certification, a scan, or a legal conclusion.
 
 ## OWASP Top 10 2021
 
@@ -323,3 +323,23 @@ Twenty legal, privacy, consumer protection, and accessibility checks. Existing r
 | 18. One-click unsubscribe and preference management | `compliance.marketing-unsubscribe` (strengthened) |
 | 19. Commercial licences and attribution for stock media | `compliance.licensed-media` (new), related `compliance.self-hosted-fonts` |
 | 20. Self-service data deletion and GDPR or CCPA erasure path | `compliance.data-subject-requests` (strengthened), related `compliance.promised-deletion` |
+
+## Vibe-coded app security checks added in catalog 2026.12.10
+
+Thirteen checks from two vibe-coded app security checklists. Existing records were left unchanged when they already fully covered a check. New ids were added only where the catalog had no dedicated policy. Figures and claims in the checklists are the creators' and are not verified here.
+
+| Check | Policy id |
+| --- | --- |
+| 1. Delete test or seeded admin accounts before launch | `security.seeded-admin-accounts` (new), related `security.identity` and `security.function-level-authorization` |
+| 2. Keep API keys on the server and revoke a key that appeared in client code | `security.identity` (strengthened), related `security.source-map-exposure` |
+| 3. Never trust prices, totals, or discounts sent from the browser | `security.client-trusted-pricing` |
+| 4. Never let users pick or overwrite their own role | `security.mass-assignment`, related `security.identity` and `security.function-level-authorization` |
+| 5. Require human confirmation before an AI agent deletes or destroys | `security.excessive-agency`, related `security.mcp` |
+| 6. Enable row level security on every database table | `security.open-database` |
+| 7. Reject negative quantities and negative monetary amounts | `security.client-trusted-pricing` |
+| 8. Prevent coupon or promo code reuse and stacking | `security.coupon-redemption-abuse` (new), related `security.client-trusted-pricing`, `security.sensitive-business-flow`, and `backend.race-and-toctou` |
+| 9. Verify payment webhooks and gateway status before marking an order Paid | `security.webhook-signatures` (strengthened), related `security.client-trusted-pricing` (strengthened) |
+| 10. Keep prompt injection from triggering unauthorized mutating or financial actions | `security.prompt-injection`, related `security.excessive-agency` |
+| 11. Prevent IDOR on sequential or guessable object URLs | `security.backend`, related `security.direct-view-access-control` |
+| 12. Prevent 6-digit OTP or login code brute-forcing | `security.otp-brute-force-protection` (new), related `security.sms-pumping` and `security.multi-factor-authentication` |
+| 13. Require authentication and deny public anonymous database access | `security.open-database` |

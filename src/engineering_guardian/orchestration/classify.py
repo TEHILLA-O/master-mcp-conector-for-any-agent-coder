@@ -82,6 +82,14 @@ _SECURITY_SPECIFIC = (
     "webhook signature",
     "graphql depth",
     "query depth",
+    "seeded admin",
+    "test admin",
+    "coupon reuse",
+    "promo code",
+    "otp brute",
+    "login code",
+    "exposed api key",
+    "payment webhook",
 )
 # Short tokens that only count as whole words, so "postgresql" is not "sql".
 _SECURITY_WORDS = re.compile(r"\b(sql|xss|csrf|jwt|idor|rce|xxe|cve|auth|csp|login|token)\b")
