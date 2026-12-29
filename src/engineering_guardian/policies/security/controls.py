@@ -114,15 +114,20 @@ POLICIES: tuple[Policy, ...] = (
             "Keep privileges on the server. Do not trust a role name sent by the client or declared by a model.",
             "Store credentials in a secret manager or environment, not in source, and document how to rotate them.",
             "Session identifiers are regenerated on login and invalidated on logout.",
+            "Keep secret API keys and service credentials on the server. Do not ship them in frontend, mobile, or other client code.",
+            "A secret that appeared in client code, a public bundle, a source map, or a public repository is revoked at the provider and replaced with a new secret. Moving the exposed secret to the server without revoking it does not close the leak.",
         ],
         recommended=[
             "Prefer a short-lived access token plus revocation or rotation over a long-lived shared bearer token.",
             "Separate administrative scopes from ordinary scopes.",
+            "Related: security.source-map-exposure covers secrets hidden only by minification, and security.exposed-git-directory covers secrets leaked through a public .git folder.",
         ],
         anti_patterns=[
             "A hardcoded password, API key, or private key.",
             "Accepting an algorithm of 'none' or an unsigned JWT.",
             "Logging the Authorization header or the raw token.",
+            "A secret API key shipped in the browser bundle.",
+            "Moving a previously exposed key to the server and leaving the old key valid.",
         ],
         verification=[
             "Rejected-token tests: missing, wrong, expired, and wrong audience.",
@@ -134,6 +139,7 @@ POLICIES: tuple[Policy, ...] = (
             "OWASP Cheat Sheet: Session Management",
             "OWASP ASVS V6 Authentication and V7 Session Management",
             "Related: security.jwt-secret-strength covers JWT signing secret strength and rotation.",
+            "Strengthened with the revoke and replace rule for secrets exposed in client code from: Source: vibe-coded app security checklists supplied for this catalog audit. Figures and claims in the checklists are the creators' and are not verified here.",
         ],
     ),
     Policy(
@@ -1147,13 +1153,16 @@ POLICIES: tuple[Policy, ...] = (
             "Verify a signature or MAC with a secret compared in constant time, and reject a timestamp outside a short window.",
             "Reject a bad signature before the handler mutates state. Store the event id so a retry does not apply the same change twice.",
             "Log the partner, the event id, and the decision. Do not log the signing secret. Alert on a spike of bad signatures.",
+            "For a payment webhook, confirm the payment status with the gateway API on the server before marking an order Paid or triggering fulfilment. A client confirmation or an unsigned callback is not enough.",
         ],
         recommended=[
-            "Rotate the signing secret without accepting unsigned traffic during the rotation."
+            "Rotate the signing secret without accepting unsigned traffic during the rotation.",
+            "Related: security.client-trusted-pricing confirms fulfilment from the signed webhook rather than a browser redirect.",
         ],
         anti_patterns=[
             "A webhook that trusts the JSON body because the URL is unlisted.",
             "Comparing the signature with ==.",
+            "Marking an order Paid from a payment webhook body without checking the gateway status.",
         ],
         verification=[
             "Tests that a missing signature, a wrong signature, and a replayed event id do not apply the change a second time."
@@ -1162,6 +1171,7 @@ POLICIES: tuple[Policy, ...] = (
         references=[
             "CWE-345 Insufficient Verification of Data Authenticity",
             "OWASP API Security Top 10 API2:2023 Broken Authentication",
+            "Strengthened with the payment gateway status check from: Source: vibe-coded app security checklists supplied for this catalog audit. Figures and claims in the checklists are the creators' and are not verified here.",
         ],
     ),
     Policy(
@@ -1666,15 +1676,17 @@ POLICIES: tuple[Policy, ...] = (
             "Create the payment intent or checkout session on the server from the server price, and confirm fulfilment from the payment provider's signed webhook, not from a browser redirect.",
             "Validate quantities and coupon rules on the server and reject a negative or out of range value.",
             "Keep paid status, such as a premium or pro flag, on the server. Decide access to paid features from the server record or the provider's entitlement, never from a value the browser holds or can change.",
+            "After a signed payment webhook, verify the payment status with the payment gateway on the server before marking an order Paid or starting fulfilment.",
         ],
         recommended=[
             "Secure coding pattern: the client posts { priceId, quantity }, the server loads the price from the provider or the database, and the order total is never read from the request body.",
-            "Related: security.mass-assignment strips price fields from writable input, security.webhook-signatures covers the provider webhook, and compliance.price-transparency covers the price shown to the person.",
+            "Related: security.mass-assignment strips price fields from writable input, security.webhook-signatures covers the provider webhook, security.coupon-redemption-abuse covers coupon reuse, and compliance.price-transparency covers the price shown to the person.",
         ],
         anti_patterns=[
             "A hidden form field or JSON body field named amount that becomes the charge.",
             "Unlocking a paid plan because the success page loaded.",
             "Setting user.is_premium to true in the browser console unlocks paid features.",
+            "Marking an order Paid from a browser success page or from a webhook body without checking the gateway status.",
         ],
         verification=[
             "A test that posts a lowered price or total and confirms the charge uses the server price."
@@ -1684,6 +1696,7 @@ POLICIES: tuple[Policy, ...] = (
             "OWASP Web Security Testing Guide: Test Business Logic Data Validation",
             "CWE-602 Client Side Enforcement of Server Side Security",
             "Strengthened with the server side paid status rule from: Source: Instagram reel by Ryan Naghibzadeh - App Marketing & Growth (@ryannaghib), 24 November 2026, https://www.instagram.com/reel/DgHE7O6Omft/. The reel, titled What a hacker tries next on your vibe coded app, Part 2, lists thirteen checks: random email at login, type /api/users, flip premium to true, refund and keep premium, reset link to my email, stay logged in, ask your AI for uploads, read deleted messages, home address in photos, fake emails from you, copy your whole code, database password in error, and download every photo. Figures and claims in the reel are the creator's and are not verified here.",
+            "Strengthened with the payment gateway status check from: Source: vibe-coded app security checklists supplied for this catalog audit. Figures and claims in the checklists are the creators' and are not verified here.",
         ],
     ),
     Policy(
@@ -2017,6 +2030,106 @@ POLICIES: tuple[Policy, ...] = (
             "OWASP Top 10 2021 A01 Broken Access Control",
             "CWE-602 Client Side Enforcement of Server Side Security",
             "CWE-425 Direct Request (Forced Browsing)",
+        ],
+    ),
+    Policy(
+        id="security.seeded-admin-accounts",
+        family="security",
+        summary="Production ships with no leftover test, seed, or default admin accounts, and no hardcoded admin credentials. Warning if not followed for production apps.",
+        applies_when="Apps that create admin users in seeds, fixtures, migrations, or first-run setup.",
+        application_types=["web", "api", "service", "frontend"],
+        mandatory=[
+            "Warning if not followed for production apps: a production deploy that still has a test, seed, or default admin account fails the production readiness review.",
+            "Detect seeded, fixture, demo, and default admin accounts in migrations, seed scripts, environment files, and first-run setup.",
+            "Delete or disable those accounts before launch. Production does not keep a known admin email and password from development.",
+            "Do not hardcode admin credentials in source, images, or client code. Create the first production admin through a reviewed setup path.",
+            "Log the account identifier hash and the removal. Alert when a known seed admin still authenticates in production.",
+        ],
+        recommended=[
+            "Secure coding pattern: keep seed users in a development-only script, fail the production migrate step if a seed admin row remains, and create the live admin from a one-time setup token.",
+            "Related: security.identity covers hardcoded credentials, security.function-level-authorization covers admin routes, and security.open-database covers default database accounts.",
+        ],
+        anti_patterns=[
+            "A seed script that inserts admin@example.com with a known password into every environment.",
+            "Leaving the demo admin account in production because the dashboard still uses it.",
+        ],
+        verification=[
+            "A production or staging check that the known seed admin cannot sign in, and a review that seed scripts do not run against production.",
+        ],
+        evidence=[
+            "The seed script, the production account list with secrets removed, and the sign-in refusal."
+        ],
+        references=[
+            "OWASP Top 10 2021 A07 Identification and Authentication Failures",
+            "CWE-798 Use of Hard-coded Credentials",
+            "Source: vibe-coded app security checklists supplied for this catalog audit. Figures and claims in the checklists are the creators' and are not verified here.",
+        ],
+    ),
+    Policy(
+        id="security.coupon-redemption-abuse",
+        family="security",
+        summary="Coupon and promo codes are redeemed once under server-side caps, so reuse, stacking, and race conditions cannot apply the same discount twice. Warning if not followed for production apps.",
+        applies_when="Apps that accept coupon, promo, referral, or discount codes at checkout or on an account.",
+        application_types=["web", "frontend", "api", "service"],
+        mandatory=[
+            "Warning if not followed for production apps: a coupon that can be reused, stacked past its rule, or redeemed twice in a race fails the production readiness review.",
+            "Redeem the code on the server in one atomic step that records the redemption. A second request with the same code for the same user or order is rejected.",
+            "Enforce per-user, per-order, and global caps, and reject stacking when the product rule allows only one code.",
+            "Protect the check and the write as backend.race-and-toctou requires, with a unique constraint or a lock so two concurrent checkouts cannot both win.",
+            "Log the code hash, the actor hash, the order id, and the decision. Alert on a spike of redemptions or of rejected reuse.",
+        ],
+        recommended=[
+            "Secure coding pattern: INSERT the redemption row with a unique constraint on code and user or order, then apply the discount only when that insert succeeds.",
+            "Related: security.client-trusted-pricing validates coupon rules on the server, security.sensitive-business-flow caps automated coupon attempts, and backend.race-and-toctou covers the atomic check and write.",
+        ],
+        anti_patterns=[
+            "A coupon that stays valid after checkout because only the client marked it used.",
+            "Two parallel checkouts that both apply the same single-use code.",
+            "Stacking several promo codes when the offer allows one.",
+        ],
+        verification=[
+            "A test that a second redemption of the same code is rejected, and a concurrent test where only one of two checkouts receives the discount.",
+        ],
+        evidence=["The redemption constraint, the caps, and the reuse and race tests."],
+        references=[
+            "OWASP API Security Top 10 API6:2023 Unrestricted Access to Sensitive Business Flows",
+            "CWE-362 Race Condition",
+            "CWE-840 Business Logic Errors",
+            "Source: vibe-coded app security checklists supplied for this catalog audit. Figures and claims in the checklists are the creators' and are not verified here.",
+        ],
+    ),
+    Policy(
+        id="security.otp-brute-force-protection",
+        family="security",
+        summary="A 6-digit OTP or login code cannot be brute-forced: attempts are capped, delayed, locked, and the code expires quickly. Warning if not followed for production apps.",
+        applies_when="Apps that send a one-time login, signup, or verification code by SMS, email, or an authenticator.",
+        application_types=["web", "api", "service", "frontend"],
+        mandatory=[
+            "Warning if not followed for production apps: a 6-digit OTP or login code with no attempt cap, no lockout, or a long lifetime fails the production readiness review.",
+            "Cap verification attempts per code, per account, and per source. Reject further guesses at the cap.",
+            "Apply exponential backoff or a temporary lockout after repeated failures. Store the counter in a shared store, not in per-instance memory.",
+            "Give the code a short expiry TTL and make it single use. A used or expired code is rejected.",
+            "Log the account hash, the source hash, the attempt count, and the action. Do not log the code. Alert on a spike of failures.",
+        ],
+        recommended=[
+            "Secure coding pattern: store a hash of the code with an expiry and an attempt counter, compare in constant time, increment the counter on every guess, and invalidate the code at the cap or at expiry.",
+            "Related: security.sms-pumping caps sending codes, security.multi-factor-authentication covers a second factor, security.credential-stuffing covers password login, and security.secure-random-tokens covers code generation.",
+        ],
+        anti_patterns=[
+            "A 6-digit login code that accepts unlimited guesses until it succeeds.",
+            "An OTP that stays valid for hours with no attempt counter.",
+        ],
+        verification=[
+            "A test that the attempt after the cap is rejected, that an expired code fails, and that a used code cannot be reused.",
+        ],
+        evidence=[
+            "The attempt cap, the TTL, the lockout rule, and the tests, with codes absent from the log."
+        ],
+        references=[
+            "OWASP Cheat Sheet: Authentication",
+            "CWE-307 Improper Restriction of Excessive Authentication Attempts",
+            "CWE-640 Weak Password Recovery Mechanism for Forgotten Password",
+            "Source: vibe-coded app security checklists supplied for this catalog audit. Figures and claims in the checklists are the creators' and are not verified here.",
         ],
     ),
 )

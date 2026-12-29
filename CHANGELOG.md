@@ -2,7 +2,7 @@
 
 ## 1.4.0
 
-Package `1.4.0`. Policy catalog remains `2026.12.9`. Contract `1.0` is unchanged.
+Package `1.4.0`. Policy catalog remains `2026.12.10`. Contract `1.0` is unchanged.
 
 - Review findings now carry `policy_id` and `policy_ids`. Deterministic scanners cover secure random tokens, hardcoded and unquoted secrets, CSRF, prototype pollution, source-map exposure, SSRF, Google Fonts CDN links, prechecked consent, and missing session cookie flags.
 - `ApplicationType` accepts `chat`, `agent`, `rag`, `voice`, `realtime`, and `static`. A customer-support chatbot on a `web` profile matches prompt-injection, greeting-flood, agent-call-loop, and RAG reindex policies.
@@ -12,6 +12,14 @@ Package `1.4.0`. Policy catalog remains `2026.12.9`. Contract `1.0` is unchanged
 - `general.api` and `general.testing` use family `general`.
 
 ## Unreleased
+
+Policy catalog `2026.12.10`, 160 policies (was 157). Contract `1.0` is unchanged. No policy id was removed.
+
+- Three new records for vibe-coded app security gaps: `security.seeded-admin-accounts` (delete leftover test, seed, or default admin accounts before launch), `security.coupon-redemption-abuse` (atomic coupon redemption, per-user and per-order caps, stacking and race protection), and `security.otp-brute-force-protection` (attempt caps, exponential backoff or lockout, and a short TTL on 6-digit OTP and login codes).
+- Three existing records strengthened in place, with their original rules kept: `security.identity` (secret API keys stay on the server; a key that appeared in client code is revoked and replaced), `security.webhook-signatures` (after a signed payment webhook, confirm payment status with the gateway before marking an order Paid or triggering fulfilment), and `security.client-trusted-pricing` (the same gateway status check before fulfilment).
+- Checks already fully covered were not duplicated: client-trusted prices and negative quantities (`security.client-trusted-pricing`), self-assigned roles (`security.mass-assignment`), human approval before destructive agent actions (`security.excessive-agency`), row level security and closed anonymous database access (`security.open-database`), prompt injection against mutating or financial actions (`security.prompt-injection` and `security.excessive-agency`), and IDOR (`security.backend` and `security.direct-view-access-control`).
+- `guardian_route_skills` security keywords now include seeded admin, test admin, coupon reuse, promo code, otp brute, login code, and exposed api key.
+- Tests for the new and strengthened records are in `tests/unit/test_vibe_coded_security_checks_2026_12_10.py`.
 
 Policy catalog `2026.12.9`, 157 policies (was 151). Contract `1.0` is unchanged. No policy id was removed.
 
